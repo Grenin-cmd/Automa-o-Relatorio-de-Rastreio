@@ -23,7 +23,9 @@ Depois do login, escolha a funcionalidade na barra lateral. A base de POIs, as r
 e o cadastro de usuários ficam em **Configurações**. O usuário Victor pode autorizar outros
 perfis a cadastrar usuários.
 
-O arquivo Excel deve conter colunas com nomes como `timestamp`, `latitude`, `longitude` e `velocidade_kmh` (ou variações compatíveis como `data_hora`, `lat`, `lon` e `speed_kmh`).
+O arquivo Excel deve conter colunas com nomes como `timestamp`, `latitude`, `longitude` e `velocidade_kmh` (ou variações compatíveis como `data_hora`, `lat`, `lon`, `speed_kmh`, `Prefixo` e `Identificador`).
+
+Planilhas da nova plataforma que usam `Prefixo`/`Identificador` como identificador do veículo também são aceitas automaticamente, mesmo sem coluna `Placa`.
 
 Observações:
 - A auditoria de roteiro não exige mais informar uma placa; quando necessário, ela usa todos os registros compatíveis das planilhas.

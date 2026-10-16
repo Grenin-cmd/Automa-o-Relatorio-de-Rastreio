@@ -125,7 +125,7 @@ class ConfiguracaoFonteRastreio:
     def validar(self) -> bool:
         """Verifica se a configuração tem os campos obrigatórios mapeados"""
         campos_obrigatorios = {"placa", "data_hora", "velocidade_kmh"}
-        campos_mapeados = set(self.mapa_colunas.keys())
+        campos_mapeados = set((self.mapa_colunas or {}).keys())
         return campos_obrigatorios.issubset(campos_mapeados)
 
 
@@ -148,10 +148,13 @@ CONFIG_GENERICA = ConfiguracaoFonteRastreio(
     nome_fonte="GENERICA",
     descricao="Configuração genérica com detecção automática",
     aliases_colunas={
-        "placa": ["placa", "plate", "vehicle", "veiculo", "id_veiculo"],
+        "placa": [
+            "placa", "plate", "identificador", "identificacao", "device_id",
+            "vehicle_id", "vehicle", "veiculo", "id_veiculo", "prefixo"
+        ],
         "data_hora": ["data_hora", "timestamp", "datetime", "data", "hora", "date_time"],
         "velocidade_kmh": ["velocidade", "speed_kmh", "vel_kmh", "speed", "velocidade_kmh"],
-        "endereco": ["endereco", "address", "localizacao", "location", "local"],
+        "endereco": ["endereco", "address", "localizacao", "location", "local", "logradouro"],
         "latitude": ["latitude", "lat", "latitude_coord"],
         "longitude": ["longitude", "lon", "longitude_coord"],
     }
@@ -183,11 +186,25 @@ CONFIG_TIM = ConfiguracaoFonteRastreio(
     }
 )
 
+CONFIG_IANDA = ConfiguracaoFonteRastreio(
+    nome_fonte="IANDA",
+    descricao="Sistema Ianda / rastreador com colunas de data e hora separadas",
+    aliases_colunas={
+        "placa": ["placa", "prefixo", "identificador", "veiculo", "vehicle_id", "unit", "device_id"],
+        "data_hora": ["data_hora", "datetime", "timestamp", "date_time", "data", "date"],
+        "velocidade_kmh": ["velocidade", "speed_kmh", "vel_kmh", "speed", "kmh", "velocidade_kmh"],
+        "endereco": ["endereco", "address", "localizacao", "location", "logradouro"],
+        "latitude": ["latitude", "lat", "latitude_gps"],
+        "longitude": ["longitude", "lon", "lng", "longitude_gps"],
+    }
+)
+
 # Registro de todas as configurações disponíveis
 CONFIGURACOES_DISPONIVEIS = {
     "SS_TELEMATICA": CONFIG_SS_TELEMATICA,
     "VIVO": CONFIG_VIVO,
     "TIM": CONFIG_TIM,
+    "IANDA": CONFIG_IANDA,
     "GENERICA": CONFIG_GENERICA,
 }
 

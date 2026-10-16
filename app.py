@@ -338,6 +338,37 @@ def _resolver_coluna(df: pd.DataFrame, aliases: list[str]) -> str:
     raise ValueError(f"Coluna não encontrada. Esperava uma das opções: {aliases}")
 
 
+def _resolver_placa_coluna(df: pd.DataFrame) -> tuple[pd.DataFrame, str]:
+    aliases = [
+        "Placa", "placa", "plate", "Identificador", "identificador",
+        "Identificacao", "identificacao", "Vehicle", "vehicle", "veiculo", "id_veiculo",
+        "Prefixo", "prefixo",
+    ]
+    for alias in aliases:
+        try:
+            column = _resolver_coluna(df, [alias])
+        except ValueError:
+            continue
+        values = df[column]
+        preenchidos = values.notna() & values.astype(str).str.strip().str.lower().ne("")
+        preenchidos &= ~values.astype(str).str.strip().str.lower().isin({"nan", "none", "null"})
+        if preenchidos.any():
+            return df, column
+
+    for column in df.columns:
+        normalized = _normalize_column_name(column)
+        if any(token in normalized for token in ("prefixo", "identificador", "identificacao", "veiculo", "vehicle")):
+            values = df[column]
+            preenchidos = values.notna() & values.astype(str).str.strip().str.lower().ne("")
+            preenchidos &= ~values.astype(str).str.strip().str.lower().isin({"nan", "none", "null"})
+            if preenchidos.any():
+                return df, str(column)
+
+    df = df.copy()
+    df["_placa_sintetica"] = "VEICULO_UNICO"
+    return df, "_placa_sintetica"
+
+
 def ler_pois(texto: str) -> list[dict[str, object]]:
     pois = []
     for linha in texto.splitlines():
@@ -766,7 +797,7 @@ def _find_suspicious_stops(
     pois_lista: list[dict[str, object]] | None = None
 ) -> list[dict[str, object]]:
     try:
-        placa_col = _resolver_coluna(df, ["Placa", "placa", "plate"])
+        _, placa_col = _resolver_placa_coluna(df)
     except ValueError:
         return []
 
@@ -797,7 +828,7 @@ def _find_suspicious_stops(
 
 def _gerar_timeline_viagem(df: pd.DataFrame, placa: str, pois: list[dict[str, object]], limite_velocidade_kmh: float, raio_tolerancia_m: float = 200.0) -> list[dict[str, object]]:
     try:
-        placa_col = _resolver_coluna(df, ["Placa", "placa", "plate"])
+        _, placa_col = _resolver_placa_coluna(df)
     except ValueError:
         return []
 
@@ -828,7 +859,7 @@ def _gerar_timeline_viagem(df: pd.DataFrame, placa: str, pois: list[dict[str, ob
 def _gerar_resumo_geral_placas(df: pd.DataFrame, pois: list[dict[str, object]], raio_tolerancia_m: float = 200.0) -> str:
     try:
         working = _normalize_columns(df.copy())
-        placa_col = _resolver_coluna(working, ["Placa", "placa", "plate"])
+        _, placa_col = _resolver_placa_coluna(working)
     except ValueError:
         return "Não foi possível detectar a coluna de placa para gerar o resumo geral."
 
@@ -929,7 +960,7 @@ def _obter_posicoes_placas(df: pd.DataFrame) -> dict[str, tuple[float, float]]:
     """Retorna a última coordenada válida de cada placa para links de mapa."""
     try:
         working = _normalize_columns(df.copy())
-        placa_col = _resolver_coluna(working, ["Placa", "placa", "plate"])
+        _, placa_col = _resolver_placa_coluna(working)
     except ValueError:
         return {}
 
@@ -1099,6 +1130,23 @@ def configuracoes():
     return render_template("configuracoes.html", usuarios=usuarios)
 
 
+def _extrair_header_robusto(df: pd.DataFrame) -> pd.DataFrame:
+    if df.empty:
+        return df
+
+    tokens = ["prefixo", "placa", "identificador", "latitude", "longitude", "lat", "lon", "data", "hora", "timestamp", "velocidade", "speed"]
+    for idx, row in df.iterrows():
+        row_text = " ".join(str(cell).strip().lower() for cell in row.fillna("").tolist())
+        matches = {token for token in tokens if token in row_text}
+        if len(matches) < 2:
+            continue
+        header_df = df.iloc[idx:].copy()
+        header_df.columns = header_df.iloc[0].fillna("").astype(str)
+        return header_df.iloc[1:].reset_index(drop=True)
+
+    return df
+
+
 def carregar_arquivo(uploaded_file) -> pd.DataFrame:
     if isinstance(uploaded_file, str):
         caminho = uploaded_file
@@ -1110,7 +1158,8 @@ def carregar_arquivo(uploaded_file) -> pd.DataFrame:
             for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin1"):
                 for sep in [",", ";", "\t", "|"]:
                     try:
-                        df = pd.read_csv(caminho, encoding=encoding, sep=sep)
+                        df = pd.read_csv(caminho, encoding=encoding, sep=sep, header=None)
+                        df = _extrair_header_robusto(df)
                         df = _normalize_columns(df)
                         if len(df.columns) > 1:
                             return df
@@ -1120,9 +1169,10 @@ def carregar_arquivo(uploaded_file) -> pd.DataFrame:
 
         if extensao in {".xls", ".xlsx"}:
             try:
-                df = pd.read_excel(caminho, engine="calamine")
+                df = pd.read_excel(caminho, engine="calamine", header=None)
             except Exception:
-                df = pd.read_excel(caminho)
+                df = pd.read_excel(caminho, header=None)
+            df = _extrair_header_robusto(df)
             return _normalize_columns(df)
 
         raise ValueError("Formato não suportado. Use CSV ou Excel.")
@@ -1139,7 +1189,8 @@ def carregar_arquivo(uploaded_file) -> pd.DataFrame:
         for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin1"):
             for sep in [",", ";", "\t", "|"]:
                 try:
-                    df = pd.read_csv(io.BytesIO(dados), encoding=encoding, sep=sep)
+                    df = pd.read_csv(io.BytesIO(dados), encoding=encoding, sep=sep, header=None)
+                    df = _extrair_header_robusto(df)
                     df = _normalize_columns(df)
                     if len(df.columns) > 1:
                         return df
@@ -1151,9 +1202,10 @@ def carregar_arquivo(uploaded_file) -> pd.DataFrame:
         dados = uploaded_file.read()
         buffer = io.BytesIO(dados)
         try:
-            df = pd.read_excel(buffer, engine="calamine")
+            df = pd.read_excel(buffer, engine="calamine", header=None)
         except Exception:
-            df = pd.read_excel(buffer)
+            df = pd.read_excel(buffer, header=None)
+        df = _extrair_header_robusto(df)
         return _normalize_columns(df)
 
     raise ValueError("Formato não suportado. Use CSV ou Excel.")
@@ -1196,7 +1248,7 @@ def index():
     if request.method == "GET" and uploaded_file_path and os.path.exists(uploaded_file_path):
         try:
             df_full = carregar_arquivo(uploaded_file_path)
-            placa_col = _resolver_coluna(df_full, ["Placa", "placa", "plate"])
+            df_full, placa_col = _resolver_placa_coluna(df_full)
             placas = sorted(df_full[placa_col].dropna().astype(str).unique().tolist())
             if not placa_escolhida and placas:
                 placa_escolhida = placas[0]
@@ -1263,7 +1315,7 @@ def index():
         # 1. Carrega o arquivo UMA ÚNICA VEZ em memória
         try:
             df_full = carregar_arquivo(uploaded_file_path)
-            placa_col = _resolver_coluna(df_full, ["Placa", "placa", "plate"])
+            df_full, placa_col = _resolver_placa_coluna(df_full)
             placas = sorted(df_full[placa_col].dropna().astype(str).unique().tolist())
             if not placa_escolhida and placas:
                 placa_escolhida = placas[0]
