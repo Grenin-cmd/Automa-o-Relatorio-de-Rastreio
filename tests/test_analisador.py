@@ -27,8 +27,14 @@ class RastreamentoAnalyzerTests(unittest.TestCase):
         self.assertEqual(len(eventos), 1)
         self.assertEqual(eventos[0].placa, "ABC1234")
         self.assertEqual(eventos[0].data_hora.strftime("%Y-%m-%d %H:%M:%S"), "2024-01-15 08:30:00")
-        self.assertAlmostEqual(eventos[0].latitude, -23.5505)
-        self.assertAlmostEqual(eventos[0].longitude, -46.6333)
+        latitude = eventos[0].latitude
+        longitude = eventos[0].longitude
+        if latitude is None:
+            self.fail("Latitude não foi convertida")
+        if longitude is None:
+            self.fail("Longitude não foi convertida")
+        self.assertAlmostEqual(latitude, -23.5505)
+        self.assertAlmostEqual(longitude, -46.6333)
 
     def test_detecta_chegada_e_saida_em_ponto_de_interesse(self):
         analyzer = RastreamentoAnalyzer(
