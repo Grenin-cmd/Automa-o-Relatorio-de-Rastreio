@@ -14,6 +14,20 @@ class AppImportTests(unittest.TestCase):
         self.assertIsNotNone(app.app)
         self.assertTrue(hasattr(app, "_VEICULOS_SERVICE"))
 
+    def test_metadados_sidebar_reutiliza_motorista_e_datas_do_dataframe(self):
+        dataframe = pd.DataFrame(
+            {
+                "Placa": ["ABC1234", "XYZ9876", "ABC1234"],
+                "Motorista": ["Ana Souza", None, "Ana Souza"],
+                "Data/Hora": ["01/10/2026 08:00", "02/10/2026 09:00", "02/10/2026 10:00"],
+            }
+        )
+
+        nomes, periodo = app._metadados_sidebar(dataframe, "Placa")
+
+        self.assertEqual(nomes, {"ABC1234": "Ana Souza"})
+        self.assertEqual(periodo, "01/10/2026–02/10/2026")
+
     def test_cache_dataframe_evitar_reprocessar_arquivo_identico(self):
         conteudo = f"Placa,Velocidade\nABC1234,{uuid.uuid4().int % 100}\n".encode()
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as arquivo:
@@ -295,6 +309,8 @@ class AppImportTests(unittest.TestCase):
                 paradas_suspeitas=[],
                 timeline_eventos=[],
                 placas=["ABC1234"],
+                motoristas_por_placa={"ABC1234": "Ana Souza"},
+                data_arquivo="01/10/2026",
                 file_name="teste.csv",
                 resumo_geral=None,
                 posicoes_placas={},
@@ -312,6 +328,15 @@ class AppImportTests(unittest.TestCase):
         self.assertIn("drive-speed-card", html)
         self.assertIn("Assistente de condução", html)
         self.assertIn("Analisar condução", html)
+        self.assertIn('role="combobox"', html)
+        self.assertIn('role="listbox"', html)
+        self.assertIn('href="/?feature=analysis" class="active" aria-current="page"', html)
+        self.assertIn('href="/auditoria_roteiro" class=""', html)
+        self.assertIn('data-driver="Ana Souza"', html)
+        self.assertIn("Arquivo: teste.csv", html)
+        self.assertIn("1 placa · 01/10/2026", html)
+        self.assertIn("Parâmetros · tolerância 200 m", html)
+        self.assertIn("Distância máxima do ponto cadastrado", html)
         self.assertIn("pointermove", html)
         self.assertIn("drive-overview", html)
         self.assertIn("drive-event-lanes", html)
@@ -320,6 +345,7 @@ class AppImportTests(unittest.TestCase):
         self.assertIn("selecionarJanelaVelocidade", html)
         self.assertIn("Sem registros", html)
         self.assertIn("data-event-filter", html)
+        self.assertIn("section-skeleton", html)
         self.assertIn("setPointerCapture", html)
         self.assertIn("rgba(109, 40, 217, 0.14)", html)
         self.assertIn(".drive-hover-info.is-visible { display: block; }", html)

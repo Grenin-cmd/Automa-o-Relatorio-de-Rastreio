@@ -32,6 +32,13 @@
     --danger-soft: #fef2f2;
     --warn: #b45309;
     --warn-soft: #fef3c7;
+    --event-excess: #b91c1c;
+    --event-excess-soft: #fef2f2;
+    --event-ignition: #6d28d9;
+    --event-stop: #475569;
+    --event-tolerance: #0369a1;
+    --event-yellow-lane: #a16207;
+    --event-trip: #15803d;
     --radius: 8px;
   }
 
@@ -55,11 +62,11 @@
   .sidebar-header h1 { font-size: 1.05rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.01em; }
   .sidebar-header p { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
 
-  .sidebar-body { padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; flex: 1; }
-  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .sidebar-body { min-width: 0; padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .form-group label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
 
-  input[type="file"], input[type="number"], input[type="text"], select, textarea {
+  input[type="file"], input[type="number"], input[type="text"], input[type="search"], select, textarea {
     font-family: inherit;
     font-size: 0.82rem;
     padding: 8px 10px;
@@ -112,6 +119,7 @@
   .btn-ai-secondary { background: var(--ai-purple-soft); color: #5b21b6; border-color: var(--ai-border); box-shadow: none; }
   .btn-ai-secondary:hover { background: #ede9fe; }
   .action-group { display: flex; flex-direction: column; gap: 8px; }
+  .action-group > button { width: 100%; }
   .action-group-label { color: var(--text-muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
   .action-group + .action-group { padding-top: 12px; border-top: 1px solid var(--border); }
   .file-drop { position: relative; border: 1px dashed var(--border-strong); border-radius: 8px; background: #fafbff; transition: background 0.15s ease, border-color 0.15s ease; }
@@ -120,6 +128,22 @@
   .file-drop-label { min-height: 78px; margin: 0; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; text-align: center; color: var(--neutral-dark); font-size: 0.78rem; font-weight: 700; letter-spacing: normal; text-transform: none; }
   .file-drop-label small { color: var(--text-muted); font-size: 0.7rem; font-weight: 500; }
   .file-status { color: var(--text-muted); font-size: 0.72rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .file-summary { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
+  .file-summary-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-main); font-size: 0.76rem; font-weight: 600; }
+  .file-summary-meta { color: var(--text-muted); font-size: 0.68rem; white-space: nowrap; }
+  .file-summary .btn { flex: 0 0 auto; padding: 5px 8px; font-size: 0.72rem; }
+  .sidebar-parameters { border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
+  .sidebar-parameters summary { padding: 9px 10px; color: var(--text-main); font-size: 0.77rem; font-weight: 600; cursor: pointer; }
+  .sidebar-parameters[open] > div { display: grid; gap: 7px; padding: 0 10px 10px; }
+  .sidebar-parameters p { color: var(--text-muted); font-size: 0.7rem; line-height: 1.45; }
+  .plate-combobox { position: relative; }
+  .plate-combobox input[type="search"] { width: 100%; }
+  .plate-options { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; max-height: min(260px, 42vh); overflow-y: auto; padding: 4px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: #fff; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14); }
+  .plate-option { display: flex; width: 100%; justify-content: space-between; gap: 10px; padding: 8px 9px; border: 0; border-radius: 5px; background: #fff; color: var(--text-main); text-align: left; font-size: 0.78rem; }
+  .plate-option:hover, .plate-option[aria-selected="true"] { background: var(--ai-purple-soft); color: #4c1d95; }
+  .plate-option-plate { white-space: nowrap; }
+  .plate-option-driver { min-width: 0; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plate-select-status { min-height: 1em; color: var(--danger); font-size: 0.7rem; }
   .profile-info { color: var(--text-muted); font-size: 0.75rem; }
   .logout-link { align-self: flex-start; padding: 5px 8px; font-size: 0.74rem; }
   .settings-fab {
@@ -168,11 +192,11 @@
   .summary-item { display: block; padding: 8px 0; }
   .drive-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 280px); gap: 18px; align-items: start; }
   .drive-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .drive-card { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: #fff; min-width: 0; }
+  .drive-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; background: #fff; min-width: 0; }
   .drive-speed-card { grid-column: 1 / -1; }
-  .drive-card h4 { font-size: 0.84rem; margin-bottom: 12px; }
+  .drive-card h4 { font-size: 0.88rem; margin-bottom: 12px; }
   .drive-chart { display: flex; flex-direction: column; gap: 9px; min-height: 36px; }
-  .drive-speed-chart { position: relative; display: block; min-height: 300px; }
+  .drive-speed-chart { position: relative; display: block; min-height: 0; }
   .drive-bar-row { display: grid; grid-template-columns: minmax(62px, 30%) minmax(40px, 1fr) 34px; gap: 8px; align-items: center; font-size: 0.72rem; }
   .drive-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
   .drive-bar-track { height: 9px; background: var(--neutral-soft); border-radius: 6px; overflow: hidden; }
@@ -212,8 +236,8 @@
   .speed-event-filters { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.7rem; color: var(--text-muted); }
   .speed-event-filters button { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 5px; background: #fff; color: var(--text-main); font-size: inherit; }
   .speed-event-filters button[aria-pressed="false"] { opacity: 0.55; text-decoration: line-through; }
-  .event-legend-symbol { color: #15803d; font-size: 0.8rem; }
-  .event-excess-symbol { color: #dc2626; }
+  .event-legend-symbol { color: var(--event-trip); font-size: 0.8rem; }
+  .event-excess-symbol { color: var(--event-excess); }
   .speed-legend-key { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--text-main); }
   .speed-data-table { margin-top: 8px; }
   .speed-data-table summary { color: var(--neutral-dark); font-size: 0.75rem; font-weight: 600; cursor: pointer; }
@@ -277,7 +301,9 @@
   .live-panel h3 { margin-bottom: 12px; font-size: 0.9rem; }
   .live-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
   .live-card { border: 1px solid var(--border); background: #f8fafc; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .live-empty { padding: 11px 14px; border: 1px dashed var(--border-strong); border-radius: 8px; color: var(--text-muted); font-size: 0.76rem; background: #fff; }
+  .live-panel.is-empty { display: flex; align-items: center; gap: 10px; padding: 9px 14px; }
+  .live-panel.is-empty h3 { flex: 0 0 auto; margin: 0; }
+  .live-empty { color: var(--text-muted); font-size: 0.74rem; }
   .profile-block { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
   .settings-fab::after { content: attr(aria-label); position: absolute; right: 54px; top: 50%; transform: translateY(-50%); padding: 6px 9px; border-radius: 6px; background: var(--neutral-dark); color: #fff; font: 600 0.72rem 'Plus Jakarta Sans', sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
   .settings-fab:hover::after, .settings-fab:focus-visible::after { opacity: 1; }
@@ -293,6 +319,11 @@
   @media (max-width: 600px) {
     .drive-charts, .driving-summary-grid { grid-template-columns: 1fr; }
     .sidebar-header, .sidebar-body { padding-left: 16px; padding-right: 16px; }
+    .file-summary { flex-wrap: wrap; }
+    .file-summary-name { flex-basis: calc(100% - 92px); }
+    .file-summary-meta { white-space: normal; }
+    .live-panel.is-empty { align-items: flex-start; flex-direction: column; gap: 4px; }
+    .plate-options { max-height: 34vh; }
     .sidebar-footer { padding: 12px 16px; }
     main.main-viewport { padding: 18px 12px 76px; gap: 14px; }
     .viewport-header { align-items: flex-start; flex-direction: column; gap: 10px; }
@@ -320,6 +351,7 @@
     .drive-line { height: 250px; }
     .speed-window-control { justify-content: space-between; }
     .speed-event-filters { gap: 8px; }
+    .speed-event-filters { flex-wrap: wrap; }
     .drive-table-wrap:has(.poi-visits-table) { overflow: visible; border: 0; }
     .poi-visits-table thead { display: none; }
     .poi-visits-table, .poi-visits-table tbody, .poi-visits-table tr, .poi-visits-table td { display: block; width: 100%; }
@@ -353,7 +385,23 @@
   .modal-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
   .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); background: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
 
-  .empty-state { text-align: center; color: var(--text-muted); padding: 50px 20px; font-size: 0.85rem; }
+  .empty-state, .drive-empty { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
+  .section-skeleton { display: grid; gap: 9px; padding: 12px; }
+  .section-skeleton span { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 40%, #e2e8f0 65%); background-size: 300% 100%; animation: skeleton-shimmer 1.3s ease-in-out infinite; }
+  .section-skeleton span:nth-child(2) { width: 82%; }
+  .section-skeleton span:nth-child(3) { width: 66%; }
+  @keyframes skeleton-shimmer { to { background-position: -150% 0; } }
+  @media (prefers-reduced-motion: reduce) { .section-skeleton span { animation: none; } }
+  .compact-table th { color: #475569; }
+  table tbody tr:hover { background: #f8fafc; }
+  table { border-radius: var(--radius); }
+  td[class*="plate"], td[data-label="Placa"], .plate-select, .chip[class*="plate"], .plate-summary, .viewport-header strong { white-space: nowrap; }
+  .chip-red { color: var(--event-excess); background: var(--event-excess-soft); }
+  .chip-warn { color: var(--event-yellow-lane); }
+  .event-type-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px; font-size: 0.72rem; font-weight: 600; }
+  .event-type-chip[data-event-type="excess"] { color: var(--event-excess); background: var(--event-excess-soft); }
+  .event-type-chip[data-event-type="stop"] { color: var(--event-stop); background: #f1f5f9; }
+  .summary-highlight strong { color: var(--event-excess); }
   .module-nav { display: grid; gap: 8px; margin: 18px 22px 0; }
   .module-nav a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; color: var(--neutral-dark); background: #fff; text-decoration: none; font-size: 0.8rem; font-weight: 600; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
   .module-nav a:hover { background: var(--neutral-soft); border-color: var(--border-strong); }
@@ -387,8 +435,8 @@
   </div>
 
   <nav class="module-nav">
-    <a href="/?feature=analysis" class="active" aria-current="page">Análise de rastreio</a>
-    <a href="/auditoria_roteiro">Auditoria de roteiro</a>
+    <a href="/?feature=analysis" class="{% if request.path == '/' %}active{% endif %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Análise de rastreio</a>
+    <a href="/auditoria_roteiro" class="{% if request.path == '/auditoria_roteiro' %}active{% endif %}" {% if request.path == '/auditoria_roteiro' %}aria-current="page"{% endif %}>Auditoria de roteiro</a>
   </nav>
 
   {% set show_analysis = request.args.get('feature') == 'analysis' or file_name %}
@@ -397,34 +445,52 @@
     
     <div class="form-group">
       <label for="arquivoPlanilha">Planilha de rastreio</label>
-      <div class="file-drop" id="areaArquivo">
+      {% if file_name %}
+      <div class="file-summary" id="resumoArquivo">
+        <span class="file-summary-name" title="{{ file_name }}">Arquivo: {{ file_name }}</span>
+        <span class="file-summary-meta">{{ placas|length if placas else 0 }} placa{% if not placas or placas|length != 1 %}s{% endif %}{% if data_arquivo|default('') %} · {{ data_arquivo }}{% else %} · data não identificada{% endif %}</span>
+        <button type="button" class="btn btn-secondary" id="trocarArquivo">Trocar arquivo</button>
+      </div>
+      {% endif %}
+      <div class="file-drop" id="areaArquivo" {% if file_name %}hidden{% endif %}>
         <input class="file-drop-input" type="file" id="arquivoPlanilha" name="arquivo" accept=".csv,.xls,.xlsx">
         <label class="file-drop-label" for="arquivoPlanilha">
           <span>Escolher ou soltar arquivo</span>
           <small>CSV ou Excel (.csv, .xls, .xlsx)</small>
         </label>
       </div>
-      <span class="file-status" id="statusArquivo" role="status" aria-live="polite">
-        {% if file_name %}Arquivo carregado: {{ file_name }}. Escolha outro para substituir.{% else %}Nenhum arquivo carregado.{% endif %}
+      <span class="file-status" id="statusArquivo" role="status" aria-live="polite" {% if file_name %}hidden{% endif %}>
+        Nenhum arquivo carregado.
       </span>
     </div>
 
-    <div class="form-group">
-      <label>Tolerância (metros)</label>
-      <input type="number" name="raio_suspeita" min="10" step="10" value="{{ raio_suspeita|int }}">
-    </div>
+    <details class="sidebar-parameters">
+      <summary>Parâmetros · tolerância {{ raio_suspeita|int }} m</summary>
+      <div>
+        <label for="raioSuspeita">Tolerância (metros)</label>
+        <p>Distância máxima do ponto cadastrado para considerar que o veículo está no POI.</p>
+        <input type="number" id="raioSuspeita" name="raio_suspeita" min="10" step="10" value="{{ raio_suspeita|int }}">
+      </div>
+    </details>
 
     <div class="form-group">
-      <label>Placa para Análise</label>
-      <select name="placa" {% if not placas %}disabled{% endif %}>
-        {% if placas %}
+      <label for="placaBusca">Placa para Análise</label>
+      <div class="plate-combobox">
+        <input type="search" id="placaBusca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="opcoesPlacas" aria-activedescendant="" aria-label="Buscar placa ou motorista" placeholder="Digite placa ou motorista..." autocomplete="off" {% if not placas %}disabled{% endif %}>
+        <input type="hidden" name="placa" id="placaSelecionada" value="{{ placa_escolhida }}">
+        <div class="plate-options" id="opcoesPlacas" role="listbox" aria-label="Placas disponíveis" hidden>
+          {% set nomes_motoristas = motoristas_por_placa|default({}) %}
           {% for p in placas %}
-            <option value="{{ p }}" {% if p == placa_escolhida %}selected{% endif %}>{{ p }}</option>
+            {% set nome_motorista = nomes_motoristas.get(p, '') %}
+            <button type="button" class="plate-option" id="opcaoPlaca-{{ loop.index }}" role="option" aria-selected="{{ 'true' if p == placa_escolhida else 'false' }}" data-plate="{{ p }}" data-driver="{{ nome_motorista }}">
+              <span class="plate-option-plate">{{ p }}</span>
+              {% if nome_motorista %}<span class="plate-option-driver">{{ nome_motorista }}</span>{% endif %}
+            </button>
           {% endfor %}
-        {% else %}
-          <option>Aguardando planilha...</option>
-        {% endif %}
-      </select>
+          {% if not placas %}<p class="file-status">Carregue uma planilha para escolher uma placa.</p>{% endif %}
+        </div>
+      </div>
+      <span class="plate-select-status" id="statusPlaca" role="status" aria-live="polite"></span>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
@@ -468,7 +534,7 @@
   </div>
 
   {% if show_analysis %}
-  <section class="live-panel" aria-labelledby="tituloTempoReal">
+  <section class="live-panel {% if not veiculos_ativos %}is-empty{% endif %}" aria-labelledby="tituloTempoReal">
     <h3 id="tituloTempoReal">Veículos em Tempo Real</h3>
     {% if veiculos_ativos %}
     <div class="live-grid">
@@ -881,9 +947,9 @@
                   <td style="font-family: 'JetBrains Mono', monospace;">{{ ev['inicio'] }}</td>
                   <td style="font-family: 'JetBrains Mono', monospace;">{{ ev['fim'] or '-' }}</td>
                   <td>
-                    {% if ev['tipo'] == 'poi' %}Parada em: <strong>{{ ev['local'] }}</strong>
-                    {% elif ev['tipo'] == 'excesso_velocidade' %}<span class="chip chip-red">Excesso: {{ ev['velocidade_maxima']|int }} km/h</span>
-                    {% else %}<span class="chip chip-warn">Parada fora da base</span>{% endif %}
+                    {% if ev['tipo'] == 'poi' %}<span class="event-type-chip" data-event-type="stop"><span aria-hidden="true">■</span> Parada em: <strong>{{ ev['local'] }}</strong></span>
+                    {% elif ev['tipo'] == 'excesso_velocidade' %}<span class="event-type-chip" data-event-type="excess"><span aria-hidden="true">▬</span> Excesso: {{ ev['velocidade_maxima']|int }} km/h</span>
+                    {% else %}<span class="event-type-chip" data-event-type="stop"><span aria-hidden="true">■</span> Parada fora da base</span>{% endif %}
                   </td>
                 </tr>
               {% endfor %}
@@ -893,7 +959,7 @@
       {% elif conducao_analysis %}
         <div class="empty-state">A timeline será calculada quando esta aba for aberta.</div>
       {% else %}
-        <div class="empty-state">Nenhuma timeline gerada.</div>
+        <div class="empty-state" role="status">Nenhum evento na timeline.</div>
       {% endif %}
       </div>
     </div>
@@ -920,7 +986,7 @@
         </div>
       {% else %}
         <div class="empty-state">
-          {% if file_name %}Todas as paradas analisadas têm um local identificado.{% else %}Carregue uma planilha para verificar paradas sem identificação.{% endif %}
+          {% if file_name %}Todas as paradas têm um local identificado.{% else %}Carregue uma planilha para verificar as paradas.{% endif %}
         </div>
       {% endif %}
     </div>
@@ -1070,10 +1136,21 @@
   const inputArquivo = document.getElementById('arquivoPlanilha');
   const areaArquivo = document.getElementById('areaArquivo');
   const statusArquivo = document.getElementById('statusArquivo');
+  const resumoArquivo = document.getElementById('resumoArquivo');
+  const trocarArquivo = document.getElementById('trocarArquivo');
+  trocarArquivo?.addEventListener('click', () => {
+    if (resumoArquivo) resumoArquivo.hidden = true;
+    if (areaArquivo) areaArquivo.hidden = false;
+    if (statusArquivo) statusArquivo.hidden = false;
+    inputArquivo?.focus();
+  });
   if (inputArquivo && areaArquivo && statusArquivo) {
     inputArquivo.addEventListener('change', () => {
       const arquivo = inputArquivo.files[0];
-      if (arquivo) statusArquivo.textContent = `Arquivo selecionado para envio: ${arquivo.name}`;
+      if (arquivo) {
+        statusArquivo.hidden = false;
+        statusArquivo.textContent = `Arquivo selecionado para envio: ${arquivo.name}`;
+      }
     });
     ['dragenter', 'dragover'].forEach(evento => {
       areaArquivo.addEventListener(evento, (event) => {
@@ -1094,11 +1171,118 @@
     });
   }
 
+  const buscaPlaca = document.getElementById('placaBusca');
+  const placaSelecionada = document.getElementById('placaSelecionada');
+  const opcoesPlacas = document.getElementById('opcoesPlacas');
+  const statusPlaca = document.getElementById('statusPlaca');
+  if (buscaPlaca && placaSelecionada && opcoesPlacas) {
+    const opcoes = [...opcoesPlacas.querySelectorAll('[role="option"]')];
+    let indiceAtivo = -1;
+    const normalizarBusca = texto => String(texto || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('pt-BR')
+      .trim();
+    const visiveis = () => opcoes.filter(opcao => !opcao.hidden);
+    const fecharOpcoes = () => {
+      opcoesPlacas.hidden = true;
+      buscaPlaca.setAttribute('aria-expanded', 'false');
+      buscaPlaca.setAttribute('aria-activedescendant', '');
+      indiceAtivo = -1;
+    };
+    const abrirOpcoes = () => {
+      opcoesPlacas.hidden = false;
+      buscaPlaca.setAttribute('aria-expanded', 'true');
+    };
+    const marcarAtiva = indice => {
+      const lista = visiveis();
+      if (!lista.length) {
+        indiceAtivo = -1;
+        buscaPlaca.setAttribute('aria-activedescendant', '');
+        return;
+      }
+      indiceAtivo = (indice + lista.length) % lista.length;
+      lista.forEach((opcao, index) => opcao.setAttribute('aria-selected', String(index === indiceAtivo)));
+      const ativa = lista[indiceAtivo];
+      buscaPlaca.setAttribute('aria-activedescendant', ativa.id);
+      ativa.scrollIntoView({ block: 'nearest' });
+    };
+    const limparAtiva = () => {
+      indiceAtivo = -1;
+      buscaPlaca.setAttribute('aria-activedescendant', '');
+      opcoes.forEach(opcao => opcao.setAttribute('aria-selected', 'false'));
+    };
+    const filtrarOpcoes = () => {
+      const consulta = normalizarBusca(buscaPlaca.value);
+      opcoes.forEach(opcao => {
+        const texto = normalizarBusca(`${opcao.dataset.plate} ${opcao.dataset.driver}`);
+        opcao.hidden = Boolean(consulta) && !texto.includes(consulta);
+      });
+      abrirOpcoes();
+      limparAtiva();
+      const exata = opcoes.find(opcao => normalizarBusca(opcao.dataset.plate) === consulta);
+      if (exata) {
+        placaSelecionada.value = exata.dataset.plate;
+        if (statusPlaca) statusPlaca.textContent = '';
+      } else {
+        placaSelecionada.value = '';
+      }
+    };
+    const selecionarOpcao = opcao => {
+      if (!opcao) return;
+      placaSelecionada.value = opcao.dataset.plate;
+      const motorista = opcao.dataset.driver;
+      buscaPlaca.value = motorista ? `${opcao.dataset.plate} · ${motorista}` : opcao.dataset.plate;
+      opcoes.forEach(item => item.setAttribute('aria-selected', String(item === opcao)));
+      buscaPlaca.removeAttribute('aria-invalid');
+      if (statusPlaca) statusPlaca.textContent = '';
+      fecharOpcoes();
+    };
+    const inicial = opcoes.find(opcao => opcao.dataset.plate === placaSelecionada.value);
+    if (inicial) selecionarOpcao(inicial);
+    buscaPlaca.addEventListener('focus', () => {
+      opcoes.forEach(opcao => { opcao.hidden = false; });
+      abrirOpcoes();
+      marcarAtiva(Math.max(0, visiveis().findIndex(opcao => opcao.dataset.plate === placaSelecionada.value)));
+    });
+    buscaPlaca.addEventListener('input', filtrarOpcoes);
+    buscaPlaca.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (opcoesPlacas.hidden) abrirOpcoes();
+        marcarAtiva(indiceAtivo < 0 ? 0 : indiceAtivo + 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (opcoesPlacas.hidden) abrirOpcoes();
+        marcarAtiva(indiceAtivo < 0 ? visiveis().length - 1 : indiceAtivo - 1);
+      } else if (event.key === 'Enter' && !opcoesPlacas.hidden && indiceAtivo >= 0) {
+        event.preventDefault();
+        selecionarOpcao(visiveis()[indiceAtivo]);
+      } else if (event.key === 'Escape') {
+        fecharOpcoes();
+      }
+    });
+    opcoes.forEach(opcao => {
+      opcao.addEventListener('mousedown', event => event.preventDefault());
+      opcao.addEventListener('click', () => selecionarOpcao(opcao));
+    });
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.plate-combobox')) fecharOpcoes();
+    });
+  }
+
   const formAnalise = document.querySelector('form.sidebar-body');
   if (formAnalise) {
     formAnalise.addEventListener('submit', event => {
       if (formAnalise.dataset.processing === 'true') {
         event.preventDefault();
+        return;
+      }
+      if (placaSelecionada && document.querySelectorAll('.plate-option').length && !placaSelecionada.value) {
+        event.preventDefault();
+        if (statusPlaca) statusPlaca.textContent = 'Escolha uma placa da lista.';
+        buscaPlaca?.setAttribute('aria-invalid', 'true');
+        buscaPlaca?.focus();
         return;
       }
       formAnalise.dataset.processing = 'true';
@@ -1118,7 +1302,10 @@
           button.setAttribute('aria-busy', 'true');
         }
       });
-      if (statusArquivo) statusArquivo.textContent += ' Processando a análise solicitada...';
+      if (statusArquivo) {
+        statusArquivo.hidden = false;
+        statusArquivo.textContent = 'Processando a análise solicitada...';
+      }
     });
   }
 
@@ -1192,10 +1379,27 @@
     if (id === 'timeline') carregarTimelineSobDemanda();
   }
 
+  function criarEstadoVazio(mensagem) {
+    const estado = document.createElement('p');
+    estado.className = 'empty-state';
+    estado.setAttribute('role', 'status');
+    estado.textContent = mensagem;
+    return estado;
+  }
+
+  function mostrarSkeletonSecao(container, rotulo) {
+    const skeleton = document.createElement('div');
+    skeleton.className = 'section-skeleton';
+    skeleton.setAttribute('role', 'status');
+    skeleton.setAttribute('aria-label', rotulo);
+    for (let indice = 0; indice < 3; indice += 1) skeleton.appendChild(document.createElement('span'));
+    container.replaceChildren(skeleton);
+  }
+
   async function carregarTimelineSobDemanda() {
     const container = document.getElementById('timelineConteudo');
     if (!container || container.dataset.loaded === 'true') return;
-    container.textContent = 'Calculando timeline...';
+    mostrarSkeletonSecao(container, 'Carregando timeline');
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 45_000);
     try {
@@ -1210,7 +1414,7 @@
       if (!response.ok) throw new Error(resultado.erro || 'Não foi possível calcular a timeline.');
       container.replaceChildren();
       if (!resultado.eventos.length) {
-        container.textContent = 'Nenhum evento foi encontrado para esta placa.';
+        container.appendChild(criarEstadoVazio('Nenhum evento encontrado para esta placa.'));
       } else {
         const table = document.createElement('table');
         const head = table.createTHead().insertRow();
@@ -1225,11 +1429,20 @@
           row.insertCell().textContent = evento.inicio || '—';
           row.insertCell().textContent = evento.fim || '—';
           const cell = row.insertCell();
-          cell.textContent = evento.tipo === 'poi'
-            ? `Parada em: ${evento.local || 'Em trânsito'}`
-            : evento.tipo === 'excesso_velocidade'
-              ? `Excesso: ${evento.velocidade_maxima} km/h`
-              : 'Parada fora da base';
+          const excesso = evento.tipo === 'excesso_velocidade';
+          const tipoEvento = document.createElement('span');
+          tipoEvento.className = 'event-type-chip';
+          tipoEvento.dataset.eventType = excesso ? 'excess' : 'stop';
+          const icone = document.createElement('span');
+          icone.setAttribute('aria-hidden', 'true');
+          icone.textContent = excesso ? '▬' : '■';
+          tipoEvento.appendChild(icone);
+          tipoEvento.appendChild(document.createTextNode(excesso
+            ? `Excesso: ${evento.velocidade_maxima} km/h`
+            : evento.tipo === 'poi'
+              ? `Parada em: ${evento.local || 'Em trânsito'}`
+              : 'Parada fora da base'));
+          cell.appendChild(tipoEvento);
         });
         const wrapper = document.createElement('div');
         wrapper.className = 'table-box';
@@ -1239,10 +1452,9 @@
       container.dataset.loaded = 'true';
     } catch (error) {
       container.replaceChildren();
-      const message = document.createElement('p');
-      message.className = 'empty-state';
-      message.setAttribute('role', 'status');
-      message.textContent = error.name === 'AbortError' ? 'A timeline excedeu o tempo limite.' : error.message;
+      const message = criarEstadoVazio(error.name === 'AbortError'
+        ? 'A timeline demorou mais do que o esperado.'
+        : 'Não foi possível carregar a timeline.');
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.className = 'btn btn-secondary';
@@ -1273,9 +1485,7 @@
     const container = document.getElementById(containerId);
     if (!container) return;
     if (!items || !items.length) {
-      const empty = document.createElement('span');
-      empty.className = 'drive-empty';
-      empty.textContent = mensagemVazia;
+      const empty = criarEstadoVazio(mensagemVazia);
       container.appendChild(empty);
       return;
     }
@@ -1314,10 +1524,18 @@
       return;
     }
 
+    const tokensCor = getComputedStyle(document.documentElement);
+    const corToken = (nome, fallback) => tokensCor.getPropertyValue(nome).trim() || fallback;
     const cores = {
-      velocidade: '#6d28d9', limite: '#a16207', excesso: '#dc2626',
-      viagem: '#15803d', ignicao: '#7c3aed', faixa: '#b45309', tolerancia: '#0369a1',
-      grade: '#e2e8f0', texto: '#64748b', lacuna: '#f1f5f9'
+      velocidade: corToken('--ai-purple', '#6d28d9'),
+      limite: corToken('--event-yellow-lane', '#a16207'),
+      excesso: corToken('--event-excess', '#b91c1c'),
+      viagem: corToken('--event-trip', '#15803d'),
+      ignicao: corToken('--event-ignition', '#6d28d9'),
+      faixa: corToken('--event-yellow-lane', '#a16207'),
+      tolerancia: corToken('--event-tolerance', '#0369a1'),
+      parada: corToken('--event-stop', '#475569'),
+      grade: corToken('--border', '#e2e8f0'), texto: corToken('--text-muted', '#526075'), lacuna: corToken('--neutral-soft', '#f1f5f9')
     };
     const originais = items
       .map((item, index) => ({ item, index, tempo: Number(item.timestamp_ms), velocidade: Number(item.velocidade ?? item.value) }))
@@ -2311,10 +2529,11 @@
         });
         painel.querySelectorAll('[data-select-plate]').forEach(botao => {
           botao.addEventListener('click', () => {
-            const select = document.querySelector('select[name="placa"]');
-            if (!select) return;
-            select.value = botao.dataset.selectPlate;
-            select.form?.requestSubmit();
+            const input = document.getElementById('placaSelecionada');
+            const form = input?.form;
+            if (!input || !form) return;
+            input.value = botao.dataset.selectPlate;
+            form.requestSubmit();
           });
         });
       }
@@ -2535,6 +2754,7 @@
         popup.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${nome}</title>
           <style>
             @page { size: A4; margin: 16mm 13mm 18mm; }
+            :root { --event-excess: #b91c1c; --event-excess-soft: #fef2f2; --event-stop: #475569; }
             * { box-sizing: border-box; } body { margin: 0; color: #172033; font: 10pt Arial, sans-serif; line-height: 1.45; }
             header { border-bottom: 2px solid #6d28d9; padding-bottom: 10px; margin-bottom: 18px; }
             h1 { margin: 0 0 5px; font-size: 17pt; } h2 { font-size: 13pt; margin: 0 0 10px; color: #4c1d95; }
@@ -2542,6 +2762,9 @@
             .print-section:first-of-type { break-before: auto; page-break-before: auto; }
             .drive-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; margin: 7px 0; }
             table { width: 100%; border-collapse: collapse; font-size: 8pt; } th, td { padding: 5px; border: 1px solid #cbd5e1; text-align: left; }
+            .event-type-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border-radius: 4px; font-size: 8pt; font-weight: 600; }
+            .event-type-chip[data-event-type="excess"] { color: var(--event-excess); background: var(--event-excess-soft); }
+            .event-type-chip[data-event-type="stop"] { color: var(--event-stop); background: #f1f5f9; }
             th { background: #f1f5f9; } .drive-metrics { display: flex; flex-wrap: wrap; gap: 8px; }
             .drive-metric { border: 1px solid #cbd5e1; padding: 8px; } .drive-metric strong { display: block; font-size: 15pt; }
             .drive-map { width: 100%; height: 230px; } .speed-print-image { display: block; width: 100%; height: auto; max-height: 240px; object-fit: contain; }

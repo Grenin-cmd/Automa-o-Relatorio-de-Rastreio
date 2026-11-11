@@ -39,6 +39,7 @@ _ANALYZER_CACHE: OrderedDict[tuple[int, float, tuple[tuple[str, ...], ...]], Any
 _DATAFRAME_CACHE: OrderedDict[str, tuple[Any, int]] = OrderedDict()
 _DATAFRAME_CACHE_BYTES = 0
 _FILE_HASH_CACHE: OrderedDict[str, tuple[int, int, int, str]] = OrderedDict()
+_SIDEBAR_METADATA_CACHE: OrderedDict[str, tuple[dict[str, str], str]] = OrderedDict()
 _VEICULOS_SERVICE = VeiculosService()
 _MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 _MAX_DATA_ROWS = 500_000
@@ -474,6 +475,87 @@ def _resolver_placa_coluna(df: pd.DataFrame) -> tuple[pd.DataFrame, str]:
     df = df.copy()
     df["_placa_sintetica"] = "VEICULO_UNICO"
     return df, "_placa_sintetica"
+
+
+def _metadados_sidebar(
+    df: pd.DataFrame,
+    placa_col: str,
+    cache_key: str | None = None,
+) -> tuple[dict[str, str], str]:
+    if cache_key:
+        with _CACHE_LOCK:
+            cached = _SIDEBAR_METADATA_CACHE.get(cache_key)
+            if cached is not None:
+                _SIDEBAR_METADATA_CACHE.move_to_end(cache_key)
+                return cached[0].copy(), cached[1]
+
+    colunas_normalizadas = {_normalize_column_name(str(coluna)): coluna for coluna in df.columns}
+    nomes_motorista = {}
+    coluna_motorista = next(
+        (
+            colunas_normalizadas[nome]
+            for nome in ("motorista", "nome_motorista", "nome_do_motorista", "condutor", "nome_condutor", "driver")
+            if nome in colunas_normalizadas
+        ),
+        None,
+    )
+    if coluna_motorista is not None:
+        pares = df[[placa_col, coluna_motorista]].dropna().copy()
+        pares[placa_col] = pares[placa_col].astype(str).str.strip()
+        pares[coluna_motorista] = pares[coluna_motorista].astype(str).str.strip()
+        pares = pares[
+            pares[placa_col].ne("")
+            & pares[coluna_motorista].ne("")
+            & ~pares[coluna_motorista].str.lower().isin({"nan", "none", "null"})
+        ].drop_duplicates(subset=[placa_col])
+        nomes_motorista = dict(zip(pares[placa_col], pares[coluna_motorista]))
+
+    coluna_data = next(
+        (
+            colunas_normalizadas[nome]
+            for nome in ("timestamp", "data_hora", "data_e_hora", "datetime", "date_time", "horario", "data")
+            if nome in colunas_normalizadas
+        ),
+        None,
+    )
+    data_arquivo = ""
+    if coluna_data is not None:
+        valores_data = df[coluna_data]
+        if _normalize_column_name(str(coluna_data)) in {"data", "date"}:
+            coluna_hora = next(
+                (colunas_normalizadas[nome] for nome in ("hora", "horario", "time") if nome in colunas_normalizadas),
+                None,
+            )
+            if coluna_hora is not None:
+                valores_data = valores_data.astype(str) + " " + df[coluna_hora].astype(str)
+        if pd.api.types.is_datetime64_any_dtype(valores_data):
+            datas = valores_data.dropna()
+        else:
+            texto_data = valores_data.astype("string").str.strip()
+            somente_datas = texto_data.str.extract(
+                r"^(\d{1,4}[-/]\d{1,2}[-/]\d{1,4})",
+                expand=False,
+            ).dropna().drop_duplicates()
+            valores_para_parsear = somente_datas if not somente_datas.empty else valores_data
+            datas = pd.to_datetime(
+                valores_para_parsear,
+                dayfirst=True,
+                format="mixed",
+                errors="coerce",
+            ).dropna()
+        if not datas.empty:
+            data_inicio = datas.min().strftime("%d/%m/%Y")
+            data_fim = datas.max().strftime("%d/%m/%Y")
+            data_arquivo = data_inicio if data_inicio == data_fim else f"{data_inicio}–{data_fim}"
+
+    if cache_key:
+        with _CACHE_LOCK:
+            _SIDEBAR_METADATA_CACHE[cache_key] = (nomes_motorista.copy(), data_arquivo)
+            _SIDEBAR_METADATA_CACHE.move_to_end(cache_key)
+            while len(_SIDEBAR_METADATA_CACHE) > 64:
+                _SIDEBAR_METADATA_CACHE.popitem(last=False)
+
+    return nomes_motorista, data_arquivo
 
 
 def ler_pois(texto: str) -> list[dict[str, object]]:
@@ -1595,6 +1677,8 @@ def index():
     docx_available = Document is not None
     uploaded_file_path = session.get("uploaded_file_path")
     file_name = session.get("uploaded_file_name", "")
+    motoristas_por_placa: dict[str, str] = {}
+    data_arquivo = ""
     saved_pois = _get_saved_pois() if request.method == "POST" else []
     nomes_pois_registrados = (
         {_normalize_column_name(str(p["nome"])) for p in saved_pois if p.get("nome")}
@@ -1613,6 +1697,9 @@ def index():
             df_full = _carregar_arquivo_cacheado(uploaded_file_path)
             df_full, placa_col = _measure("vehicle_column_resolution", _resolver_placa_coluna, df_full)
             placas = sorted(df_full[placa_col].dropna().astype(str).unique().tolist())
+            motoristas_por_placa, data_arquivo = _metadados_sidebar(
+                df_full, placa_col, _obter_hash_arquivo(uploaded_file_path)
+            )
             if not placa_escolhida and placas:
                 placa_escolhida = placas[0]
 
@@ -1673,6 +1760,8 @@ def index():
                 timeline_eventos=timeline_eventos,
                 placas=placas,
                 file_name=file_name,
+                motoristas_por_placa=motoristas_por_placa,
+                data_arquivo=data_arquivo,
                 resumo_geral=resumo_geral,
                 docx_available=docx_available,
                 conducao_analysis=conducao_analysis,
@@ -1683,6 +1772,9 @@ def index():
             df_full = _carregar_arquivo_cacheado(uploaded_file_path)
             df_full, placa_col = _measure("vehicle_column_resolution", _resolver_placa_coluna, df_full)
             placas = sorted(df_full[placa_col].dropna().astype(str).unique().tolist())
+            motoristas_por_placa, data_arquivo = _metadados_sidebar(
+                df_full, placa_col, _obter_hash_arquivo(uploaded_file_path)
+            )
             if not placa_escolhida and placas:
                 placa_escolhida = placas[0]
         except Exception as error:
@@ -1696,6 +1788,8 @@ def index():
                 timeline_eventos=timeline_eventos,
                 placas=placas,
                 file_name=file_name,
+                motoristas_por_placa=motoristas_por_placa,
+                data_arquivo=data_arquivo,
                 resumo_geral=resumo_geral,
                 docx_available=docx_available,
                 conducao_analysis=conducao_analysis,
@@ -1764,6 +1858,8 @@ def index():
             timeline_eventos=timeline_eventos,
             placas=placas,
             file_name=file_name,
+            motoristas_por_placa=motoristas_por_placa,
+            data_arquivo=data_arquivo,
             resumo_geral=resumo_geral,
             docx_available=docx_available,
             conducao_analysis=conducao_analysis,
@@ -1780,6 +1876,8 @@ def index():
         timeline_eventos=timeline_eventos,
         placas=[],
         file_name=file_name,
+        motoristas_por_placa=motoristas_por_placa,
+        data_arquivo=data_arquivo,
         resumo_geral=resumo_geral,
         docx_available=docx_available,
         conducao_analysis=conducao_analysis,
