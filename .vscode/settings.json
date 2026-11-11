@@ -1,0 +1,6 @@
+{
+  "python.defaultInterpreterPath": "/workspaces/Automa-o-Relatorio-de-Rastreio/.venv/bin/python",
+  "python.analysis.extraPaths": ["."],
+  "python.terminal.activateEnvironment": false,
+  "python.envFile": "${workspaceFolder}/.env"
+}

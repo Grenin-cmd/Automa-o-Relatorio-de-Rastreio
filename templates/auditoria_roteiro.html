@@ -15,7 +15,7 @@
     --border: #e2e8f0;
     --border-strong: #cbd5e1;
     --text-main: #0f172a;
-    --text-muted: #64748b;
+    --text-muted: #526075;
     --neutral-dark: #1e293b;
     --neutral-hover: #0f172a;
     --neutral-soft: #f1f5f9;
@@ -49,8 +49,6 @@
   .sidebar-header { padding: 20px 22px; border-bottom: 1px solid var(--border); }
   .sidebar-header h1 { font-size: 1.05rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.01em; }
   .sidebar-header p { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
-  .sidebar-header a.voltar { font-size: 0.72rem; color: var(--ai-purple); text-decoration: none; font-weight: 600; display: inline-block; margin-top: 8px; }
-
   .sidebar-body { padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; flex: 1; }
   .form-group { display: flex; flex-direction: column; gap: 5px; }
   .form-group label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
@@ -68,7 +66,11 @@
     transition: all 0.15s ease;
     width: 100%;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--neutral-dark); box-shadow: 0 0 0 2px var(--neutral-soft); }
+  input:focus, select:focus, textarea:focus { border-color: var(--ai-purple); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18); }
+  :focus-visible { outline: 3px solid rgba(124, 58, 237, 0.72); outline-offset: 2px; }
+  button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
+  input[type="file"]::file-selector-button { margin-right: 8px; padding: 6px 9px; border: 1px solid var(--ai-border); border-radius: 5px; background: var(--ai-purple-soft); color: #5b21b6; font: 600 0.74rem 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
+  .file-status { color: var(--text-muted); font-size: 0.72rem; line-height: 1.5; overflow-wrap: anywhere; }
 
   button, .btn {
     font-family: inherit;
@@ -89,6 +91,9 @@
   .btn-primary:disabled { background: var(--border-strong); color: #94a3b8; cursor: not-allowed; }
   .btn-secondary { background: #ffffff; color: var(--text-main); border-color: var(--border-strong); }
   .btn-secondary:hover { background: var(--neutral-soft); }
+  .btn-ai-secondary { background: var(--ai-purple-soft); color: #5b21b6; border-color: var(--ai-border); }
+  .btn-ai-secondary:hover { background: #ede9fe; }
+  .btn-ai-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
 
   main.main-viewport { flex: 1; padding: 28px 36px; display: flex; flex-direction: column; gap: 20px; max-width: 1300px; }
   .viewport-header { display: flex; justify-content: space-between; align-items: center; }
@@ -148,6 +153,34 @@
     text-decoration: none;
   }
   .settings-fab:hover { opacity: 0.92; transform: translateY(-1px); }
+  .settings-fab::after { content: attr(aria-label); position: absolute; right: 54px; top: 50%; transform: translateY(-50%); padding: 6px 9px; border-radius: 6px; background: var(--neutral-dark); color: #fff; font: 600 0.72rem 'Plus Jakarta Sans', sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+  .settings-fab:hover::after, .settings-fab:focus-visible::after { opacity: 1; }
+  .module-nav { display: grid; gap: 8px; margin: 18px 22px 0; }
+  .module-nav a { display: flex; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; color: var(--neutral-dark); background: #fff; text-decoration: none; font-size: 0.8rem; font-weight: 600; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+  .module-nav a:hover { background: var(--neutral-soft); border-color: var(--border-strong); }
+  .module-nav a.active { background: var(--ai-purple-soft); border-color: var(--ai-border); color: #5b21b6; }
+  .sidebar-footer { padding: 14px 22px; border-top: 1px solid var(--border); background: #fafbfc; }
+  .profile-block { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .profile-info { color: var(--text-muted); font-size: 0.75rem; }
+  .logout-link { padding: 5px 8px; font-size: 0.74rem; }
+  @media (max-width: 900px) {
+    body { flex-direction: column; }
+    aside.app-sidebar { position: relative; width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+    .sidebar-body { overflow: visible; }
+    .module-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px 16px 0; }
+    main.main-viewport { min-width: 0; width: 100%; padding: 22px 20px; }
+    .stats-grid { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .sidebar-header, .sidebar-body { padding-left: 16px; padding-right: 16px; }
+    .sidebar-footer { padding: 12px 16px; }
+    main.main-viewport { padding: 18px 12px 76px; gap: 14px; }
+    .viewport-header { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .doc-container { padding: 16px; }
+    .stat-card { padding: 10px 6px; }
+    .stat-card .valor { font-size: 1.25rem; }
+    .settings-fab { right: 14px; bottom: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -156,9 +189,11 @@
   <div class="sidebar-header">
     <h1>Auditoria de Roteiro</h1>
     <p>Planejado &times; Executado por Proximidade GPS</p>
-    <a class="voltar" href="/">&larr; Voltar para Análise de Frotas</a>
-    <a class="voltar" href="/logout">Sair de {{ usuario_atual.nome }}</a>
   </div>
+  <nav class="module-nav" aria-label="Módulos">
+    <a href="/?feature=analysis">Análise de rastreio</a>
+    <a href="/auditoria_roteiro" class="active" aria-current="page">Auditoria de roteiro</a>
+  </nav>
 
   <form method="POST" enctype="multipart/form-data" class="sidebar-body" id="formAuditoria">
 
@@ -166,18 +201,18 @@
       <label>Planilha de Carregamento</label>
       <span class="hint">Romaneio / carreg.xls (.xlsx, .xls, .csv)</span>
       <input type="file" name="arquivo_carregamento" id="inputCarregamento" accept=".csv,.xls,.xlsx">
-      {% if file_name_carregamento %}
-        <span style="font-size: 0.72rem; color: var(--neutral-dark); font-weight: 600;">{{ file_name_carregamento }}</span>
-      {% endif %}
+      <span class="file-status" id="statusCarregamento" role="status" aria-live="polite">
+        {% if file_name_carregamento %}Arquivo carregado: {{ file_name_carregamento }}. Selecione outro para substituir.{% else %}Nenhum arquivo carregado.{% endif %}
+      </span>
     </div>
 
     <div class="form-group">
       <label>Log de Rastreio da Placa</label>
       <span class="hint">Dados de telemetria/GPS (.xlsx, .xls, .csv)</span>
       <input type="file" name="arquivo_rastreio" id="inputRastreio" accept=".csv,.xls,.xlsx">
-      {% if file_name_rastreio %}
-        <span style="font-size: 0.72rem; color: var(--neutral-dark); font-weight: 600;">{{ file_name_rastreio }}</span>
-      {% endif %}
+      <span class="file-status" id="statusRastreio" role="status" aria-live="polite">
+        {% if file_name_rastreio %}Arquivo carregado: {{ file_name_rastreio }}. Selecione outro para substituir.{% else %}Nenhum arquivo carregado.{% endif %}
+      </span>
     </div>
 
     <div class="form-group">
@@ -188,6 +223,12 @@
 
     <button type="submit" class="btn btn-primary" id="btnExecutarAuditoria" disabled>Executar Auditoria</button>
   </form>
+  <div class="sidebar-footer">
+    <div class="profile-block">
+      <span class="profile-info">Conectado como <strong>{{ usuario_atual.nome }}</strong></span>
+      <a href="/logout" class="btn btn-secondary logout-link">Sair</a>
+    </div>
+  </div>
 </aside>
 
 <main class="main-viewport">
@@ -207,8 +248,8 @@
         {% if placa_escolhida %}Placa auditada: <strong>{{ placa_escolhida }}</strong> &middot; Tolerância: <strong>{{ tolerancia_m|int }}m</strong>{% endif %}
       </p>
     </div>
-    <div class="ai-tag">
-      <span class="ai-sparkle">✦</span> Resumo Executivo com IA
+    <div class="ai-tag" role="note">
+      <span class="ai-sparkle" aria-hidden="true">✦</span> IA opcional; só executa quando solicitada
     </div>
   </div>
 
@@ -216,16 +257,24 @@
     {% if resultado_auditoria %}
       {% set stats = resultado_auditoria.estatisticas %}
 
-      {% if resumo_ia %}
-        <div class="resumo-ia-box">
-          <div class="titulo"><span>✦</span> Resumo Executivo (IA)</div>
-          {{ resumo_ia }}
-        </div>
-      {% elif ia_indisponivel %}
-        <div class="resumo-fallback-box">
-          Resumo executivo por IA indisponível neste momento (limite de uso ou instabilidade da API). Exibindo os dados consolidados da auditoria abaixo.
-        </div>
-      {% endif %}
+      <section class="resumo-ia-box">
+        <div class="titulo"><span>✦</span> Resumo executivo opcional</div>
+        <p id="statusResumoIA" role="status" aria-live="polite" hidden></p>
+        <div id="resumoExecutivoIA" hidden></div>
+        <button type="button" class="btn btn-ai-secondary" id="solicitarResumoIA" {% if not ia_disponivel %}disabled{% endif %}>
+          Gerar resumo com IA (pode consumir créditos)
+        </button>
+        {% if not ia_disponivel %}
+          <p class="hint" style="margin-top: 8px;">Defina AI_ENABLED=true e configure uma credencial para habilitar o resumo opcional.</p>
+        {% endif %}
+        <script id="estatisticasAuditoriaIA" type="application/json">{{ {
+          "total_planejado": stats.total_planejado,
+          "total_executado": stats.total_executado,
+          "total_nao_executado": stats.total_nao_executado,
+          "total_sem_geolocalizacao": stats.total_sem_geolocalizacao,
+          "percentual_execucao": stats.percentual_execucao
+        }|tojson }}</script>
+      </section>
 
       <div class="stats-grid">
         <div class="stat-card">
@@ -315,17 +364,69 @@
     }
   }
 
+  function atualizarStatusArquivo(inputId, statusId) {
+    const input = document.getElementById(inputId);
+    const status = document.getElementById(statusId);
+    const arquivo = input && input.files ? input.files[0] : null;
+    if (arquivo && status) status.textContent = `Arquivo selecionado para envio: ${arquivo.name}`;
+  }
+
   // Adiciona os event listeners com total segurança contra elementos nulos
   ['inputCarregamento', 'inputRastreio', 'inputTolerancia'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('input', atualizarEstadoBotao);
-      el.addEventListener('change', atualizarEstadoBotao);
+      el.addEventListener('change', () => {
+        atualizarEstadoBotao();
+        if (id === 'inputCarregamento') atualizarStatusArquivo(id, 'statusCarregamento');
+        if (id === 'inputRastreio') atualizarStatusArquivo(id, 'statusRastreio');
+      });
     }
   });
 
   // Executa na carga inicial
   atualizarEstadoBotao();
+
+  const botaoResumoIA = document.getElementById('solicitarResumoIA');
+  if (botaoResumoIA && !botaoResumoIA.disabled) {
+    botaoResumoIA.addEventListener('click', async () => {
+      if (botaoResumoIA.disabled) return;
+      const status = document.getElementById('statusResumoIA');
+      const resultadoEl = document.getElementById('resumoExecutivoIA');
+      const estatisticas = JSON.parse(document.getElementById('estatisticasAuditoriaIA').textContent);
+      botaoResumoIA.disabled = true;
+      botaoResumoIA.setAttribute('aria-busy', 'true');
+      status.hidden = false;
+      status.textContent = 'Gerando resumo apenas porque você solicitou...';
+      try {
+        const response = await fetch('/api/auditoria/resumo_ia', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            estatisticas,
+            context: JSON.stringify([{{ placa_escolhida|tojson }}, {{ tolerancia_m|tojson }}]),
+            force: botaoResumoIA.dataset.force === 'true'
+          })
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.erro || 'Não foi possível gerar o resumo com IA.');
+        resultadoEl.textContent = payload.resumo;
+        resultadoEl.hidden = false;
+        status.textContent = payload.cached
+          ? 'Resumo recuperado do cache; nenhuma nova chamada à IA foi feita.'
+          : 'Resumo gerado com IA.';
+        botaoResumoIA.textContent = 'Regerar resumo com IA (pode consumir créditos)';
+        botaoResumoIA.dataset.force = 'true';
+      } catch (error) {
+        status.textContent = error.message || 'Não foi possível gerar o resumo com IA. A auditoria continua disponível.';
+        botaoResumoIA.textContent = 'Tentar novamente com IA';
+      } finally {
+        botaoResumoIA.disabled = false;
+        botaoResumoIA.setAttribute('aria-busy', 'false');
+      }
+    });
+  }
 </script>
 
 </body>

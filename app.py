@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import io
 from io import BytesIO
+import csv
+import gzip
+import hashlib
 import math
 import os
 import re
@@ -11,6 +14,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import OrderedDict
 import unicodedata
 import uuid
 import webbrowser
@@ -29,8 +33,16 @@ from veiculos_service import VeiculosService
 # quando o Flask atende requisições concorrentes (threaded=True).
 _CACHE_LOCK = threading.Lock()
 _POIS_CACHE: list[dict[str, object]] | None = None
+_POIS_CACHE_REVISION = 0
 _REGRAS_CACHE: list[dict[str, Any]] | None = None
+_ANALYZER_CACHE: OrderedDict[tuple[int, float, tuple[tuple[str, ...], ...]], Any] = OrderedDict()
+_DATAFRAME_CACHE: OrderedDict[str, tuple[Any, int]] = OrderedDict()
+_DATAFRAME_CACHE_BYTES = 0
+_FILE_HASH_CACHE: OrderedDict[str, tuple[int, int, int, str]] = OrderedDict()
 _VEICULOS_SERVICE = VeiculosService()
+_MAX_UPLOAD_BYTES = 100 * 1024 * 1024
+_MAX_DATA_ROWS = 500_000
+_DATAFRAME_CACHE_MAX_BYTES = 256 * 1024 * 1024
 
 # 1. Carrega o .env antes de qualquer import de agente
 if getattr(sys, "frozen", False):
@@ -39,12 +51,12 @@ else:
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 env_path = os.path.join(BASE_DIR, ".env")
-load_dotenv(dotenv_path=env_path, override=True)
+load_dotenv(dotenv_path=env_path, override=False)
 
 # 2. Imports das bibliotecas e Flask
 import numpy as np
 import pandas as pd
-from flask import Flask, flash, redirect, render_template, request, send_file, session, url_for
+from flask import Flask, flash, g, has_request_context, jsonify, redirect, render_template, request, send_file, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 try:
@@ -54,6 +66,7 @@ except ImportError:  # pragma: no cover
 
 # 3. Módulos do sistema (agora seguros, com a chave do Gemini já carregada)
 from analisador_rastreio import RastreamentoAnalyzer
+from analise_conducao import analisar_conducao, comparar_placas, pergunta_relacionada, responder_com_dados
 from dispositivos_service import normalizar_payload_dispositivo
 from veiculos_service import VeiculosService
 try:
@@ -65,6 +78,23 @@ except (ImportError, Exception) as e:
 import auditoria_roteiro
 
 
+def _ia_disponivel() -> bool:
+    return bool(agente_ia and agente_ia.enabled and agente_ia.configured)
+
+
+def _mensagem_erro_ia(mensagem_fallback: str = "O relatório original continua disponível.") -> str:
+    codigo = agente_ia.last_error if agente_ia else None
+    if codigo == "quota":
+        motivo = "limite de uso atingido"
+    elif codigo == "timeout":
+        motivo = "tempo limite atingido"
+    elif codigo in {"disabled", "credentials", "sdk"}:
+        motivo = "IA desativada ou sem credenciais"
+    else:
+        motivo = "falha temporária no serviço"
+    return f"Não foi possível refinar com IA ({motivo}). {mensagem_fallback}"
+
+
 def _template_folder() -> str:
     if getattr(sys, "frozen", False):
         return os.path.join(sys._MEIPASS, "templates")  # type: ignore[attr-defined]
@@ -73,6 +103,73 @@ def _template_folder() -> str:
 
 app = Flask(__name__, template_folder=_template_folder())
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
+app.config["MAX_CONTENT_LENGTH"] = _MAX_UPLOAD_BYTES
+
+
+@app.before_request
+def _start_request_timer():
+    g._request_started_at = time.perf_counter()
+    g._stage_timings = {}
+
+
+def _measure(label: str, function, *args, **kwargs):
+    started = time.perf_counter()
+    try:
+        return function(*args, **kwargs)
+    finally:
+        if has_request_context():
+            timings = getattr(g, "_stage_timings", None)
+            if timings is not None:
+                timings[label] = timings.get(label, 0.0) + (time.perf_counter() - started) * 1000
+
+
+def _render_page(*args, **kwargs):
+    return _measure("template_render", render_template, *args, **kwargs)
+
+
+@app.after_request
+def _record_request_performance(response):
+    started = getattr(g, "_request_started_at", None)
+    if started is None:
+        return response
+    timings = getattr(g, "_stage_timings", {})
+    response_bytes = 0
+    if not response.direct_passthrough:
+        response_bytes = len(response.get_data())
+        response.headers["X-Response-Bytes"] = str(response_bytes)
+        if (
+            "gzip" in request.headers.get("Accept-Encoding", "").lower()
+            and response_bytes >= 1024
+            and response.mimetype in {"text/html", "application/json", "text/plain"}
+            and "Content-Encoding" not in response.headers
+        ):
+            compression_started = time.perf_counter()
+            response.set_data(gzip.compress(response.get_data(), compresslevel=5))
+            timings["gzip"] = (time.perf_counter() - compression_started) * 1000
+            response.headers["Content-Encoding"] = "gzip"
+            response.headers["Vary"] = "Accept-Encoding"
+    total_ms = (time.perf_counter() - started) * 1000
+    server_timing = [f"{name};dur={duration:.1f}" for name, duration in timings.items()]
+    server_timing.append(f"app;dur={total_ms:.1f}")
+    response.headers["Server-Timing"] = ", ".join(server_timing)
+    app.logger.info(
+        "performance method=%s path=%s server_ms=%.1f response_bytes=%d stages=%s",
+        request.method,
+        request.path,
+        total_ms,
+        response_bytes,
+        ",".join(f"{name}:{duration:.1f}ms" for name, duration in timings.items()),
+    )
+    return response
+
+
+@app.errorhandler(413)
+def _upload_too_large(_error):
+    return (
+        "O arquivo excede o limite de 100 MB. Divida a planilha em arquivos menores e tente novamente.",
+        413,
+        {"Content-Type": "text/plain; charset=utf-8"},
+    )
 
 
 def _persistent_data_dir() -> str:
@@ -219,7 +316,7 @@ def login():
             return redirect(request.args.get("proxima") or url_for("index"))
         flash("Nome ou senha inválidos.", "danger")
 
-    return render_template("login.html")
+    return _render_page("login.html")
 
 
 @app.route("/logout")
@@ -258,9 +355,11 @@ def _invalidar_cache_regras() -> None:
 
 
 def _invalidar_cache_pois() -> None:
-    global _POIS_CACHE
+    global _POIS_CACHE, _POIS_CACHE_REVISION
     with _CACHE_LOCK:
         _POIS_CACHE = None
+        _POIS_CACHE_REVISION += 1
+        _ANALYZER_CACHE.clear()
 
 
 @app.context_processor
@@ -268,9 +367,15 @@ def inject_globais():
     # Reaproveita o cache em memória de POIs (já povoado por _get_saved_pois) em vez
     # de disparar uma segunda consulta ao SQLite em toda renderização de template.
     try:
-        pois = _get_saved_pois()
+        pois = [] if request.endpoint == "index" else _get_saved_pois()
+        conn = _get_db_connection()
+        try:
+            pois_count = conn.execute("SELECT COUNT(*) FROM pois").fetchone()[0]
+        finally:
+            conn.close()
     except Exception:
         pois = []
+        pois_count = 0
 
     try:
         veiculos = _VEICULOS_SERVICE.listar_veiculos()
@@ -280,8 +385,10 @@ def inject_globais():
     return dict(
         regras_salvas=_get_regras_ativas(),
         pois_salvos=pois,
+        pois_count=pois_count,
         veiculos_ativos=veiculos,
         usuario_atual=_usuario_atual(),
+        ia_disponivel=_ia_disponivel(),
     )
 
 
@@ -392,14 +499,38 @@ def ler_pois(texto: str) -> list[dict[str, object]]:
     return pois
 
 
+def _ajustar_pois_tolerancia(
+    pois: list[dict[str, object]],
+    raio_tolerancia_m: float,
+) -> list[dict[str, object]]:
+    ajustados = []
+    for poi in pois:
+        copia = dict(poi)
+        valor_raio = copia.get("raio_metros")
+        try:
+            raio_original = float(str(valor_raio).replace(",", ".")) if valor_raio is not None else 200.0
+        except (ValueError, TypeError):
+            raio_original = 200.0
+        copia["raio_metros"] = max(raio_original, float(raio_tolerancia_m))
+        ajustados.append(copia)
+    return ajustados
+
+
 def _save_uploaded_file(uploaded_file) -> str:
     dados = uploaded_file.read()
+    digest = _measure("file_hash", lambda: hashlib.sha256(dados).hexdigest())
     _, extensao = os.path.splitext(uploaded_file.filename)
     extensao = extensao.lower() if extensao else ".csv"
     tmp = tempfile.NamedTemporaryFile(delete=False, suffix=extensao)
     tmp.write(dados)
     tmp.flush()
     tmp.close()
+    stat = os.stat(tmp.name)
+    with _CACHE_LOCK:
+        _FILE_HASH_CACHE[tmp.name] = (stat.st_size, stat.st_mtime_ns, stat.st_ino, digest)
+        _FILE_HASH_CACHE.move_to_end(tmp.name)
+        while len(_FILE_HASH_CACHE) > 64:
+            _FILE_HASH_CACHE.popitem(last=False)
     return tmp.name
 
 
@@ -465,6 +596,39 @@ def excluir_pois():
     return redirect(url_for("configuracoes"))
 
 
+@app.route("/api/pois")
+def api_pois():
+    if _usuario_atual() is None:
+        return _resposta_json_nao_autorizada()
+    termo = request.args.get("q", "").strip()
+    try:
+        page = max(1, int(request.args.get("page", "1")))
+    except ValueError:
+        page = 1
+    limit = 50
+    offset = (page - 1) * limit
+    where = "WHERE nome LIKE ? COLLATE NOCASE" if termo else ""
+    parametros = (f"%{termo}%",) if termo else ()
+    conn = _get_db_connection()
+    try:
+        count_total = conn.execute("SELECT COUNT(*) FROM pois").fetchone()[0]
+        total = conn.execute(f"SELECT COUNT(*) FROM pois {where}", parametros).fetchone()[0]
+        rows = conn.execute(
+            f"SELECT id, nome, raio_metros, latitude, longitude FROM pois {where} "
+            "ORDER BY nome COLLATE NOCASE LIMIT ? OFFSET ?",
+            (*parametros, limit, offset),
+        ).fetchall()
+    finally:
+        conn.close()
+    return jsonify({
+        "items": [dict(row) for row in rows],
+        "total": total,
+        "count": count_total,
+        "page": page,
+        "pages": max(1, math.ceil(total / limit)),
+    })
+
+
 def _create_poi_id() -> str:
     return uuid.uuid4().hex
 
@@ -473,7 +637,7 @@ def _get_saved_pois() -> list[dict[str, object]]:
     """Retorna os POIs salvos, usando um cache em memória. Com uma base de 16k+
     POIs, evitar reabrir o SQLite e re-serializar as linhas em toda requisição
     (rota `/` GET/POST + context_processor) é o ganho de performance mais direto."""
-    global _POIS_CACHE
+    global _POIS_CACHE, _POIS_CACHE_REVISION
     with _CACHE_LOCK:
         if _POIS_CACHE is not None:
             return list(_POIS_CACHE)
@@ -486,8 +650,72 @@ def _get_saved_pois() -> list[dict[str, object]]:
         conn.close()
 
     with _CACHE_LOCK:
-        _POIS_CACHE = pois
-    return list(pois)
+        if _POIS_CACHE is None:
+            _POIS_CACHE = pois
+            _POIS_CACHE_REVISION += 1
+        return list(_POIS_CACHE)
+
+
+def _get_rastreamento_analyzer(
+    pois: list[dict[str, object]],
+    raio_tolerancia_m: float = 200.0,
+) -> RastreamentoAnalyzer:
+    campos_poi = (
+        "nome",
+        "tipo",
+        "latitude",
+        "longitude",
+        "raio_metros",
+        "tempo_parado_seg",
+        "velocidade_maxima_kmh",
+        "cidade",
+        "estado",
+        "rodovia",
+        "address",
+        "search_query",
+    )
+    with _CACHE_LOCK:
+        revision = _POIS_CACHE_REVISION
+        quantidade_salva = len(_POIS_CACHE or [])
+    quantidade_personalizada = max(0, len(pois) - quantidade_salva)
+    assinatura_personalizada = tuple(
+        tuple(str(poi.get(campo, "")) for campo in campos_poi)
+        for poi in pois[:quantidade_personalizada]
+    )
+    key = (revision, float(raio_tolerancia_m), assinatura_personalizada)
+    with _CACHE_LOCK:
+        analyzer = _ANALYZER_CACHE.get(key)
+        if analyzer is not None:
+            _ANALYZER_CACHE.move_to_end(key)
+            return analyzer
+
+    analyzer = _measure(
+        "analyzer_initialization",
+        RastreamentoAnalyzer,
+        pois=pois,
+        raio_tolerancia_m=raio_tolerancia_m,
+    )
+    with _CACHE_LOCK:
+        existing = _ANALYZER_CACHE.get(key)
+        if existing is not None:
+            _ANALYZER_CACHE.move_to_end(key)
+            return existing
+        _ANALYZER_CACHE[key] = analyzer
+        while len(_ANALYZER_CACHE) > 4:
+            _ANALYZER_CACHE.popitem(last=False)
+    return analyzer
+
+
+def _get_saved_poi_names() -> set[str]:
+    with _CACHE_LOCK:
+        if _POIS_CACHE is not None:
+            return {_normalize_column_name(str(poi["nome"])) for poi in _POIS_CACHE if poi.get("nome")}
+    conn = _get_db_connection()
+    try:
+        rows = conn.execute("SELECT nome FROM pois").fetchall()
+    finally:
+        conn.close()
+    return {_normalize_column_name(str(row["nome"])) for row in rows if row["nome"]}
 
 
 def _save_saved_pois(pois: list[dict[str, object]]) -> None:
@@ -619,6 +847,72 @@ def _parse_poi_dataframe(df: pd.DataFrame) -> list[dict[str, Any]]:
     return pois # type: ignore
 
 
+def _hash_file(caminho: str) -> str:
+    with open(caminho, "rb") as arquivo:
+        hasher = hashlib.sha256()
+        for bloco in iter(lambda: arquivo.read(1024 * 1024), b""):
+            hasher.update(bloco)
+    return hasher.hexdigest()
+
+
+def _obter_hash_arquivo(caminho: str) -> str:
+    stat = os.stat(caminho)
+    identidade = (stat.st_size, stat.st_mtime_ns, stat.st_ino)
+    with _CACHE_LOCK:
+        cache = _FILE_HASH_CACHE.get(caminho)
+        if cache and cache[:3] == identidade:
+            _FILE_HASH_CACHE.move_to_end(caminho)
+            return cache[3]
+    digest = _measure("file_hash", _hash_file, caminho)
+    with _CACHE_LOCK:
+        _FILE_HASH_CACHE[caminho] = (*identidade, digest)
+        _FILE_HASH_CACHE.move_to_end(caminho)
+        while len(_FILE_HASH_CACHE) > 64:
+            _FILE_HASH_CACHE.popitem(last=False)
+    return digest
+
+
+def _carregar_arquivo_cacheado(caminho: str) -> pd.DataFrame:
+    global _DATAFRAME_CACHE_BYTES
+    stat = os.stat(caminho)
+    identidade = (stat.st_size, stat.st_mtime_ns, stat.st_ino)
+    with _CACHE_LOCK:
+        hash_cache = _FILE_HASH_CACHE.get(caminho)
+        digest = hash_cache[3] if hash_cache and hash_cache[:3] == identidade else None
+        if digest:
+            _FILE_HASH_CACHE.move_to_end(caminho)
+    if digest is None:
+        digest = _measure("file_hash", _hash_file, caminho)
+        with _CACHE_LOCK:
+            _FILE_HASH_CACHE[caminho] = (*identidade, digest)
+            _FILE_HASH_CACHE.move_to_end(caminho)
+            while len(_FILE_HASH_CACHE) > 64:
+                _FILE_HASH_CACHE.popitem(last=False)
+    with _CACHE_LOCK:
+        cached = _DATAFRAME_CACHE.get(digest)
+        if cached is not None:
+            _DATAFRAME_CACHE.move_to_end(digest)
+    if cached is not None:
+        dataframe = _measure("dataframe_cache_copy", cached[0].copy, deep=True)
+        app.logger.info("dataframe_cache result=hit hash=%s", digest[:12])
+        return dataframe
+
+    dataframe = carregar_arquivo(caminho)
+    tamanho = int(dataframe.memory_usage(index=True, deep=True).sum())
+    if tamanho <= _DATAFRAME_CACHE_MAX_BYTES:
+        with _CACHE_LOCK:
+            anterior = _DATAFRAME_CACHE.pop(digest, None)
+            if anterior:
+                _DATAFRAME_CACHE_BYTES -= anterior[1]
+            _DATAFRAME_CACHE[digest] = (dataframe, tamanho)
+            _DATAFRAME_CACHE_BYTES += tamanho
+            while _DATAFRAME_CACHE_BYTES > _DATAFRAME_CACHE_MAX_BYTES and _DATAFRAME_CACHE:
+                _, (_, tamanho_removido) = _DATAFRAME_CACHE.popitem(last=False)
+                _DATAFRAME_CACHE_BYTES -= tamanho_removido
+    app.logger.info("dataframe_cache result=miss hash=%s bytes=%d", digest[:12], tamanho)
+    return dataframe.copy(deep=True)
+
+
 def _cleanup_cached_file() -> None:
     file_path = session.pop("uploaded_file_path", None)
     session.pop("uploaded_file_name", None)
@@ -747,8 +1041,7 @@ def _find_missing_poi_rows(
     current_end = None
     current_count = 0
 
-    for _, row in missing.iterrows():
-        timestamp = row[timestamp_col]
+    for timestamp in missing[timestamp_col].tolist():
         if current_start is None:
             current_start = timestamp
             current_end = timestamp
@@ -826,7 +1119,27 @@ def _find_suspicious_stops(
     return resultados
 
 
-def _gerar_timeline_viagem(df: pd.DataFrame, placa: str, pois: list[dict[str, object]], limite_velocidade_kmh: float, raio_tolerancia_m: float = 200.0) -> list[dict[str, object]]:
+def _formatar_paradas_suspeitas(placa: str, rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    return [
+        {
+            "Placa": placa,
+            "Início": row["Início"],
+            "Fim": row["Fim"],
+            "Duração": row["Duração"],
+            "Registros": row["Registros"],
+        }
+        for row in rows
+    ]
+
+
+def _gerar_timeline_viagem(
+    df: pd.DataFrame,
+    placa: str,
+    pois: list[dict[str, object]],
+    limite_velocidade_kmh: float,
+    raio_tolerancia_m: float = 200.0,
+    missing_rows: list[dict[str, object]] | None = None,
+) -> list[dict[str, object]]:
     try:
         _, placa_col = _resolver_placa_coluna(df)
     except ValueError:
@@ -836,11 +1149,17 @@ def _gerar_timeline_viagem(df: pd.DataFrame, placa: str, pois: list[dict[str, ob
     if subset.empty:
         return []
 
-    analyzer = RastreamentoAnalyzer(pois=pois)
+    analyzer = _get_rastreamento_analyzer(pois, raio_tolerancia_m)
     eventos = list(analyzer.gerar_eventos_viagem(subset, limite_velocidade_kmh))
 
     nomes_pois_registrados = {_normalize_column_name(str(p["nome"])) for p in pois if p.get("nome")}
-    missing_rows, _ = _find_missing_poi_rows(subset, raio_tolerancia_m, nomes_pois_registrados)
+    if missing_rows is None:
+        missing_rows, _ = _find_missing_poi_rows(
+            subset,
+            raio_tolerancia_m,
+            nomes_pois_registrados,
+            pois_lista=pois,
+        )
     for row in missing_rows:
         eventos.append(
             {
@@ -867,7 +1186,7 @@ def _gerar_resumo_geral_placas(df: pd.DataFrame, pois: list[dict[str, object]], 
     if placas_str.dropna().empty:
         return "Nenhuma placa encontrada no arquivo."
 
-    analyzer = RastreamentoAnalyzer(pois=pois, raio_tolerancia_m=raio_tolerancia_m)
+    analyzer = _get_rastreamento_analyzer(pois, raio_tolerancia_m)
     try:
         nome_col = _resolver_coluna(
             working,
@@ -892,7 +1211,7 @@ def _gerar_resumo_geral_placas(df: pd.DataFrame, pois: list[dict[str, object]], 
         if not placa or placa == "nan" or subset.empty:
             continue
 
-        report = analyzer.gerar_relatorio(subset)
+        report = _gerar_situacao_placa(analyzer, subset)
         report_body = report
         if report.startswith("Relatório de rastreamento"):
             report_body = report.split("\n\n", 1)[-1]
@@ -913,9 +1232,13 @@ def _gerar_resumo_geral_placas(df: pd.DataFrame, pois: list[dict[str, object]], 
     resumo_bruto = "\n\n".join(lines)
     if agente_ia:
         regras_ativas = _get_regras_ativas()
-        resumo_bruto = agente_ia.refinar_relatorio(resumo_bruto, regras_ativas)
+        resumo_bruto = agente_ia.aplicar_regras_locais(resumo_bruto, regras_ativas)
 
     return _separar_resumo_por_placa(resumo_bruto, lines)
+
+
+def _gerar_situacao_placa(analyzer: RastreamentoAnalyzer, df: pd.DataFrame) -> str:
+    return analyzer.gerar_relatorio(df)
 
 
 def _formatar_linha_resumo(placa: str, report_body: str, nome: str = "") -> str:
@@ -1127,7 +1450,7 @@ def configuracoes():
         ).fetchall()]
     finally:
         conn.close()
-    return render_template("configuracoes.html", usuarios=usuarios)
+    return _render_page("configuracoes.html", usuarios=usuarios)
 
 
 def _extrair_header_robusto(df: pd.DataFrame) -> pd.DataFrame:
@@ -1135,7 +1458,7 @@ def _extrair_header_robusto(df: pd.DataFrame) -> pd.DataFrame:
         return df
 
     tokens = ["prefixo", "placa", "identificador", "latitude", "longitude", "lat", "lon", "data", "hora", "timestamp", "velocidade", "speed"]
-    for idx, row in df.iterrows():
+    for idx, row in df.head(20).iterrows():
         row_text = " ".join(str(cell).strip().lower() for cell in row.fillna("").tolist())
         matches = {token for token in tokens if token in row_text}
         if len(matches) < 2:
@@ -1147,33 +1470,70 @@ def _extrair_header_robusto(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def _ler_csv_otimizado(source, sample: bytes) -> pd.DataFrame:
+    separador = ";"
+    for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin1"):
+        try:
+            amostra_texto = sample.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+        try:
+            separador = csv.Sniffer().sniff(amostra_texto[:65536], delimiters=",;\t|").delimiter
+        except csv.Error:
+            separadores = [",", ";", "\t", "|"]
+            primeira_linha = next((linha for linha in amostra_texto.splitlines() if linha.strip()), "")
+            separador = max(separadores, key=primeira_linha.count) if primeira_linha else ";"
+        try:
+            return _measure(
+                "csv_parse",
+                pd.read_csv,
+                source,
+                encoding=encoding,
+                sep=separador,
+                header=None,
+                nrows=_MAX_DATA_ROWS + 2,
+            )
+        except (UnicodeDecodeError, pd.errors.ParserError, pd.errors.EmptyDataError, ValueError):
+            continue
+    raise ValueError(
+        "Não foi possível ler o CSV. Verifique a codificação (UTF-8, cp1252 ou latin-1), "
+        "o separador e se o arquivo contém uma linha de cabeçalho válida."
+    )
+
+
+def _normalizar_arquivo_lido(df: pd.DataFrame) -> pd.DataFrame:
+    df = _measure("header", _extrair_header_robusto, df)
+    if len(df) > _MAX_DATA_ROWS:
+        raise ValueError(
+            f"A planilha excede o limite de {_MAX_DATA_ROWS:,} registros. "
+            "Divida o arquivo em partes menores; os registros não foram truncados."
+        )
+    return _measure("normalize", _normalize_columns, df)
+
+
 def carregar_arquivo(uploaded_file) -> pd.DataFrame:
     if isinstance(uploaded_file, str):
         caminho = uploaded_file
         if not os.path.exists(caminho):
             raise FileNotFoundError(f"Arquivo não encontrado: {caminho}.")
+        if os.path.getsize(caminho) > _MAX_UPLOAD_BYTES:
+            raise ValueError("O arquivo excede o limite de 100 MB. Divida a planilha em partes menores.")
 
         extensao = os.path.splitext(caminho)[1].lower()
         if extensao == ".csv":
-            for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin1"):
-                for sep in [",", ";", "\t", "|"]:
-                    try:
-                        df = pd.read_csv(caminho, encoding=encoding, sep=sep, header=None)
-                        df = _extrair_header_robusto(df)
-                        df = _normalize_columns(df)
-                        if len(df.columns) > 1:
-                            return df
-                    except Exception:
-                        continue
-            raise ValueError("Não foi possível decodificar o CSV. Verifique o encoding e o delimitador.")
+            with open(caminho, "rb") as arquivo:
+                amostra = arquivo.read(65536)
+            df = _ler_csv_otimizado(caminho, amostra)
+            if len(df.columns) < 2:
+                raise ValueError("O CSV deve ter mais de uma coluna. Verifique o separador do arquivo.")
+            return _normalizar_arquivo_lido(df)
 
         if extensao in {".xls", ".xlsx"}:
             try:
-                df = pd.read_excel(caminho, engine="calamine", header=None)
-            except Exception:
-                df = pd.read_excel(caminho, header=None)
-            df = _extrair_header_robusto(df)
-            return _normalize_columns(df)
+                df = _measure("file_parse", pd.read_excel, caminho, engine="calamine", header=None, nrows=_MAX_DATA_ROWS + 2)
+            except (ImportError, ValueError):
+                df = _measure("file_parse", pd.read_excel, caminho, header=None, nrows=_MAX_DATA_ROWS + 2)
+            return _normalizar_arquivo_lido(df)
 
         raise ValueError("Formato não suportado. Use CSV ou Excel.")
 
@@ -1186,27 +1546,24 @@ def carregar_arquivo(uploaded_file) -> pd.DataFrame:
 
     if extensao == ".csv":
         dados = uploaded_file.read()
-        for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin1"):
-            for sep in [",", ";", "\t", "|"]:
-                try:
-                    df = pd.read_csv(io.BytesIO(dados), encoding=encoding, sep=sep, header=None)
-                    df = _extrair_header_robusto(df)
-                    df = _normalize_columns(df)
-                    if len(df.columns) > 1:
-                        return df
-                except Exception:
-                    continue
-        raise ValueError("Não foi possível decodificar o CSV.")
+        if len(dados) > _MAX_UPLOAD_BYTES:
+            raise ValueError("O arquivo excede o limite de 100 MB. Divida a planilha em partes menores.")
+        df = _ler_csv_otimizado(io.BytesIO(dados), dados[:65536])
+        if len(df.columns) < 2:
+            raise ValueError("O CSV deve ter mais de uma coluna. Verifique o separador do arquivo.")
+        return _normalizar_arquivo_lido(df)
 
     if extensao in {".xls", ".xlsx"}:
         dados = uploaded_file.read()
+        if len(dados) > _MAX_UPLOAD_BYTES:
+            raise ValueError("O arquivo excede o limite de 100 MB. Divida a planilha em partes menores.")
         buffer = io.BytesIO(dados)
         try:
-            df = pd.read_excel(buffer, engine="calamine", header=None)
-        except Exception:
-            df = pd.read_excel(buffer, header=None)
-        df = _extrair_header_robusto(df)
-        return _normalize_columns(df)
+            df = _measure("file_parse", pd.read_excel, buffer, engine="calamine", header=None, nrows=_MAX_DATA_ROWS + 2)
+        except (ImportError, ValueError):
+            buffer.seek(0)
+            df = _measure("file_parse", pd.read_excel, buffer, header=None, nrows=_MAX_DATA_ROWS + 2)
+        return _normalizar_arquivo_lido(df)
 
     raise ValueError("Formato não suportado. Use CSV ou Excel.")
 
@@ -1230,14 +1587,20 @@ def index():
     missing_columns: list[str] = []
     placas: list[str] = []
     resumo_geral = None
-    posicoes_placas: dict[str, tuple[float, float]] = {}
+    report_refinement_context = ""
+    summary_refinement_context = ""
     paradas_suspeitas: list[dict[str, object]] = []
     timeline_eventos: list[dict[str, object]] = []
+    conducao_analysis: dict[str, Any] | None = None
     docx_available = Document is not None
     uploaded_file_path = session.get("uploaded_file_path")
     file_name = session.get("uploaded_file_name", "")
-    saved_pois = _get_saved_pois()
-    nomes_pois_registrados = {_normalize_column_name(str(p["nome"])) for p in saved_pois if p.get("nome")}
+    saved_pois = _get_saved_pois() if request.method == "POST" else []
+    nomes_pois_registrados = (
+        {_normalize_column_name(str(p["nome"])) for p in saved_pois if p.get("nome")}
+        if saved_pois
+        else _get_saved_poi_names()
+    )
 
     if uploaded_file_path and not os.path.exists(uploaded_file_path):
         _cleanup_cached_file()
@@ -1247,16 +1610,18 @@ def index():
     # GET RÁPIDO
     if request.method == "GET" and uploaded_file_path and os.path.exists(uploaded_file_path):
         try:
-            df_full = carregar_arquivo(uploaded_file_path)
-            df_full, placa_col = _resolver_placa_coluna(df_full)
+            df_full = _carregar_arquivo_cacheado(uploaded_file_path)
+            df_full, placa_col = _measure("vehicle_column_resolution", _resolver_placa_coluna, df_full)
             placas = sorted(df_full[placa_col].dropna().astype(str).unique().tolist())
             if not placa_escolhida and placas:
                 placa_escolhida = placas[0]
 
             df_placa = df_full[df_full[placa_col].astype(str) == placa_escolhida] if placa_escolhida else df_full
-            missing_rows, missing_columns = _find_missing_poi_rows(df_placa, raio_suspeita, nomes_pois_registrados)
+            missing_rows, missing_columns = _measure("poi_detection", _find_missing_poi_rows, df_placa, raio_suspeita, nomes_pois_registrados)
             paradas_suspeitas = _find_suspicious_stops(df_placa, raio_suspeita, nomes_pois_registrados)
-        except Exception:
+        except Exception as error:
+            app.logger.exception("Falha ao carregar o arquivo da sessão")
+            flash(f"Não foi possível carregar o arquivo da sessão: {error}", "danger")
             _cleanup_cached_file()
             uploaded_file_path = None
             file_name = ""
@@ -1284,7 +1649,7 @@ def index():
 
         if arquivo and arquivo.filename:
             try:
-                new_path = _save_uploaded_file(arquivo)
+                new_path = _measure("upload_save", _save_uploaded_file, arquivo)
                 if uploaded_file_path and uploaded_file_path != new_path and os.path.exists(uploaded_file_path):
                     try:
                         os.unlink(uploaded_file_path)
@@ -1299,7 +1664,7 @@ def index():
 
         if not uploaded_file_path or not os.path.exists(uploaded_file_path):
             flash("Selecione um arquivo CSV ou Excel para continuar.", "warning")
-            return render_template(
+            return _render_page(
                 "index.html",
                 report=report,
                 placa_escolhida=placa_escolhida,
@@ -1310,18 +1675,19 @@ def index():
                 file_name=file_name,
                 resumo_geral=resumo_geral,
                 docx_available=docx_available,
+                conducao_analysis=conducao_analysis,
             )
 
         # 1. Carrega o arquivo UMA ÚNICA VEZ em memória
         try:
-            df_full = carregar_arquivo(uploaded_file_path)
-            df_full, placa_col = _resolver_placa_coluna(df_full)
+            df_full = _carregar_arquivo_cacheado(uploaded_file_path)
+            df_full, placa_col = _measure("vehicle_column_resolution", _resolver_placa_coluna, df_full)
             placas = sorted(df_full[placa_col].dropna().astype(str).unique().tolist())
             if not placa_escolhida and placas:
                 placa_escolhida = placas[0]
         except Exception as error:
             flash(str(error), "danger")
-            return render_template(
+            return _render_page(
                 "index.html",
                 report=report,
                 placa_escolhida=placa_escolhida,
@@ -1332,44 +1698,64 @@ def index():
                 file_name=file_name,
                 resumo_geral=resumo_geral,
                 docx_available=docx_available,
+                conducao_analysis=conducao_analysis,
             )
 
-        df_placa = df_full[df_full[placa_col].astype(str) == placa_escolhida] if placa_escolhida else df_full
+        df_placa = _measure(
+            "vehicle_filter",
+            lambda: df_full[df_full[placa_col].astype(str) == placa_escolhida] if placa_escolhida else df_full,
+        )
 
         # 2. Processa os POIs
         pois = ler_pois(pois_text) + [{k: v for k, v in p.items() if k != "id"} for p in saved_pois]
-        pois_ajustados = []
-        for p in pois:
-            p_copia = dict(p)
-            val_raio = p_copia.get("raio_metros")
-            try:
-                raio_orig = float(str(val_raio).replace(",", ".")) if val_raio is not None else 200.0
-            except (ValueError, TypeError):
-                raio_orig = 200.0
-            p_copia["raio_metros"] = max(raio_orig, float(raio_suspeita))
-            pois_ajustados.append(p_copia)
+        pois_ajustados = _ajustar_pois_tolerancia(pois, raio_suspeita)
 
-        analyzer = RastreamentoAnalyzer(pois=pois_ajustados, raio_tolerancia_m=raio_suspeita)
         limite_velocidade_kmh = 110.0
-        regras_ativas = _get_regras_ativas()
-
         # 3. Executa a Ação Solicitada
         try:
+            missing_rows, _ = _measure("poi_detection", _find_missing_poi_rows,
+                df_placa,
+                raio_suspeita,
+                nomes_pois_registrados,
+                pois_lista=pois_ajustados,
+            )
+            if placa_escolhida:
+                paradas_suspeitas = _formatar_paradas_suspeitas(placa_escolhida, missing_rows)
+
             if action == "summary":
-                resumo_geral = _gerar_resumo_geral_placas(df_full, pois_ajustados, raio_tolerancia_m=raio_suspeita)
-                posicoes_placas = _obter_posicoes_placas(df_full)
+                resumo_geral = _measure("summary_calculation", _gerar_resumo_geral_placas, df_full, pois_ajustados, raio_tolerancia_m=raio_suspeita)
+                summary_refinement_context = f"{_obter_hash_arquivo(uploaded_file_path)}|summary|{raio_suspeita}"
                 session["word_summary"] = resumo_geral
             elif action == "timeline":
-                timeline_eventos = _gerar_timeline_viagem(df_full, placa_escolhida, pois_ajustados, limite_velocidade_kmh, raio_suspeita)
+                timeline_eventos = _measure("timeline_calculation", _gerar_timeline_viagem,
+                    df_full,
+                    placa_escolhida,
+                    pois_ajustados,
+                    limite_velocidade_kmh,
+                    raio_suspeita,
+                    missing_rows=missing_rows,
+                )
+            elif action == "driving":
+                conducao_analysis = _measure("driving_calculation", analisar_conducao, df_placa)
+                if len(placas) > 1:
+                    conducao_analysis["comparativo_placas"] = _measure("plate_comparison", comparar_placas, df_full)
             else:
-                relatorio_bruto = analyzer.gerar_relatorio(df_placa)
-                report = agente_ia.refinar_relatorio(relatorio_bruto, regras_ativas) if agente_ia else relatorio_bruto
+                analyzer = _get_rastreamento_analyzer(pois_ajustados, raio_suspeita)
+                relatorio_bruto = _measure("report_calculation", _gerar_situacao_placa, analyzer, df_placa)
+                regras_ativas = _get_regras_ativas()
+                report = (
+                    agente_ia.aplicar_regras_locais(relatorio_bruto, regras_ativas)
+                    if agente_ia
+                    else relatorio_bruto
+                )
+                report_refinement_context = (
+                    f"{_obter_hash_arquivo(uploaded_file_path)}|{placa_escolhida}|{raio_suspeita}"
+                )
 
-            paradas_suspeitas = _find_suspicious_stops(df_placa, raio_suspeita, nomes_pois_registrados)
         except Exception as error:
             flash(str(error), "danger")
 
-        return render_template(
+        return _render_page(
             "index.html",
             report=report,
             placa_escolhida=placa_escolhida,
@@ -1379,11 +1765,13 @@ def index():
             placas=placas,
             file_name=file_name,
             resumo_geral=resumo_geral,
-            posicoes_placas=posicoes_placas,
             docx_available=docx_available,
+            conducao_analysis=conducao_analysis,
+            report_refinement_context=report_refinement_context,
+            summary_refinement_context=summary_refinement_context,
         )
 
-    return render_template(
+    return _render_page(
         "index.html",
         report=report,
         placa_escolhida="",
@@ -1393,9 +1781,197 @@ def index():
         placas=[],
         file_name=file_name,
         resumo_geral=resumo_geral,
-        posicoes_placas=posicoes_placas,
         docx_available=docx_available,
+        conducao_analysis=conducao_analysis,
     )
+
+
+@app.route("/api/conducao/chat", methods=["POST"])
+def api_chat_conducao():
+    if _usuario_atual() is None:
+        return jsonify({
+            "erro": "Sua sessão expirou. Entre novamente para continuar.",
+            "login_url": url_for("login", proxima=request.path),
+        }), 401
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"erro": "Envie uma pergunta em formato JSON."}), 400
+
+    pergunta = str(payload.get("pergunta", "")).strip()
+    placa = str(payload.get("placa", "")).strip()
+    if not pergunta or len(pergunta) > 500:
+        return jsonify({"erro": "A pergunta deve ter entre 1 e 500 caracteres."}), 400
+
+    uploaded_file_path = session.get("uploaded_file_path")
+    if not uploaded_file_path or not os.path.exists(uploaded_file_path):
+        return jsonify({"erro": "Carregue um arquivo de rastreamento antes de usar o chat."}), 409
+
+    try:
+        df = _carregar_arquivo_cacheado(uploaded_file_path)
+        df, placa_col = _resolver_placa_coluna(df)
+        placas = set(df[placa_col].dropna().astype(str))
+        if not placa or placa not in placas:
+            return jsonify({"erro": "Selecione um veículo presente no arquivo carregado."}), 400
+
+        df_placa = df[df[placa_col].astype(str) == placa]
+        metricas = analisar_conducao(df_placa)
+    except (OSError, ValueError) as error:
+        return jsonify({"erro": str(error)}), 422
+
+    if agente_ia:
+        resposta = agente_ia.responder_chat_conducao(pergunta, metricas)
+    elif pergunta_relacionada(pergunta):
+        resposta = responder_com_dados(pergunta, metricas)
+    else:
+        resposta = "Posso responder apenas sobre os dados de condução e telemática carregados neste aplicativo."
+    return jsonify({"resposta": resposta})
+
+
+def _resposta_json_nao_autorizada():
+    return jsonify({
+        "erro": "Sua sessão expirou. Entre novamente para continuar.",
+        "login_url": url_for("login", proxima=request.path),
+    }), 401
+
+
+@app.route("/api/conducao/recomendacoes", methods=["POST"])
+def api_recomendacoes_conducao():
+    if _usuario_atual() is None:
+        return _resposta_json_nao_autorizada()
+    if request.content_length and request.content_length > 128 * 1024:
+        return jsonify({"erro": "As métricas enviadas excedem o limite permitido."}), 413
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("metricas"), dict):
+        return jsonify({"erro": "Envie as métricas agregadas da condução em formato JSON."}), 400
+    metricas = payload["metricas"]
+    if not _ia_disponivel():
+        return jsonify({"erro": "IA desativada ou sem credenciais. As recomendações locais continuam disponíveis."}), 503
+    try:
+        agente_ia.reset_request_state()
+        recomendacoes = _measure("ai_driving_recommendations", agente_ia.gerar_recomendacoes_conducao, metricas)
+        if agente_ia.last_error:
+            return jsonify({"erro": _mensagem_erro_ia("As recomendações locais continuam disponíveis.")}), 502
+    except Exception:
+        app.logger.exception("Falha ao gerar recomendações de condução com IA")
+        return jsonify({"erro": "Não foi possível gerar recomendações com IA. As recomendações locais continuam disponíveis."}), 502
+    return jsonify({"recomendacoes": recomendacoes})
+
+
+@app.route("/api/timeline", methods=["POST"])
+def api_timeline():
+    if _usuario_atual() is None:
+        return _resposta_json_nao_autorizada()
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"erro": "Envie placa e tolerância em formato JSON."}), 400
+    placa = str(payload.get("placa", "")).strip()
+    try:
+        raio = float(payload.get("raio_suspeita", 200))
+    except (TypeError, ValueError):
+        return jsonify({"erro": "A tolerância deve ser um número válido."}), 400
+    caminho = session.get("uploaded_file_path")
+    if not caminho or not os.path.exists(caminho):
+        return jsonify({"erro": "Carregue um arquivo de rastreamento antes de abrir a timeline."}), 409
+    try:
+        df = _carregar_arquivo_cacheado(caminho)
+        df, placa_col = _resolver_placa_coluna(df)
+        placas = set(df[placa_col].dropna().astype(str))
+        if not placa or placa not in placas:
+            return jsonify({"erro": "A placa selecionada não existe no arquivo carregado."}), 400
+        df_placa = df[df[placa_col].astype(str) == placa]
+        pois = _ajustar_pois_tolerancia(_get_saved_pois(), raio)
+        nomes_pois = {_normalize_column_name(str(poi["nome"])) for poi in pois if poi.get("nome")}
+        missing_rows, _ = _measure("poi_detection", _find_missing_poi_rows, df_placa, raio, nomes_pois, pois)
+        eventos = _measure(
+            "timeline_calculation",
+            _gerar_timeline_viagem,
+            df,
+            placa,
+            pois,
+            110.0,
+            raio,
+            missing_rows=missing_rows,
+        )
+    except (OSError, ValueError) as error:
+        return jsonify({"erro": str(error)}), 422
+    return jsonify({"eventos": eventos})
+
+
+@app.route("/api/refinar_relatorio", methods=["POST"])
+def api_refinar_relatorio():
+    if _usuario_atual() is None:
+        return _resposta_json_nao_autorizada()
+    if request.content_length and request.content_length > 200_000:
+        return jsonify({"erro": "O relatório excede o limite permitido."}), 413
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"erro": "Envie o relatório local em formato JSON."}), 400
+    relatorio = str(payload.get("relatorio", ""))
+    if not relatorio.strip() or len(relatorio) > 50_000:
+        return jsonify({"erro": "O relatório deve conter até 50.000 caracteres."}), 400
+    if not _ia_disponivel():
+        return jsonify({"erro": "IA desativada ou sem credenciais. O relatório original continua disponível."}), 503
+    cache_context = str(payload.get("context", ""))[:2_000]
+    try:
+        agente_ia.reset_request_state()
+        refinado = _measure(
+            "ai_refinement",
+            agente_ia.refinar_relatorio,
+            relatorio,
+            _get_regras_ativas(),
+            cache_context,
+            bool(payload.get("force", False)),
+        )
+        if agente_ia.last_error:
+            return jsonify({"erro": _mensagem_erro_ia()}), 502
+    except Exception:
+        app.logger.exception("Falha ao refinar relatório com IA")
+        return jsonify({"erro": "Não foi possível refinar com IA. O relatório original continua disponível."}), 502
+    return jsonify({"relatorio": refinado, "cached": agente_ia.last_cache_hit})
+
+
+@app.route("/api/auditoria/resumo_ia", methods=["POST"])
+def api_resumo_auditoria_ia():
+    if _usuario_atual() is None:
+        return _resposta_json_nao_autorizada()
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("estatisticas"), dict):
+        return jsonify({"erro": "Envie as estatísticas agregadas da auditoria."}), 400
+    if not _ia_disponivel():
+        return jsonify({"erro": "IA desativada ou sem credenciais. A auditoria continua disponível."}), 503
+
+    chaves = (
+        "total_planejado",
+        "total_executado",
+        "total_nao_executado",
+        "total_sem_geolocalizacao",
+        "percentual_execucao",
+    )
+    estatisticas = {
+        chave: payload["estatisticas"].get(chave)
+        for chave in chaves
+        if isinstance(payload["estatisticas"].get(chave), (int, float))
+    }
+    if not estatisticas:
+        return jsonify({"erro": "As estatísticas agregadas da auditoria são inválidas."}), 400
+    cache_context = str(payload.get("context", ""))[:2_000]
+
+    try:
+        agente_ia.reset_request_state()
+        resumo = _measure(
+            "ai_audit_summary",
+            agente_ia.gerar_resumo_auditoria,
+            estatisticas,
+            cache_context,
+            bool(payload.get("force", False)),
+        )
+        if not resumo or agente_ia.last_error:
+            return jsonify({"erro": _mensagem_erro_ia("Os resultados da auditoria continuam disponíveis.")}), 502
+    except Exception:
+        app.logger.exception("Falha ao gerar resumo da auditoria com IA")
+        return jsonify({"erro": "Não foi possível gerar o resumo com IA. Os resultados da auditoria continuam disponíveis."}), 502
+    return jsonify({"resumo": resumo, "cached": agente_ia.last_cache_hit})
 
 
 @app.route("/adicionar_regra_feedback", methods=["POST"])
@@ -1420,12 +1996,10 @@ def auditoria_roteiro_view():
     """Módulo de Auditoria de Roteiro: cruza a planilha de carregamento
     (romaneio) com o log de rastreio de uma placa específica, usando uma
     tolerância de distância configurável, para identificar entregas
-    executadas vs. não executadas. Gera um resumo executivo via IA quando
-    disponível, com fallback gracioso para os dados brutos caso a IA falhe.
+    executadas vs. não executadas. O resumo opcional por IA é gerado apenas
+    quando o usuário solicita explicitamente.
     """
     resultado_auditoria: dict[str, Any] | None = None
-    resumo_ia: str | None = None
-    ia_indisponivel = False
     placa_escolhida = request.form.get("placa_auditoria", "").strip()
     try:
         tolerancia_m = float(request.form.get("tolerancia_m", 50) or 50)
@@ -1466,8 +2040,8 @@ def auditoria_roteiro_view():
             flash("Envie o arquivo de logs de rastreio para continuar.", "warning")
         else:
             try:
-                df_carregamento = carregar_arquivo(caminho_carregamento)
-                df_rastreio = carregar_arquivo(caminho_rastreio)
+                df_carregamento = _carregar_arquivo_cacheado(caminho_carregamento)
+                df_rastreio = _carregar_arquivo_cacheado(caminho_rastreio)
 
                 # Descobre as placas disponíveis na planilha de carregamento
                 # para popular o seletor dinâmico da UI (dropdown).
@@ -1488,25 +2062,12 @@ def auditoria_roteiro_view():
                 resultado_auditoria = auditoria_roteiro.executar_auditoria(
                     df_carregamento, df_rastreio, placa_escolhida, pois_cadastrados, tolerancia_m
                 )
-
-                # Plano B: tenta gerar o resumo executivo via IA com um payload
-                # minúsculo (apenas estatísticas agregadas). Se a IA falhar,
-                # atingir rate limit ou estiver indisponível, resumo_ia fica
-                # None e a auditoria continua sendo exibida normalmente.
-                if agente_ia:
-                    resumo_ia = agente_ia.gerar_resumo_auditoria(resultado_auditoria["estatisticas"])
-                    ia_indisponivel = resumo_ia is None
-                else:
-                    resumo_ia = None
-                    ia_indisponivel = True
             except Exception as error:
                 flash(f"Erro ao executar a auditoria: {error}", "danger")
 
-    return render_template(
+    return _render_page(
         "auditoria_roteiro.html",
         resultado_auditoria=resultado_auditoria,
-        resumo_ia=resumo_ia,
-        ia_indisponivel=ia_indisponivel,
         placa_escolhida=placa_escolhida,
         placas_disponiveis=placas_disponiveis,
         tolerancia_m=tolerancia_m,

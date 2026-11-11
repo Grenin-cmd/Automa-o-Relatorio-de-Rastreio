@@ -15,7 +15,7 @@
     --border: #e2e8f0;
     --border-strong: #cbd5e1;
     --text-main: #0f172a;
-    --text-muted: #64748b;
+    --text-muted: #526075;
     
     /* Cores Neutras do Sistema */
     --neutral-dark: #1e293b;
@@ -70,7 +70,10 @@
     outline: none;
     transition: all 0.15s ease;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--neutral-dark); box-shadow: 0 0 0 2px var(--neutral-soft); }
+  input:focus, select:focus, textarea:focus { border-color: var(--ai-purple); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18); }
+  :focus-visible { outline: 3px solid rgba(124, 58, 237, 0.72); outline-offset: 2px; }
+  button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
+  .form-group input[type="number"], .form-group select { width: 100%; }
 
   .pill-segmented { display: grid; grid-template-columns: 1fr 1fr; background: var(--neutral-soft); padding: 3px; border-radius: 6px; border: 1px solid var(--border); }
   .pill-segmented label { text-align: center; padding: 6px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-radius: 4px; margin: 0; text-transform: none; }
@@ -91,6 +94,7 @@
     text-decoration: none;
     transition: all 0.15s ease;
   }
+  [hidden] { display: none !important; }
   .btn-primary { background: var(--neutral-dark); color: #ffffff; }
   .btn-primary:hover { background: var(--neutral-hover); }
   .btn-secondary { background: #ffffff; color: var(--text-main); border-color: var(--border-strong); }
@@ -105,6 +109,19 @@
     box-shadow: 0 2px 6px rgba(124, 58, 237, 0.2);
   }
   .btn-ai:hover { opacity: 0.95; }
+  .btn-ai-secondary { background: var(--ai-purple-soft); color: #5b21b6; border-color: var(--ai-border); box-shadow: none; }
+  .btn-ai-secondary:hover { background: #ede9fe; }
+  .action-group { display: flex; flex-direction: column; gap: 8px; }
+  .action-group-label { color: var(--text-muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .action-group + .action-group { padding-top: 12px; border-top: 1px solid var(--border); }
+  .file-drop { position: relative; border: 1px dashed var(--border-strong); border-radius: 8px; background: #fafbff; transition: background 0.15s ease, border-color 0.15s ease; }
+  .file-drop:hover, .file-drop.is-dragging, .file-drop:focus-within { border-color: var(--ai-purple); background: var(--ai-purple-soft); }
+  input.file-drop-input { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+  .file-drop-label { min-height: 78px; margin: 0; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; text-align: center; color: var(--neutral-dark); font-size: 0.78rem; font-weight: 700; letter-spacing: normal; text-transform: none; }
+  .file-drop-label small { color: var(--text-muted); font-size: 0.7rem; font-weight: 500; }
+  .file-status { color: var(--text-muted); font-size: 0.72rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .profile-info { color: var(--text-muted); font-size: 0.75rem; }
+  .logout-link { align-self: flex-start; padding: 5px 8px; font-size: 0.74rem; }
   .settings-fab {
     position: fixed;
     right: 22px;
@@ -134,16 +151,185 @@
 
   /* CONTAINER DO DOCUMENTO */
   .doc-container { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0,0,0,0.02); overflow: hidden; }
-  .doc-tabs { display: flex; background: #f8fafc; border-bottom: 1px solid var(--border); padding: 0 16px; gap: 4px; }
+  .doc-tabs { display: flex; background: #f8fafc; border-bottom: 1px solid var(--border); padding: 0 16px; gap: 4px; overflow-x: auto; }
   .doc-tab { background: none; border: none; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); padding: 12px 16px; cursor: pointer; border-bottom: 2px solid transparent; border-radius: 0; }
   .doc-tab:hover { color: var(--text-main); }
   .doc-tab.active { color: var(--neutral-dark); border-bottom-color: var(--neutral-dark); background: #ffffff; }
   .doc-panel { display: none; padding: 24px; }
   .doc-panel.active { display: block; }
 
-  .report-paper { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; line-height: 1.75; background: #fafbfc; color: #1e293b; padding: 22px; border-radius: 6px; border: 1px solid var(--border); max-height: 600px; overflow-y: auto; white-space: pre-wrap; }
-  .summary-paper { font-size: 0.88rem; line-height: 1.4; background: #ffffff; padding: 8px 24px 14px; }
-  .summary-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; }
+  .report-paper { font-size: 0.88rem; line-height: 1.65; background: #ffffff; color: var(--text-main); padding: 18px 20px; border-radius: 8px; border: 1px solid var(--border); max-height: 600px; overflow-y: auto; }
+  .report-title { font-size: 1rem; line-height: 1.4; margin-bottom: 12px; color: var(--text-main); }
+  .report-list { display: grid; gap: 8px; padding-left: 20px; }
+  .report-list li { padding-left: 3px; }
+  .report-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .report-ai-note { color: var(--text-muted); font-size: 0.74rem; margin-top: 6px; }
+  .summary-paper { font-size: 0.88rem; line-height: 1.55; background: #ffffff; padding: 8px 24px 14px; }
+  .summary-item { display: block; padding: 8px 0; }
+  .drive-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 280px); gap: 18px; align-items: start; }
+  .drive-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .drive-card { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: #fff; min-width: 0; }
+  .drive-speed-card { grid-column: 1 / -1; }
+  .drive-card h4 { font-size: 0.84rem; margin-bottom: 12px; }
+  .drive-chart { display: flex; flex-direction: column; gap: 9px; min-height: 36px; }
+  .drive-speed-chart { position: relative; display: block; min-height: 300px; }
+  .drive-bar-row { display: grid; grid-template-columns: minmax(62px, 30%) minmax(40px, 1fr) 34px; gap: 8px; align-items: center; font-size: 0.72rem; }
+  .drive-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
+  .drive-bar-track { height: 9px; background: var(--neutral-soft); border-radius: 6px; overflow: hidden; }
+  .drive-bar { height: 100%; background: linear-gradient(90deg, #7c3aed, #4f46e5); border-radius: inherit; }
+  .drive-bar-value { font-family: 'JetBrains Mono', monospace; text-align: right; }
+  .drive-line { display: block; width: 100%; height: 320px; touch-action: pan-y; cursor: crosshair; }
+  .drive-overview { display: block; width: 100%; height: 64px; touch-action: none; cursor: crosshair; }
+  .drive-event-lanes { display: block; width: 100%; height: 136px; }
+  .drive-hover-info { display: none; position: absolute; z-index: 2; width: max-content; max-width: min(260px, calc(100% - 16px)); padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; box-shadow: 0 4px 14px rgba(15,23,42,0.18); color: var(--text-main); font-size: 0.72rem; line-height: 1.4; pointer-events: auto; }
+  .drive-hover-info.is-visible { display: block; }
+  .drive-hover-close { float: right; width: 22px; height: 22px; padding: 0; border: 0; color: var(--text-muted); background: transparent; font-size: 1rem; line-height: 1; }
+  .drive-hover-title { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.7rem; font-weight: 700; }
+  .drive-hover-speed { display: block; color: var(--neutral-dark); font-size: 1.05rem; font-weight: 700; }
+  .drive-hover-time { display: block; margin-top: 2px; color: var(--text-muted); }
+  .drive-map-link { display: inline-block; margin-top: 7px; color: #5b21b6; font-weight: 700; white-space: nowrap; pointer-events: auto; }
+  .drive-metrics { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .drive-metric { background: var(--neutral-soft); border-radius: 6px; padding: 9px 12px; }
+  .drive-metric strong { display: block; font-size: 1.45rem; line-height: 1.25; }
+  .drive-metric span { color: var(--text-muted); font-size: 0.7rem; }
+  .drive-metric small { display: block; margin-top: 3px; color: var(--text-muted); font-size: 0.67rem; }
+  .drive-inline-note { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.74rem; }
+  .drive-detail-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; }
+  .drive-detail-list div { min-width: 0; }
+  .drive-detail-list dt { color: var(--text-muted); font-size: 0.7rem; }
+  .drive-detail-list dd { margin: 3px 0 0; font-size: 0.82rem; font-weight: 700; overflow-wrap: anywhere; }
+  .drive-table-wrap { overflow-x: auto; }
+  .drive-table-wrap table { min-width: 440px; font-size: 0.74rem; }
+  .drive-table-wrap th, .drive-table-wrap td { padding: 8px 10px; }
+  .drive-map { width: 100%; height: 260px; display: block; border-radius: 6px; background: #f8fafc; }
+  .drive-map .route-line { fill: none; stroke: #64748b; stroke-width: 2; }
+  .drive-map .route-point { stroke: #fff; stroke-width: 1.5; }
+  .speed-window-control { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.75rem; color: var(--text-muted); }
+  .speed-window-control .btn { padding: 5px 10px; font-size: 0.72rem; }
+  .speed-event-track-wrap { display: block; margin-top: 2px; }
+  .speed-event-track { width: 100%; min-width: 0; height: 136px; }
+  .speed-controls-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .speed-event-filters { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.7rem; color: var(--text-muted); }
+  .speed-event-filters button { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 5px; background: #fff; color: var(--text-main); font-size: inherit; }
+  .speed-event-filters button[aria-pressed="false"] { opacity: 0.55; text-decoration: line-through; }
+  .event-legend-symbol { color: #15803d; font-size: 0.8rem; }
+  .event-excess-symbol { color: #dc2626; }
+  .speed-legend-key { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--text-main); }
+  .speed-data-table { margin-top: 8px; }
+  .speed-data-table summary { color: var(--neutral-dark); font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+  .speed-data-table table { min-width: 540px; font-size: 0.72rem; }
+  .speed-data-table th, .speed-data-table td { padding: 6px 8px; }
+  .poi-pagination { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; font-size: 0.75rem; }
+  .poi-pagination .btn { padding: 5px 9px; font-size: 0.72rem; }
+  .poi-pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .poi-date-group + .poi-date-group { margin-top: 12px; }
+  .poi-date-group h5 { margin: 8px 0 5px; font-size: 0.74rem; color: var(--text-muted); }
+  .drive-recommendations { padding-left: 18px; display: grid; gap: 8px; line-height: 1.5; }
+  .driving-toolbar, .driving-toolbar-actions, .section-heading, .speed-controls-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .driving-toolbar { margin-bottom: 14px; }
+  .driving-toolbar > div:first-child { display: grid; gap: 3px; }
+  .driving-toolbar-actions { flex-wrap: wrap; }
+  .driving-subtabs { display: flex; gap: 4px; overflow-x: auto; margin: 0 -4px 16px; padding: 0 4px 7px; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
+  .driving-subtab { flex: 0 0 auto; padding: 8px 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text-muted); font-size: 0.76rem; }
+  .driving-subtab:hover { color: var(--text-main); background: var(--neutral-soft); }
+  .driving-subtab.active { color: #5b21b6; background: var(--ai-purple-soft); border-color: var(--ai-border); }
+  .driving-subpanel { display: none; }
+  .driving-subpanel.active { display: grid; align-content: start; gap: 14px; }
+  .driving-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .driving-summary-grid > * { min-width: 0; }
+  .summary-highlight { font-size: 0.84rem; margin-bottom: 5px; }
+  .driving-highlights { display: grid; gap: 7px; padding-left: 17px; font-size: 0.78rem; line-height: 1.45; }
+  .summary-mini-card { padding: 12px 16px; }
+  .summary-mini-card h4 { margin: 0; }
+  .text-link { padding: 3px 0; border: 0; background: transparent; color: #5b21b6; font-size: 0.74rem; text-decoration: underline; cursor: pointer; }
+  .text-link:hover { color: #4c1d95; }
+  .drive-mini-chart { display: block; width: 100%; height: 74px; margin-top: 8px; overflow: visible; }
+  .drive-mini-chart polyline { fill: none; stroke: #6d28d9; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .drive-mini-chart .mini-limit { stroke: #b45309; stroke-width: 1; stroke-dasharray: 4 4; }
+  .drive-mini-chart circle { fill: #dc2626; }
+  .excess-row-extra[hidden] { display: none; }
+  .compact-table tr[hidden] { display: none !important; }
+  .compact-table { width: 100%; min-width: 0 !important; table-layout: auto; font-size: 0.74rem; }
+  .compact-table th, .compact-table td { padding: 7px 8px; vertical-align: top; }
+  .compact-table th { white-space: nowrap; }
+  .location-cell { max-width: 240px; font-weight: 400 !important; overflow-wrap: anywhere; }
+  .short-poi-details { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; }
+  .short-poi-details summary { color: var(--text-muted); font-size: 0.75rem; cursor: pointer; }
+  .unit { color: inherit; }
+  .plate-select { padding: 0; border: 0; background: transparent; color: #5b21b6; font: inherit; white-space: nowrap; text-decoration: underline; }
+  .compare-sort { padding: 0; border: 0; color: inherit; background: transparent; font: inherit; }
+  .map-fast-dot { color: #dc2626; }
+  .event-chart .drive-bar-label { overflow: visible; white-space: normal; text-overflow: clip; }
+  .chat-panel { position: fixed; right: 24px; bottom: 24px; z-index: 1100; width: min(390px, calc(100vw - 32px)); max-height: min(620px, calc(100vh - 48px)); border: 1px solid var(--ai-border); border-radius: 10px; background: #fff; box-shadow: 0 12px 36px rgba(15,23,42,0.2); display: flex; flex-direction: column; }
+  .chat-panel[hidden] { display: none; }
+  .chat-head { padding: 14px; border-bottom: 1px solid var(--border); }
+  .chat-close { float: right; padding: 2px 8px; }
+  .chat-messages { padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 320px; }
+  .chat-message { padding: 9px 11px; border-radius: 8px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
+  .chat-user { background: var(--neutral-soft); align-self: flex-end; max-width: 92%; }
+  .chat-assistant { background: var(--ai-purple-soft); align-self: stretch; }
+  .chat-form { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 7px; }
+  .chat-form input { min-width: 0; flex: 1; }
+  .chat-suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+  .chat-suggestions button { padding: 5px 8px; border: 1px solid var(--ai-border); border-radius: 14px; background: var(--ai-purple-soft); color: #5b21b6; font-size: 0.68rem; }
+  .drive-empty { color: var(--text-muted); font-size: 0.76rem; }
+  .live-panel { padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .live-panel h3 { margin-bottom: 12px; font-size: 0.9rem; }
+  .live-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+  .live-card { border: 1px solid var(--border); background: #f8fafc; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .live-empty { padding: 11px 14px; border: 1px dashed var(--border-strong); border-radius: 8px; color: var(--text-muted); font-size: 0.76rem; background: #fff; }
+  .profile-block { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .settings-fab::after { content: attr(aria-label); position: absolute; right: 54px; top: 50%; transform: translateY(-50%); padding: 6px 9px; border-radius: 6px; background: var(--neutral-dark); color: #fff; font: 600 0.72rem 'Plus Jakarta Sans', sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+  .settings-fab:hover::after, .settings-fab:focus-visible::after { opacity: 1; }
+  @media (max-width: 900px) {
+    body { flex-direction: column; }
+    aside.app-sidebar { position: relative; width: 100%; height: auto; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); }
+    .sidebar-body { overflow: visible; }
+    .module-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px 16px 0; }
+    main.main-viewport { min-width: 0; padding: 22px 20px; }
+    .drive-layout { grid-template-columns: 1fr; }
+    .chat-panel { min-height: 0; }
+  }
+  @media (max-width: 600px) {
+    .drive-charts, .driving-summary-grid { grid-template-columns: 1fr; }
+    .sidebar-header, .sidebar-body { padding-left: 16px; padding-right: 16px; }
+    .sidebar-footer { padding: 12px 16px; }
+    main.main-viewport { padding: 18px 12px 76px; gap: 14px; }
+    .viewport-header { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .live-panel { padding: 14px; }
+    .doc-panel { padding: 16px; }
+    .doc-tabs { padding: 0 8px; }
+    .doc-tab { flex: 0 0 auto; padding: 11px 12px; }
+    .driving-toolbar { align-items: flex-start; flex-direction: column; }
+    .driving-toolbar-actions { width: 100%; }
+    .driving-toolbar-actions .btn { flex: 1 1 100%; }
+    .driving-subtabs { margin-right: -16px; }
+    .speed-controls-row { align-items: flex-start; flex-direction: column; }
+    .speed-event-filters { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+    .compact-table, .compact-table tbody, .compact-table tr, .compact-table td { display: block; width: 100%; }
+    .compact-table thead { display: none; }
+    .compact-table tr { padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 7px; background: #fff; }
+    .compact-table td { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border: 0; text-align: right; overflow-wrap: anywhere; }
+    .compact-table td::before { content: attr(data-label); color: var(--text-muted); font-weight: 600; text-align: left; }
+    .compact-table td:not([data-label])::before { content: ""; }
+    .compact-table .plate-select { margin-left: auto; }
+    .chat-panel { right: 12px; bottom: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 24px); }
+    .drive-metrics { gap: 8px; }
+    .drive-metric { padding: 8px 10px; }
+    .drive-speed-chart { min-height: 250px; }
+    .drive-line { height: 250px; }
+    .speed-window-control { justify-content: space-between; }
+    .speed-event-filters { gap: 8px; }
+    .drive-table-wrap:has(.poi-visits-table) { overflow: visible; border: 0; }
+    .poi-visits-table thead { display: none; }
+    .poi-visits-table, .poi-visits-table tbody, .poi-visits-table tr, .poi-visits-table td { display: block; width: 100%; }
+    .poi-visits-table tr { padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 7px; background: #fff; }
+    .poi-visits-table td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border: 0; text-align: right; overflow-wrap: anywhere; }
+    .poi-visits-table td::before { content: attr(data-label); color: var(--text-muted); font-weight: 600; text-align: left; }
+    .chat-form { flex-wrap: wrap; }
+    .chat-form input { flex-basis: 100%; }
+    .settings-fab { right: 14px; bottom: 14px; }
+  }
 
   /* TABELAS */
   .table-box { overflow-x: auto; max-height: 540px; border: 1px solid var(--border); border-radius: 6px; }
@@ -169,8 +355,9 @@
 
   .empty-state { text-align: center; color: var(--text-muted); padding: 50px 20px; font-size: 0.85rem; }
   .module-nav { display: grid; gap: 8px; margin: 18px 22px 0; }
-  .module-nav a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid transparent; color: var(--text-main); text-decoration: none; font-size: 0.8rem; font-weight: 600; }
-  .module-nav a:hover, .module-nav a.active { background: var(--neutral-soft); border-color: var(--border); }
+  .module-nav a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; color: var(--neutral-dark); background: #fff; text-decoration: none; font-size: 0.8rem; font-weight: 600; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+  .module-nav a:hover { background: var(--neutral-soft); border-color: var(--border-strong); }
+  .module-nav a.active { background: var(--ai-purple-soft); border-color: var(--ai-border); color: #5b21b6; }
   .map-link {
     width: 30px;
     height: 30px;
@@ -200,7 +387,7 @@
   </div>
 
   <nav class="module-nav">
-    <a href="/?feature=analysis" class="active">Análise de rastreio</a>
+    <a href="/?feature=analysis" class="active" aria-current="page">Análise de rastreio</a>
     <a href="/auditoria_roteiro">Auditoria de roteiro</a>
   </nav>
 
@@ -209,11 +396,17 @@
   <form method="POST" action="/?feature=analysis" enctype="multipart/form-data" class="sidebar-body">
     
     <div class="form-group">
-      <label>Planilha (.xlsx, .csv)</label>
-      <input type="file" name="arquivo" accept=".csv,.xls,.xlsx">
-      {% if file_name %}
-        <span style="font-size: 0.72rem; color: var(--neutral-dark); font-weight: 600; margin-top: 2px;">{{ file_name }}</span>
-      {% endif %}
+      <label for="arquivoPlanilha">Planilha de rastreio</label>
+      <div class="file-drop" id="areaArquivo">
+        <input class="file-drop-input" type="file" id="arquivoPlanilha" name="arquivo" accept=".csv,.xls,.xlsx">
+        <label class="file-drop-label" for="arquivoPlanilha">
+          <span>Escolher ou soltar arquivo</span>
+          <small>CSV ou Excel (.csv, .xls, .xlsx)</small>
+        </label>
+      </div>
+      <span class="file-status" id="statusArquivo" role="status" aria-live="polite">
+        {% if file_name %}Arquivo carregado: {{ file_name }}. Escolha outro para substituir.{% else %}Nenhum arquivo carregado.{% endif %}
+      </span>
     </div>
 
     <div class="form-group">
@@ -234,17 +427,27 @@
       </select>
     </div>
 
-    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
-      <button type="submit" name="action" value="analyze" class="btn btn-ai">Analisar Placa</button>
-      <button type="submit" name="action" value="timeline" class="btn btn-secondary">Timeline da Placa</button>
-      <button type="submit" name="action" value="summary" class="btn btn-secondary">Resumo Consolidado</button>
+    <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
+      <div class="action-group">
+        <span class="action-group-label">Executar análise</span>
+        <button type="submit" name="action" value="analyze" class="btn btn-ai">Analisar Placa</button>
+        <button type="submit" name="action" value="driving" class="btn btn-ai-secondary">Analisar condução</button>
+      </div>
+      <div class="action-group">
+        <span class="action-group-label">Consultar resultados</span>
+        <button type="submit" name="action" value="timeline" class="btn btn-secondary">Timeline da Placa</button>
+        <button type="submit" name="action" value="summary" class="btn btn-secondary">Resumo Consolidado</button>
+      </div>
     </div>
 
   </form>
   {% endif %}
 
   <div class="sidebar-footer">
-    <a href="/logout" class="btn btn-secondary" style="font-size: 0.78rem; padding: 7px; text-align: center;">Sair de {{ usuario_atual.nome }}</a>
+    <div class="profile-block">
+      <span class="profile-info">Conectado como <strong>{{ usuario_atual.nome }}</strong></span>
+      <a href="/logout" class="btn btn-secondary logout-link">Sair</a>
+    </div>
   </div>
 </aside>
 
@@ -256,89 +459,416 @@
       <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">{% if show_analysis %}Painel de Resultados{% else %}Bem-vindo{% endif %}</h2>
       <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
         {% if placa_escolhida %}Placa ativa: <strong>{{ placa_escolhida }}</strong> &middot; {% endif %}
-        Total de veículos: <strong>{{ placas|length if placas else 0 }}</strong>
+        {% if file_name %}Placas no arquivo: <strong>{{ placas|length if placas else 0 }}</strong>{% else %}Envie uma planilha para começar a análise.{% endif %}
       </p>
     </div>
-    {% if show_analysis %}<div class="ai-tag">
-      <span class="ai-sparkle">✦</span> Refinamento com Inteligência Artificial
+    {% if show_analysis %}<div class="ai-tag" role="note">
+      <span class="ai-sparkle" aria-hidden="true">✦</span> IA opcional; só executa quando solicitada
     </div>{% endif %}
   </div>
 
   {% if show_analysis %}
-  <div class="doc-container">
-    <div style="padding: 18px 24px 0;">
-      <h3 style="font-size: 0.96rem; font-weight: 700; color: var(--text-main);">Veículos em Tempo Real</h3>
-    </div>
-    <div style="padding: 16px 24px 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
-      {% if veiculos_ativos %}
-        {% for veiculo in veiculos_ativos %}
-          <div style="border: 1px solid var(--border); background: #f8fafc; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-              <strong style="font-size: 0.92rem;">{{ veiculo.veiculo_id }}</strong>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="chip chip-neutral">{{ veiculo.dispositivo_id }}</span>
-                {% if veiculo.ultima_posicao.latitude is not none and veiculo.ultima_posicao.longitude is not none %}
-                  <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ veiculo.ultima_posicao.latitude }},{{ veiculo.ultima_posicao.longitude }}" target="_blank" rel="noopener noreferrer" aria-label="Ver posição no Google Maps" title="Ver posição no Google Maps">&#128205;</a>
-                {% endif %}
-              </div>
-            </div>
-            <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.6;">
-              {% set pos = veiculo.ultima_posicao %}
-              {% if pos.latitude is not none and pos.longitude is not none %}
-                <div>Lat: {{ pos.latitude }}</div>
-                <div>Lon: {{ pos.longitude }}</div>
-                {% if pos.velocidade_kmh is not none %}<div>Velocidade: {{ pos.velocidade_kmh }} km/h</div>{% endif %}
-                {% if pos.data_hora %}<div>Atualizado: {{ pos.data_hora }}</div>{% endif %}
-              {% else %}
-                <div>Sem última posição recebida.</div>
+  <section class="live-panel" aria-labelledby="tituloTempoReal">
+    <h3 id="tituloTempoReal">Veículos em Tempo Real</h3>
+    {% if veiculos_ativos %}
+    <div class="live-grid">
+      {% for veiculo in veiculos_ativos %}
+        <div class="live-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <strong style="font-size: 0.92rem;">{{ veiculo.veiculo_id }}</strong>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="chip chip-neutral">{{ veiculo.dispositivo_id }}</span>
+              {% if veiculo.ultima_posicao.latitude is not none and veiculo.ultima_posicao.longitude is not none %}
+                <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ veiculo.ultima_posicao.latitude }},{{ veiculo.ultima_posicao.longitude }}" target="_blank" rel="noopener noreferrer" aria-label="Ver posição no Google Maps" title="Ver posição no Google Maps">&#128205;</a>
               {% endif %}
             </div>
           </div>
-        {% endfor %}
-      {% else %}
-        <div style="border: 1px dashed var(--border-strong); background: #ffffff; border-radius: 10px; padding: 18px; color: var(--text-muted); font-size: 0.8rem;">Nenhum veículo registrado ainda. Envie um payload do dispositivo para começar.</div>
-      {% endif %}
+          <div style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.6;">
+            {% set pos = veiculo.ultima_posicao %}
+            {% if pos.latitude is not none and pos.longitude is not none %}
+              <div>Lat: {{ pos.latitude }}</div>
+              <div>Lon: {{ pos.longitude }}</div>
+              {% if pos.velocidade_kmh is not none %}<div>Velocidade: {{ pos.velocidade_kmh }} km/h</div>{% endif %}
+              {% if pos.data_hora %}<div>Atualizado: {{ pos.data_hora }}</div>{% endif %}
+            {% else %}
+              <div>Sem última posição recebida.</div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
     </div>
-    <div class="doc-tabs" style="margin-top: 18px;">
-      <button type="button" class="doc-tab active" onclick="trocarAba('relatorio')">Relatório Refinado (IA)</button>
-      <button type="button" class="doc-tab" onclick="trocarAba('timeline')">Timeline de Eventos</button>
-      <button type="button" class="doc-tab" onclick="trocarAba('suspeitas')">Paradas Não Cadastradas {% if paradas_suspeitas %}({{ paradas_suspeitas|length }}){% endif %}</button>
+    {% else %}
+      <p class="live-empty">Nenhum dispositivo enviou posição em tempo real ainda. Os resultados da planilha aparecem nas seções abaixo.</p>
+    {% endif %}
+  </section>
+
+  <div class="doc-container">
+    <div class="doc-tabs" role="tablist" aria-label="Resultados da análise">
+      <button type="button" id="tab-button-relatorio" role="tab" aria-controls="tab-relatorio" aria-selected="{{ 'true' if not conducao_analysis else 'false' }}" tabindex="{{ '0' if not conducao_analysis else '-1' }}" class="doc-tab {% if not conducao_analysis %}active{% endif %}" onclick="trocarAba('relatorio', this)">Relatório de rastreio</button>
+      {% if conducao_analysis %}<button type="button" id="tab-button-conducao" role="tab" aria-controls="tab-conducao" aria-selected="true" tabindex="0" class="doc-tab active" onclick="trocarAba('conducao', this)">Condução do motorista</button>{% endif %}
+      <button type="button" id="tab-button-timeline" role="tab" aria-controls="tab-timeline" aria-selected="false" tabindex="-1" class="doc-tab" onclick="trocarAba('timeline', this)">Timeline de Eventos</button>
+      <button type="button" id="tab-button-suspeitas" role="tab" aria-controls="tab-suspeitas" aria-selected="false" tabindex="-1" class="doc-tab" onclick="trocarAba('suspeitas', this)">Paradas Não Cadastradas {% if paradas_suspeitas %}({{ paradas_suspeitas|length }}){% endif %}</button>
     </div>
 
-    <!-- ABA 1: RELATÓRIO IA -->
-    <div class="doc-panel active" id="tab-relatorio">
+    <!-- ABA 1: RELATÓRIO DE RASTREIO -->
+    <div class="doc-panel {% if not conducao_analysis %}active{% endif %}" id="tab-relatorio" role="tabpanel" aria-labelledby="tab-button-relatorio" tabindex="0" {% if conducao_analysis %}hidden{% endif %}>
       {% if report %}
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Relatório Auditoria</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Relatório original</span>
           <span class="chip chip-neutral">{{ placa_escolhida }}</span>
         </div>
-        <pre class="report-paper">{{ report }}</pre>
+        <div class="report-controls">
+          <button type="button" id="btnRefinarRelatorio" class="btn btn-ai-secondary" {% if not ia_disponivel %}disabled{% endif %}>Refinar com IA (pode consumir créditos)</button>
+          <button type="button" id="btnAlternarRelatorio" class="btn btn-secondary" hidden>Ver relatório original</button>
+          <button type="button" id="btnRegerarRelatorio" class="btn btn-secondary" hidden>Regerar com IA</button>
+        </div>
+        {% if not ia_disponivel %}<p class="report-ai-note">Refinamento por IA indisponível. O relatório original continua disponível.</p>{% endif %}
+        <div id="statusRefinamento" class="drive-inline-note" role="status" aria-live="polite" hidden></div>
+        <div id="relatorioResultado" class="report-paper" role="article" aria-label="Relatório original de rastreio">
+          <h3 class="report-title">Relatório de rastreamento</h3>
+          <ul class="report-list">
+            {% for linha in report.splitlines() if linha.strip() and not linha.strip().startswith('=') and linha.strip() != 'Relatório de rastreamento' %}
+              <li>{{ linha.strip().lstrip('- ') }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div id="relatorioRefinado" class="report-paper" role="article" aria-label="Relatório refinado com IA" hidden></div>
+        <script id="relatorioOriginalTexto" type="application/json">{{ report|tojson }}</script>
+        <script id="relatorioContexto" type="application/json">{{ report_refinement_context|default('')|tojson }}</script>
       {% elif resumo_geral %}
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Resumo de Todas as Placas</span>
+          <h3 class="report-title" style="margin: 0;">Resumo de Todas as Placas</h3>
           {% if docx_available %}
             <a class="btn btn-primary" style="padding: 6px 14px; font-size: 0.78rem;" href="/download_word">Baixar Word (.docx)</a>
           {% endif %}
         </div>
-        <div class="summary-paper">
+        <div class="summary-paper" id="resumoOriginalVisual">
           {% for linha in resumo_geral.splitlines() if linha.strip() %}
-            {% set placa_resumo = linha.split(':', 1)[0].split(' ', 1)[0] %}
-            <div class="summary-item">
-              <span>{{ linha }}</span>
-              {% if posicoes_placas and placa_resumo in posicoes_placas %}
-                {% set coordenadas = posicoes_placas[placa_resumo] %}
-                <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ coordenadas[0] }},{{ coordenadas[1] }}" target="_blank" rel="noopener noreferrer" aria-label="Ver {{ placa_resumo }} no Google Maps" title="Ver posição no Google Maps">📍</a>
-              {% endif %}
-            </div>
+            <div class="summary-item">{{ linha }}</div>
           {% endfor %}
         </div>
+        <div class="report-controls">
+          <button type="button" id="btnRefinarResumo" class="btn btn-ai-secondary" {% if not ia_disponivel %}disabled{% endif %}>Refinar com IA (pode consumir créditos)</button>
+          <button type="button" id="btnAlternarResumo" class="btn btn-secondary" hidden>Ver resumo original</button>
+          <button type="button" id="btnRegerarResumo" class="btn btn-secondary" hidden>Regerar com IA</button>
+        </div>
+        {% if not ia_disponivel %}<p class="report-ai-note">Refinamento por IA indisponível. O resumo original continua disponível.</p>{% endif %}
+        <div id="statusRefinamentoResumo" class="drive-inline-note" role="status" aria-live="polite" hidden></div>
+        <div id="resumoRefinado" class="report-paper" role="article" aria-label="Resumo refinado com IA" hidden></div>
+        <script id="resumoOriginal" type="application/json">{{ resumo_geral|tojson }}</script>
+        <script id="resumoContexto" type="application/json">{{ summary_refinement_context|default('')|tojson }}</script>
       {% else %}
         <div class="empty-state">Carregue a planilha na barra lateral e selecione uma ação para visualizar os dados.</div>
       {% endif %}
     </div>
 
+    {% if conducao_analysis %}
+    <div class="doc-panel active" id="tab-conducao" role="tabpanel" aria-labelledby="tab-button-conducao" tabindex="0">
+      <div class="driving-toolbar">
+        <div>
+          <strong>Condução do motorista</strong>
+          <span class="drive-inline-note">Placa {{ placa_escolhida }} · dados da planilha selecionada</span>
+        </div>
+        <div class="driving-toolbar-actions">
+          <button type="button" class="btn btn-secondary" id="exportarConducao">Exportar relatório completo (PDF)</button>
+          <button type="button" class="btn btn-ai-secondary" id="abrirAssistenteConducao" aria-expanded="false" aria-controls="painelAssistenteConducao">Assistente de condução</button>
+        </div>
+      </div>
+      <p class="drive-inline-note" id="statusExportacaoConducao" role="status" aria-live="polite" hidden></p>
+      <div class="driving-subtabs" role="tablist" aria-label="Seções da análise de condução">
+        <button type="button" class="driving-subtab active" role="tab" aria-selected="true" aria-controls="conducao-panel-resumo" id="conducao-tab-resumo" data-driving-tab="resumo">Resumo</button>
+        <button type="button" class="driving-subtab" role="tab" aria-selected="false" aria-controls="conducao-panel-grafico" id="conducao-tab-grafico" data-driving-tab="grafico" tabindex="-1">Gráfico</button>
+        <button type="button" class="driving-subtab" role="tab" aria-selected="false" aria-controls="conducao-panel-excessos" id="conducao-tab-excessos" data-driving-tab="excessos" tabindex="-1">Excessos</button>
+        <button type="button" class="driving-subtab" role="tab" aria-selected="false" aria-controls="conducao-panel-pois" id="conducao-tab-pois" data-driving-tab="pois" tabindex="-1">Paradas e POIs</button>
+        <button type="button" class="driving-subtab" role="tab" aria-selected="false" aria-controls="conducao-panel-velocidade" id="conducao-tab-velocidade" data-driving-tab="velocidade" tabindex="-1">Velocidade</button>
+        {% if conducao_analysis.comparativo_placas %}
+          <button type="button" class="driving-subtab" role="tab" aria-selected="false" aria-controls="conducao-panel-comparativo" id="conducao-tab-comparativo" data-driving-tab="comparativo" tabindex="-1">Comparativo</button>
+        {% endif %}
+        {% if conducao_analysis.trajeto_mapa %}
+          <button type="button" class="driving-subtab" role="tab" aria-selected="false" aria-controls="conducao-panel-mapa" id="conducao-tab-mapa" data-driving-tab="mapa" tabindex="-1">Mapa</button>
+        {% endif %}
+        <button type="button" class="driving-subtab" role="tab" aria-selected="false" aria-controls="conducao-panel-melhorias" id="conducao-tab-melhorias" data-driving-tab="melhorias" tabindex="-1">Melhorias</button>
+      </div>
+
+      <section class="driving-subpanel active" id="conducao-panel-resumo" role="tabpanel" aria-labelledby="conducao-tab-resumo" data-driving-panel="resumo">
+        <div class="drive-metrics">
+          <div class="drive-metric"><strong>{{ conducao_analysis.registros }}</strong><span>registros analisados</span></div>
+          <div class="drive-metric"><strong>{% if conducao_analysis.velocidade_media_movimento is not none %}{{ conducao_analysis.velocidade_media_movimento|round(1) }} km/h{% else %}—{% endif %}</strong><span>média em movimento</span></div>
+          <div class="drive-metric"><strong>{% if conducao_analysis.velocidade_media_geral is not none %}{{ conducao_analysis.velocidade_media_geral|round(1) }} km/h{% else %}—{% endif %}</strong><span>média geral</span></div>
+          <div class="drive-metric"><strong>{% if conducao_analysis.velocidade_maxima is not none %}{{ conducao_analysis.velocidade_maxima|round(1) }} km/h{% else %}—{% endif %}</strong><span>velocidade máxima</span></div>
+        </div>
+        <p class="drive-inline-note">Baseado nos campos disponíveis: {{ conducao_analysis.campos_disponiveis|join(', ') }}.</p>
+        <div class="driving-summary-grid">
+          <section class="drive-card">
+            <h4>Viagem</h4>
+            {% if conducao_analysis.resumo_viagem %}
+              <dl class="drive-detail-list">
+                <div><dt>Início</dt><dd>{{ conducao_analysis.resumo_viagem.inicio[:16] }}</dd></div>
+                <div><dt>Fim</dt><dd>{{ conducao_analysis.resumo_viagem.fim[:16] }}</dd></div>
+                <div><dt>Duração</dt><dd>{{ conducao_analysis.resumo_viagem.duracao }}</dd></div>
+                <div><dt>Partida</dt><dd>{{ conducao_analysis.resumo_viagem.local_partida or 'Não informado' }}</dd></div>
+                <div><dt>Chegada</dt><dd>{{ conducao_analysis.resumo_viagem.local_chegada or 'Não informado' }}</dd></div>
+              </dl>
+              {% if conducao_analysis.viagens|length > 1 %}<p class="drive-inline-note">{{ conducao_analysis.viagens|length }} viagens registradas.</p>{% endif %}
+            {% else %}
+              <p class="drive-inline-note">Não há um par de eventos de início e fim de viagem.</p>
+            {% endif %}
+            <button type="button" class="text-link" data-driving-target="grafico">Ver detalhes do gráfico</button>
+          </section>
+          <section class="drive-card">
+            <h4>Tempos estimados</h4>
+            {% if conducao_analysis.tempos %}
+              <dl class="drive-detail-list">
+                <div><dt>Em movimento</dt><dd>{{ conducao_analysis.tempos.movimento }}</dd></div>
+                <div><dt>Parado</dt><dd>{{ conducao_analysis.tempos.parado }}</dd></div>
+                <div><dt>Parado com ignição ligada</dt><dd>{{ conducao_analysis.tempos.parado_ignicao or 'Sem dado de ignição' }}</dd></div>
+              </dl>
+              <p class="drive-inline-note">Aproximado pelos intervalos entre registros, até 5 min.</p>
+            {% else %}<p class="drive-inline-note">Não há intervalos confiáveis para estimar os tempos.</p>{% endif %}
+            <button type="button" class="text-link" data-driving-target="pois">Ver paradas e POIs</button>
+          </section>
+          <section class="drive-card">
+            <h4>Excessos</h4>
+            {% if conducao_analysis.excessos %}
+              <p class="summary-highlight">
+                <strong>{{ conducao_analysis.excessos.episodios|length }} episódio(s)</strong>
+                · {{ conducao_analysis.excessos.velocidade_pico|round(1) if conducao_analysis.excessos.velocidade_pico is not none else '—' }}{% if conducao_analysis.excessos.velocidade_pico is not none %} km/h de pico{% endif %}
+              </p>
+              {% if conducao_analysis.excessos.duracao %}<p class="drive-inline-note">Duração aproximada: {{ conducao_analysis.excessos.duracao }}.</p>{% endif %}
+            {% else %}<p class="drive-inline-note">A planilha não contém dados de eventos para excessos.</p>{% endif %}
+            <button type="button" class="text-link" data-driving-target="excessos">Ver detalhes</button>
+          </section>
+          <section class="drive-card">
+            <h4>Destaques dos dados</h4>
+            <ul class="driving-highlights">
+              {% if conducao_analysis.excessos and conducao_analysis.excessos.episodios %}
+                {% set episodio_pico = conducao_analysis.excessos.episodios|sort(attribute='pico', reverse=true)|first %}
+                <li>Maior excesso: {{ episodio_pico.pico|round(1) if episodio_pico.pico is not none else 'sem velocidade' }}{% if episodio_pico.pico is not none %} km/h{% endif %} · {{ episodio_pico.inicio }}</li>
+              {% endif %}
+              {% set maior_poi = conducao_analysis.visitas_poi|sort(attribute='permanencia_segundos', reverse=true)|first if conducao_analysis.visitas_poi else none %}
+              {% if maior_poi %}<li>Maior permanência em POI: {{ maior_poi.nome }} · {{ maior_poi.permanencia }}</li>{% endif %}
+              {% if conducao_analysis.tempos and conducao_analysis.tempos.parado_ignicao %}<li>Parado com ignição ligada: {{ conducao_analysis.tempos.parado_ignicao }} (estimado)</li>{% endif %}
+              {% if not (conducao_analysis.excessos and conducao_analysis.excessos.episodios) and not maior_poi and not (conducao_analysis.tempos and conducao_analysis.tempos.parado_ignicao) %}
+                <li>Sem destaques adicionais identificáveis nos dados disponíveis.</li>
+              {% endif %}
+            </ul>
+          </section>
+        </div>
+        <section class="drive-card summary-mini-card">
+          <div class="section-heading"><h4>Velocidade ao longo do tempo</h4><button type="button" class="text-link" data-driving-target="grafico">Ver gráfico completo</button></div>
+          {% if conducao_analysis.velocidade_series %}
+            <svg id="chartVelocidadeMini" class="drive-mini-chart" role="img" aria-label="Resumo visual da velocidade"></svg>
+          {% else %}<p class="drive-inline-note">Sem velocidades válidas para desenhar o gráfico.</p>{% endif %}
+        </section>
+      </section>
+
+      <section class="driving-subpanel" id="conducao-panel-grafico" role="tabpanel" aria-labelledby="conducao-tab-grafico" data-driving-panel="grafico" hidden>
+        <template data-driving-content>
+        {% if 'velocidade' in conducao_analysis.campos_disponiveis %}
+          <div class="drive-card drive-speed-card">
+            <h4>{% if 'data e hora' in conducao_analysis.campos_disponiveis %}Velocidade ao longo do tempo{% else %}Velocidade por ordem dos registros{% endif %} (km/h)</h4>
+            {% if 'data e hora' in conducao_analysis.campos_disponiveis %}
+              <div class="speed-window-control">
+                <label for="selecionarJanelaVelocidade">Período</label>
+                <select id="selecionarJanelaVelocidade" aria-label="Selecionar viagem ou dia completo">
+                  <option value="viagem:0">Viagem 1</option>
+                  <option value="dia">Dia completo</option>
+                </select>
+                <button type="button" class="btn btn-secondary" id="redefinirZoomVelocidade">Redefinir zoom</button>
+              </div>
+            {% endif %}
+            <div id="chartVelocidade" class="drive-chart drive-speed-chart" role="group" aria-label="Gráfico de velocidade">
+              <div id="hoverVelocidade" class="drive-hover-info" aria-live="polite" role="status"></div>
+            </div>
+            <div class="speed-event-track-wrap"><div id="trilhaEventosVelocidade" class="speed-event-track" aria-label="Eventos em faixas alinhadas ao eixo de tempo"></div></div>
+            {% if 'data e hora' not in conducao_analysis.campos_disponiveis %}<p class="drive-inline-note">Sem horários interpretáveis; exibido na ordem do arquivo.</p>{% endif %}
+            <div class="speed-controls-row">
+              <div class="speed-event-filters" aria-label="Filtrar eventos da trilha">
+                <span class="speed-legend-key" data-speed-legend="velocidade">━ Velocidade</span>
+                {% if conducao_analysis.limite_velocidade %}<span class="speed-legend-key" data-speed-legend="limite">┄ Limite {{ conducao_analysis.limite_velocidade|round(0) }} km/h</span>{% endif %}
+                <button type="button" data-event-filter="inicio_viagem" aria-pressed="true"><span class="event-legend-symbol">▬</span> Viagem</button>
+                <button type="button" data-event-filter="ignicao_ligada" aria-pressed="true"><span class="event-legend-symbol">◆</span> Ignição</button>
+                <button type="button" data-event-filter="excesso" aria-pressed="true"><span class="event-legend-symbol event-excess-symbol">▬</span> Excesso</button>
+                <button type="button" data-event-filter="faixa_amarela" aria-pressed="true"><span class="event-legend-symbol">■</span> Faixa amarela</button>
+                <button type="button" data-event-filter="tempo_tolerancia" aria-pressed="true"><span class="event-legend-symbol">●</span> Tolerância</button>
+              </div>
+            </div>
+            <details class="speed-data-table">
+              <summary>Ver dados em tabela</summary>
+              <div id="tabelaVelocidadeAcessivel" class="drive-table-wrap"></div>
+            </details>
+            <p class="drive-inline-note">A linha representa velocidades; os eventos ficam agrupados por faixa. Arraste para ampliar e use a miniatura para escolher um período.</p>
+          </div>
+        {% else %}<p class="drive-empty">A planilha não contém velocidades válidas.</p>{% endif %}
+        </template>
+      </section>
+
+      <section class="driving-subpanel" id="conducao-panel-excessos" role="tabpanel" aria-labelledby="conducao-tab-excessos" data-driving-panel="excessos" hidden>
+        <template data-driving-content>
+        <section class="drive-card">
+          <h4>Excessos de velocidade</h4>
+          {% if conducao_analysis.excessos and conducao_analysis.excessos.quantidade %}
+            <p class="drive-inline-note">{{ conducao_analysis.excessos.quantidade }} registros · {{ conducao_analysis.excessos.episodios|length }} episódios · pico {{ conducao_analysis.excessos.velocidade_pico|round(1) if conducao_analysis.excessos.velocidade_pico is not none else '—' }}{% if conducao_analysis.excessos.velocidade_pico is not none %} km/h{% endif %} · duração aproximada {{ conducao_analysis.excessos.duracao or 'indisponível' }}{% if conducao_analysis.limite_velocidade %} · limite explícito {{ conducao_analysis.limite_velocidade|round(0) }} km/h{% endif %}</p>
+            <div class="drive-table-wrap"><table class="compact-table">
+              <thead><tr><th>Início</th><th>Fim</th><th>Duração</th><th>Pico</th><th>Local principal</th><th>Registros</th></tr></thead>
+              <tbody>
+                {% for episodio in conducao_analysis.excessos.episodios|sort(attribute='pico', reverse=true) %}
+                  <tr class="{% if loop.index > 5 %}excess-row-extra{% endif %}" {% if loop.index > 5 %}hidden{% endif %}>
+                    <td data-label="Início">{{ episodio.inicio }}</td><td data-label="Fim">{{ episodio.fim }}</td><td data-label="Duração">{{ episodio.duracao or '—' }}</td><td data-label="Pico">{{ episodio.pico|round(1) if episodio.pico is not none else '—' }}{% if episodio.pico is not none %} km/h{% endif %}</td>
+                    <td data-label="Local principal" class="location-cell" title="{{ episodio.locais|join(', ') }}">{{ episodio.locais[:2]|join(', ') or 'Não informado' }}{% if episodio.locais|length > 2 %} +{{ episodio.locais|length - 2 }}{% endif %}</td><td data-label="Registros">{{ episodio.eventos }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table></div>
+            {% if conducao_analysis.excessos.episodios|length > 5 %}<button type="button" class="text-link" id="verTodosExcessos" data-show-all-excess>Ver todos ({{ conducao_analysis.excessos.episodios|length }})</button>{% endif %}
+            <p class="drive-inline-note">Registros consecutivos separados por até 5 minutos formam um episódio; duração aproximada pelas amostras.</p>
+          {% elif conducao_analysis.excessos %}<p class="drive-inline-note">Nenhum excesso registrado nos eventos disponíveis.</p>
+          {% else %}<p class="drive-inline-note">A planilha não contém coluna de eventos para identificar excessos.</p>{% endif %}
+        </section>
+        </template>
+      </section>
+
+      <section class="driving-subpanel" id="conducao-panel-pois" role="tabpanel" aria-labelledby="conducao-tab-pois" data-driving-panel="pois" hidden>
+        <template data-driving-content>
+        <div class="driving-summary-grid">
+          <section class="drive-card">
+            <h4>Resumo da viagem{% if conducao_analysis.viagens|length > 1 %} ({{ conducao_analysis.viagens|length }}){% endif %}</h4>
+            {% if conducao_analysis.viagens %}
+              <div class="drive-table-wrap"><table class="compact-table"><thead><tr><th>Início</th><th>Fim</th><th>Duração</th><th>Partida</th><th>Chegada</th></tr></thead><tbody>
+                {% for viagem in conducao_analysis.viagens %}<tr><td>{{ viagem.inicio[:16] }}</td><td>{{ viagem.fim[:16] }}</td><td>{{ viagem.duracao }}</td><td>{{ viagem.local_partida or 'Não informado' }}</td><td>{{ viagem.local_chegada or 'Não informado' }}</td></tr>{% endfor %}
+              </tbody></table></div>
+            {% else %}<p class="drive-inline-note">Sem par de início e fim de viagem.</p>{% endif %}
+          </section>
+          <section class="drive-card">
+            <h4>Tempo estimado</h4>
+            {% if conducao_analysis.tempos %}
+              <dl class="drive-detail-list"><div><dt>Em movimento</dt><dd>{{ conducao_analysis.tempos.movimento }}</dd></div><div><dt>Parado</dt><dd>{{ conducao_analysis.tempos.parado }}</dd></div><div><dt>Parado com ignição ligada</dt><dd>{{ conducao_analysis.tempos.parado_ignicao or 'Sem dado de ignição' }}</dd></div></dl>
+              <p class="drive-inline-note">Estimativa pelos intervalos entre registros, considerando intervalos de até 5 min.</p>
+            {% else %}<p class="drive-inline-note">Não há intervalos confiáveis para estimar os tempos.</p>{% endif %}
+          </section>
+        </div>
+        <section class="drive-card poi-card">
+          <h4>POIs visitados · horários e permanência aproximados</h4>
+          {% if conducao_analysis.visitas_poi %}
+            <p class="drive-inline-note">Passagens com menos de {{ (conducao_analysis.limiar_poi_curta_segundos|default(180) / 60)|round(0)|int }} min ficam recolhidas; escolha “Mostrar todos” para consultar a lista completa.</p>
+            {% for dia in conducao_analysis.visitas_poi_por_data %}
+              {% set limiar_poi = conducao_analysis.limiar_poi_curta_segundos|default(180) %}
+              {% set relevantes = dia.visitas|selectattr('permanencia_segundos', 'ge', limiar_poi)|list %}
+              {% set curtas = dia.visitas|selectattr('permanencia_segundos', 'lt', limiar_poi)|list %}
+              <div class="poi-date-group">
+                <h5>Data: {{ dia.data }}</h5>
+                {% if relevantes %}
+                  <div class="drive-table-wrap"><table class="poi-visits-table compact-table"><thead><tr><th>POI</th><th>Entrada</th><th>Saída</th><th>Permanência</th></tr></thead><tbody>
+                    {% for visita in relevantes %}<tr><td data-label="POI">{{ visita.nome }}</td><td data-label="Entrada">{{ visita.entrada }}</td><td data-label="Saída">{{ visita.saida }}</td><td data-label="Permanência">{{ visita.permanencia }}</td></tr>{% endfor %}
+                  </tbody></table></div>
+                {% endif %}
+                {% if curtas %}
+                  <details class="short-poi-details"><summary>Em trânsito ({{ curtas|length }} POIs com menos de {{ (limiar_poi / 60)|round(0)|int }} min) · Mostrar todos</summary>
+                    <div class="drive-table-wrap"><table class="poi-visits-table compact-table"><thead><tr><th>POI</th><th>Entrada</th><th>Saída</th><th>Permanência</th></tr></thead><tbody>
+                      {% for visita in curtas %}<tr><td data-label="POI">{{ visita.nome }}</td><td data-label="Entrada">{{ visita.entrada }}</td><td data-label="Saída">{{ visita.saida }}</td><td data-label="Permanência">{{ visita.permanencia }}</td></tr>{% endfor %}
+                    </tbody></table></div>
+                  </details>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}<p class="drive-inline-note">A planilha não tem POIs visitados com horário interpretável.</p>{% endif %}
+        </section>
+        </template>
+      </section>
+
+      <section class="driving-subpanel" id="conducao-panel-velocidade" role="tabpanel" aria-labelledby="conducao-tab-velocidade" data-driving-panel="velocidade" hidden>
+        <template data-driving-content>
+        <div class="driving-summary-grid">
+          <section class="drive-card"><h4>Distribuição por faixa</h4>
+            {% if conducao_analysis.distribuicao_velocidade %}
+              {% set maior_faixa = conducao_analysis.distribuicao_velocidade|map(attribute='registros')|max %}
+              <div class="drive-chart">
+                {% for item in conducao_analysis.distribuicao_velocidade %}
+                  <div class="drive-bar-row"><span class="drive-bar-label">{{ item.faixa }}</span><div class="drive-bar-track"><div class="drive-bar" style="width: {{ (item.registros / maior_faixa * 100) if maior_faixa else 0 }}%"></div></div><span class="drive-bar-value">{{ item.registros }} · {{ item.percentual|round(1) }}%</span></div>
+                {% endfor %}
+              </div>
+            {% else %}<p class="drive-inline-note">Sem registros de velocidade válidos.</p>{% endif %}
+          </section>
+          {% if 'faixa' in conducao_analysis.campos_disponiveis %}
+            <section class="drive-card"><h4>Faixas de rodagem</h4><div id="chartFaixas" class="drive-chart" role="group" aria-label="Distribuição das faixas de rodagem"></div><p class="drive-inline-note">{{ conducao_analysis.mudancas_faixa }} mudanças de faixa observadas.</p></section>
+          {% endif %}
+        </div>
+        </template>
+      </section>
+
+      {% if conducao_analysis.comparativo_placas %}
+      <section class="driving-subpanel" id="conducao-panel-comparativo" role="tabpanel" aria-labelledby="conducao-tab-comparativo" data-driving-panel="comparativo" hidden>
+        <template data-driving-content>
+        <section class="drive-card">
+          <h4>Comparativo de todas as placas do arquivo</h4>
+          <p class="drive-inline-note">A seleção atual não limita este comparativo. Clique em uma placa para analisar somente aquele veículo.</p>
+          {% set sem_velocidade = conducao_analysis.comparativo_placas|selectattr('velocidade_maxima', 'none')|list %}
+          {% if sem_velocidade %}<p class="drive-inline-note">{{ sem_velocidade|length }} placa(s) sem dados de velocidade.</p>{% endif %}
+          <button type="button" class="text-link" id="alternarPlacasSemDados" data-show-no-speed {% if not sem_velocidade %}hidden{% endif %}>Mostrar placas sem dados</button>
+          <div class="drive-table-wrap"><table class="compact-table" id="tabelaComparativo"><thead><tr>
+            <th><button type="button" data-sort-compare="placa">Placa</button></th><th><button type="button" data-sort-compare="excessos">Excessos</button></th><th><button type="button" data-sort-compare="parado_ignicao">Parado, ignição ligada</button></th><th><button type="button" data-sort-compare="velocidade_maxima">Velocidade máxima</button></th>
+          </tr></thead><tbody>
+            {% for item in conducao_analysis.comparativo_placas %}
+              <tr class="{% if item.velocidade_maxima is none %}comparison-no-speed{% endif %}" {% if item.velocidade_maxima is none %}hidden{% endif %} data-has-speed="{{ 'true' if item.velocidade_maxima is not none else 'false' }}" data-placa="{{ item.placa }}" data-excessos="{{ item.excessos if item.excessos is not none else -1 }}" data-velocidade-maxima="{{ item.velocidade_maxima if item.velocidade_maxima is not none else -1 }}" data-parado-ignicao="{{ item.parado_ignicao_segundos if item.parado_ignicao_segundos is not none else -1 }}">
+                <td data-label="Placa"><button type="button" class="plate-select" data-select-plate="{{ item.placa }}">{{ item.placa }}</button></td><td data-label="Excessos">{{ item.excessos if item.excessos is not none else '—' }}</td><td data-label="Parado, ignição ligada">{{ item.parado_ignicao or '—' }}</td><td data-label="Velocidade máxima">{% if item.velocidade_maxima is not none %}{{ item.velocidade_maxima|round(1) }} <span class="unit">km/h</span>{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody></table></div>
+        </section>
+        </template>
+      </section>
+      {% endif %}
+
+      {% if conducao_analysis.trajeto_mapa %}
+      <section class="driving-subpanel" id="conducao-panel-mapa" role="tabpanel" aria-labelledby="conducao-tab-mapa" data-driving-panel="mapa" hidden>
+        <template data-driving-content>
+        <section class="drive-card"><h4>Trajeto registrado</h4><p class="drive-inline-note">Esquema pelas coordenadas da planilha, sem mapa-base.</p>
+          <svg id="mapaTrajeto" class="drive-map" role="img" aria-label="Trajeto com pontos coloridos conforme a velocidade"></svg>
+          <div class="drive-speed-legend"><span>●</span><small>Lento</small><span class="map-fast-dot">●</span><small>Rápido</small><span>◉</span><small>Partida</small><span>◆</span><small>Chegada</small></div>
+        </section>
+        </template>
+      </section>
+      {% endif %}
+
+      <section class="driving-subpanel" id="conducao-panel-melhorias" role="tabpanel" aria-labelledby="conducao-tab-melhorias" data-driving-panel="melhorias" hidden>
+        <template data-driving-content>
+        {% if 'eventos' in conducao_analysis.campos_disponiveis or conducao_analysis.eventos %}
+          <section class="drive-card"><h4>Eventos registrados na planilha</h4>
+            {% if conducao_analysis.rastreios_agrupados %}<p class="drive-inline-note">Rastreios: {{ conducao_analysis.rastreios_agrupados }} registros.</p>{% endif %}
+            <div id="chartEventos" class="drive-chart event-chart" role="group" aria-label="Distribuição dos eventos"></div>
+          </section>
+        {% endif %}
+        {% if conducao_analysis.tipos_direcao %}
+          <section class="drive-card"><h4>Tipo de direção</h4><div id="chartTiposDirecao" class="drive-chart" role="group" aria-label="Distribuição dos tipos de direção"></div></section>
+        {% endif %}
+        <section class="drive-card"><div class="section-heading"><h4>Possíveis melhorias com base nos dados</h4>
+          {% if ia_disponivel %}<button type="button" class="btn btn-ai-secondary" id="solicitarRecomendacoes">Gerar recomendações com IA (pode consumir créditos)</button>{% endif %}
+        </div>
+          <p id="statusRecomendacoes" class="drive-inline-note" role="status" aria-live="polite">Recomendações calculadas localmente; nenhuma chamada de IA foi feita.</p>
+          <ul id="listaRecomendacoes" class="drive-recommendations">{% for recomendacao in conducao_analysis.recomendacoes %}<li>{{ recomendacao }}</li>{% endfor %}</ul>
+          <button type="button" class="btn btn-secondary" id="alternarRecomendacoes" hidden>Ver recomendações locais</button>
+          <ul id="listaRecomendacoesIA" class="drive-recommendations" hidden></ul>
+        </section>
+        </template>
+      </section>
+
+      <aside class="chat-panel" id="painelAssistenteConducao" aria-label="Assistente de condução" hidden>
+        <div class="chat-head"><strong>Assistente de condução</strong><button type="button" class="btn btn-secondary chat-close" id="fecharAssistenteConducao" aria-label="Fechar assistente">×</button>
+          <div class="drive-inline-note">Responde apenas com base nos dados disponíveis.</div></div>
+        <div class="chat-messages" id="chatMensagens" aria-live="polite"><div class="chat-message chat-assistant">Pergunte sobre velocidades, faixas, tipos de direção, eventos ou melhorias deste veículo.</div></div>
+        <div class="chat-suggestions" id="sugestoesChat" aria-label="Perguntas sugeridas"></div>
+        <form class="chat-form" id="formChatConducao" action="/api/conducao/chat" method="post">
+          <input id="perguntaConducao" name="pergunta" type="text" maxlength="500" placeholder="Pergunte sobre a condução..." aria-label="Pergunta sobre a condução" required>
+          <button type="submit" class="btn btn-ai" id="enviarPergunta" aria-label="Enviar pergunta" aria-busy="false">Enviar</button>
+        </form>
+      </aside>
+      <script id="dadosConducao" type="application/json" data-ai-enabled="{{ 'true' if ia_disponivel|default(false) else 'false' }}" data-placa="{{ placa_escolhida }}" data-arquivo="{{ file_name }}">{{ conducao_analysis|tojson }}</script>
+    </div>
+    {% endif %}
+
     <!-- ABA 2: TIMELINE -->
-    <div class="doc-panel" id="tab-timeline">
+    <div class="doc-panel" id="tab-timeline" role="tabpanel" aria-labelledby="tab-button-timeline" tabindex="0" hidden>
+      <div id="timelineConteudo" data-loaded="{{ 'true' if timeline_eventos else 'false' }}" data-placa="{{ placa_escolhida }}" data-raio="{{ raio_suspeita }}">
       {% if timeline_eventos %}
         <div class="table-box">
           <table>
@@ -360,13 +890,16 @@
             </tbody>
           </table>
         </div>
+      {% elif conducao_analysis %}
+        <div class="empty-state">A timeline será calculada quando esta aba for aberta.</div>
       {% else %}
         <div class="empty-state">Nenhuma timeline gerada.</div>
       {% endif %}
+      </div>
     </div>
 
     <!-- ABA 3: PARADAS SUSPEITAS -->
-    <div class="doc-panel" id="tab-suspeitas">
+    <div class="doc-panel" id="tab-suspeitas" role="tabpanel" aria-labelledby="tab-button-suspeitas" tabindex="0" hidden>
       {% if paradas_suspeitas %}
         <div class="table-box">
           <table>
@@ -386,7 +919,9 @@
           </table>
         </div>
       {% else %}
-        <div class="empty-state">Nenhuma parada não identificada detectada.</div>
+        <div class="empty-state">
+          {% if file_name %}Todas as paradas analisadas têm um local identificado.{% else %}Carregue uma planilha para verificar paradas sem identificação.{% endif %}
+        </div>
       {% endif %}
     </div>
 
@@ -421,57 +956,32 @@
       <form id="formExclusaoPOIs" method="POST" action="/excluir_pois">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <span style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">
-            POIs Cadastrados (<span id="contagemPOIs">{{ pois_salvos|length if pois_salvos else 0 }}</span>)
+            POIs Cadastrados (<span id="contagemPOIs">{{ pois_count|default(pois_salvos|length if pois_salvos else 0) }}</span>)
           </span>
-          {% if pois_salvos %}
-            <label style="font-size: 0.74rem; color: var(--neutral-dark); cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight: 600;">
-              <input type="checkbox" onchange="document.querySelectorAll('.poi-checkbox').forEach(c => c.checked = this.checked)"> Selecionar Todos
-            </label>
-          {% endif %}
+          <label style="font-size: 0.74rem; color: var(--neutral-dark); cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight: 600;">
+            <input id="selecionarPOIsPagina" type="checkbox" onchange="selecionarPOIsVisiveis(this.checked)"> Selecionar página
+          </label>
         </div>
-
-        {% if pois_salvos %}
-          <input type="text" class="search-input" placeholder="🔍 Digite para filtrar POIs pelo nome..." onkeyup="filtrarPOIs(this.value)">
-        {% endif %}
-
-        {% if pois_salvos %}
-          <div class="table-box" style="max-height: 240px;">
-            <table id="tabelaPOIs">
-              <thead>
-                <tr>
-                  <th style="width: 32px;"></th>
-                  <th>Nome do Local</th>
-                  <th>Raio</th>
-                  <th>Coordenadas</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for p in pois_salvos %}
-                  <tr class="poi-row">
-                    <td>
-                      <input type="checkbox" name="poi_ids" value="{{ p.id }}" class="poi-checkbox" style="accent-color: var(--danger);">
-                    </td>
-                    <td class="poi-name" style="font-weight: 600;">{{ p.nome }}</td>
-                    <td>{{ p.raio_metros|int }}m</td>
-                    <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--text-muted);">
-                      {{ "%.4f"|format(p.latitude) }}, {{ "%.4f"|format(p.longitude) }}
-                    </td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        {% else %}
-          <p class="empty-state" style="padding: 25px 0;">Nenhum Ponto de Interesse cadastrado no banco.</p>
-        {% endif %}
+        <input id="buscaPOIs" type="search" class="search-input" placeholder="Buscar POIs pelo nome..." aria-label="Buscar POIs pelo nome">
+        <div class="table-box" style="max-height: 240px;">
+          <table id="tabelaPOIs">
+            <thead>
+              <tr><th style="width: 32px;"></th><th>Nome do Local</th><th>Raio</th><th>Coordenadas</th></tr>
+            </thead>
+            <tbody id="linhasPOIs"><tr><td colspan="4">Abra a lista para carregar os POIs.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="poi-pagination">
+          <button type="button" class="btn btn-secondary" id="paginaAnteriorPOIs">Anterior</button>
+          <span id="paginaPOIs" aria-live="polite"></span>
+          <button type="button" class="btn btn-secondary" id="proximaPaginaPOIs">Próxima</button>
+        </div>
       </form>
     </div>
 
     <div class="modal-foot">
       <button type="button" class="btn btn-secondary" onclick="fecharModalPOIs()">Fechar</button>
-      {% if pois_salvos %}
-        <button type="button" onclick="confirmarExclusaoPOIsModal()" style="background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); border-radius: 6px; padding: 6px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Excluir Selecionados</button>
-      {% endif %}
+      <button type="button" onclick="confirmarExclusaoPOIsModal()" style="background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); border-radius: 6px; padding: 6px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Excluir Selecionados</button>
     </div>
   </div>
 </div>
@@ -557,26 +1067,1643 @@
 </div>
 
 <script>
-  function trocarAba(id) {
-    document.querySelectorAll('.doc-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.doc-panel').forEach(p => p.classList.remove('active'));
-    event.currentTarget.classList.add('active');
-    document.getElementById('tab-' + id).classList.add('active');
+  const inputArquivo = document.getElementById('arquivoPlanilha');
+  const areaArquivo = document.getElementById('areaArquivo');
+  const statusArquivo = document.getElementById('statusArquivo');
+  if (inputArquivo && areaArquivo && statusArquivo) {
+    inputArquivo.addEventListener('change', () => {
+      const arquivo = inputArquivo.files[0];
+      if (arquivo) statusArquivo.textContent = `Arquivo selecionado para envio: ${arquivo.name}`;
+    });
+    ['dragenter', 'dragover'].forEach(evento => {
+      areaArquivo.addEventListener(evento, (event) => {
+        event.preventDefault();
+        areaArquivo.classList.add('is-dragging');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evento => {
+      areaArquivo.addEventListener(evento, (event) => {
+        event.preventDefault();
+        areaArquivo.classList.remove('is-dragging');
+      });
+    });
+    areaArquivo.addEventListener('drop', (event) => {
+      if (!event.dataTransfer.files.length) return;
+      inputArquivo.files = event.dataTransfer.files;
+      inputArquivo.dispatchEvent(new Event('change', { bubbles: true }));
+    });
   }
+
+  const formAnalise = document.querySelector('form.sidebar-body');
+  if (formAnalise) {
+    formAnalise.addEventListener('submit', event => {
+      if (formAnalise.dataset.processing === 'true') {
+        event.preventDefault();
+        return;
+      }
+      formAnalise.dataset.processing = 'true';
+      formAnalise.setAttribute('aria-busy', 'true');
+      if (event.submitter?.name && event.submitter.value) {
+        const actionInput = document.createElement('input');
+        actionInput.type = 'hidden';
+        actionInput.name = event.submitter.name;
+        actionInput.value = event.submitter.value;
+        formAnalise.appendChild(actionInput);
+      }
+      formAnalise.querySelectorAll('button[type="submit"]').forEach(button => {
+        button.disabled = true;
+        if (button === event.submitter) {
+          button.dataset.originalText = button.textContent;
+          button.textContent = 'Processando...';
+          button.setAttribute('aria-busy', 'true');
+        }
+      });
+      if (statusArquivo) statusArquivo.textContent += ' Processando a análise solicitada...';
+    });
+  }
+
+  const formChat = document.getElementById('formChatConducao');
+  if (formChat) {
+    formChat.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const input = document.getElementById('perguntaConducao');
+      const mensagens = document.getElementById('chatMensagens');
+      const botao = document.getElementById('enviarPergunta');
+      const pergunta = input.value.trim();
+      if (!pergunta || botao.disabled) return;
+
+      const perguntaEl = document.createElement('div');
+      perguntaEl.className = 'chat-message chat-user';
+      perguntaEl.textContent = pergunta;
+      mensagens.appendChild(perguntaEl);
+      input.value = '';
+      const respostaEl = document.createElement('div');
+      respostaEl.className = 'chat-message chat-assistant';
+      respostaEl.setAttribute('role', 'status');
+      respostaEl.textContent = 'Consultando os dados disponíveis...';
+      mensagens.appendChild(respostaEl);
+      mensagens.scrollTop = mensagens.scrollHeight;
+      botao.disabled = true;
+      botao.setAttribute('aria-busy', 'true');
+      botao.textContent = 'Consultando...';
+
+      try {
+        const response = await fetch(formChat.action, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ pergunta, placa: {{ placa_escolhida|tojson }} })
+        });
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('A resposta do servidor não veio em formato JSON. Recarregue o painel e tente novamente.');
+        }
+        const resultado = await response.json();
+        if (!response.ok) {
+          if (response.status === 401 && resultado.login_url) {
+            throw new Error(`${resultado.erro} Acesse: ${resultado.login_url}`);
+          }
+          throw new Error(resultado.erro || 'Não foi possível responder à pergunta.');
+        }
+        respostaEl.textContent = resultado.resposta;
+      } catch (error) {
+        respostaEl.textContent = error.message || 'Falha ao consultar o assistente.';
+      } finally {
+        botao.disabled = false;
+        botao.setAttribute('aria-busy', 'false');
+        botao.textContent = 'Enviar';
+        mensagens.scrollTop = mensagens.scrollHeight;
+      }
+    });
+  }
+
+  function trocarAba(id, botao) {
+    document.querySelectorAll('.doc-tab').forEach(aba => {
+      const selecionada = aba === botao;
+      aba.classList.toggle('active', selecionada);
+      aba.setAttribute('aria-selected', String(selecionada));
+      aba.tabIndex = selecionada ? 0 : -1;
+    });
+    document.querySelectorAll('.doc-panel').forEach(painel => {
+      const selecionado = painel.id === `tab-${id}`;
+      painel.classList.toggle('active', selecionado);
+      painel.hidden = !selecionado;
+    });
+    if (id === 'timeline') carregarTimelineSobDemanda();
+  }
+
+  async function carregarTimelineSobDemanda() {
+    const container = document.getElementById('timelineConteudo');
+    if (!container || container.dataset.loaded === 'true') return;
+    container.textContent = 'Calculando timeline...';
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 45_000);
+    try {
+      const response = await fetch('/api/timeline', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ placa: container.dataset.placa, raio_suspeita: container.dataset.raio }),
+        signal: controller.signal
+      });
+      const resultado = await response.json();
+      if (!response.ok) throw new Error(resultado.erro || 'Não foi possível calcular a timeline.');
+      container.replaceChildren();
+      if (!resultado.eventos.length) {
+        container.textContent = 'Nenhum evento foi encontrado para esta placa.';
+      } else {
+        const table = document.createElement('table');
+        const head = table.createTHead().insertRow();
+        ['Início', 'Fim', 'Evento'].forEach(text => {
+          const cell = document.createElement('th');
+          cell.textContent = text;
+          head.appendChild(cell);
+        });
+        const body = table.createTBody();
+        resultado.eventos.forEach(evento => {
+          const row = body.insertRow();
+          row.insertCell().textContent = evento.inicio || '—';
+          row.insertCell().textContent = evento.fim || '—';
+          const cell = row.insertCell();
+          cell.textContent = evento.tipo === 'poi'
+            ? `Parada em: ${evento.local || 'Em trânsito'}`
+            : evento.tipo === 'excesso_velocidade'
+              ? `Excesso: ${evento.velocidade_maxima} km/h`
+              : 'Parada fora da base';
+        });
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-box';
+        wrapper.appendChild(table);
+        container.appendChild(wrapper);
+      }
+      container.dataset.loaded = 'true';
+    } catch (error) {
+      container.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'empty-state';
+      message.setAttribute('role', 'status');
+      message.textContent = error.name === 'AbortError' ? 'A timeline excedeu o tempo limite.' : error.message;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn btn-secondary';
+      retry.textContent = 'Tentar novamente';
+      retry.addEventListener('click', carregarTimelineSobDemanda);
+      container.append(message, retry);
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  document.querySelectorAll('.doc-tab').forEach((aba, indice, abas) => {
+    aba.addEventListener('keydown', (event) => {
+      let proximoIndice;
+      if (event.key === 'ArrowRight') proximoIndice = (indice + 1) % abas.length;
+      else if (event.key === 'ArrowLeft') proximoIndice = (indice - 1 + abas.length) % abas.length;
+      else if (event.key === 'Home') proximoIndice = 0;
+      else if (event.key === 'End') proximoIndice = abas.length - 1;
+      else return;
+      event.preventDefault();
+      const proximaAba = abas[proximoIndice];
+      trocarAba(proximaAba.id.replace('tab-button-', ''), proximaAba);
+      proximaAba.focus();
+    });
+  });
+
+  function renderizarBarras(containerId, items, mensagemVazia) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    if (!items || !items.length) {
+      const empty = document.createElement('span');
+      empty.className = 'drive-empty';
+      empty.textContent = mensagemVazia;
+      container.appendChild(empty);
+      return;
+    }
+    const maximo = Math.max(...items.map(item => Number(item.value) || 0), 1);
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'drive-bar-row';
+      const label = document.createElement('span');
+      label.className = 'drive-bar-label';
+      label.textContent = item.label;
+      label.title = item.label;
+      const track = document.createElement('div');
+      track.className = 'drive-bar-track';
+      const bar = document.createElement('div');
+      bar.className = 'drive-bar';
+      bar.style.width = `${Math.max(0, Number(item.value) / maximo * 100)}%`;
+      track.appendChild(bar);
+      const value = document.createElement('span');
+      value.className = 'drive-bar-value';
+      value.textContent = item.value;
+      row.append(label, track, value);
+      container.appendChild(row);
+    });
+  }
+
+  let janelaGraficoVelocidade = 'viagem';
+  let indiceViagemGrafico = 0;
+  let intervaloZoomVelocidade = null;
+
+  function renderizarVelocidade(items, limiteVelocidade, eventosPrincipais = [], viagensAnalisadas = []) {
+    const container = document.getElementById('chartVelocidade');
+    const trilha = document.getElementById('trilhaEventosVelocidade');
+    if (!container || !trilha) return;
+    if (!items || !items.length) {
+      renderizarBarras('chartVelocidade', [], 'Nenhum registro de velocidade válido.');
+      return;
+    }
+
+    const cores = {
+      velocidade: '#6d28d9', limite: '#a16207', excesso: '#dc2626',
+      viagem: '#15803d', ignicao: '#7c3aed', faixa: '#b45309', tolerancia: '#0369a1',
+      grade: '#e2e8f0', texto: '#64748b', lacuna: '#f1f5f9'
+    };
+    const originais = items
+      .map((item, index) => ({ item, index, tempo: Number(item.timestamp_ms), velocidade: Number(item.velocidade ?? item.value) }))
+      .filter(ponto => Number.isFinite(ponto.velocidade))
+      .sort((a, b) => Number.isFinite(a.tempo) && Number.isFinite(b.tempo) ? a.tempo - b.tempo : a.index - b.index);
+    if (!originais.length) {
+      renderizarBarras('chartVelocidade', [], 'Nenhum registro de velocidade válido.');
+      return;
+    }
+    const temTempo = originais.every(ponto => Number.isFinite(ponto.tempo));
+    const eventos = eventosPrincipais
+      .filter(evento => Number.isFinite(Number(evento.timestamp_ms)))
+      .sort((a, b) => Number(a.timestamp_ms) - Number(b.timestamp_ms));
+    const agruparEventos = (lista, intervalo) => {
+      const grupos = [];
+      lista.forEach(evento => {
+        const ultimo = grupos[grupos.length - 1];
+        if (ultimo && Number(evento.timestamp_ms) - Number(ultimo[ultimo.length - 1].timestamp_ms) <= intervalo) ultimo.push(evento);
+        else grupos.push([evento]);
+      });
+      return grupos;
+    };
+    const episodiosExcesso = agruparEventos(eventos.filter(evento => evento.tipo === 'excesso'), 5 * 60_000);
+    const gruposIgnicao = agruparEventos(eventos.filter(evento => ['ignicao_ligada', 'ignicao_desligada'].includes(evento.tipo)), 60_000);
+    const gruposFaixa = agruparEventos(eventos.filter(evento => evento.tipo === 'faixa_amarela'), 60_000);
+    const gruposTolerancia = agruparEventos(eventos.filter(evento => evento.tipo === 'tempo_tolerancia'), 60_000);
+    const viagens = (viagensAnalisadas || []).map(viagem => ({
+      inicio: Number(eventos.find(evento => evento.tipo === 'inicio_viagem' && evento.horario === viagem.inicio)?.timestamp_ms),
+      fim: Number(eventos.find(evento => evento.tipo === 'fim_viagem' && evento.horario === viagem.fim)?.timestamp_ms)
+    })).filter(viagem => Number.isFinite(viagem.inicio) && Number.isFinite(viagem.fim) && viagem.fim >= viagem.inicio);
+    if (!viagens.length) janelaGraficoVelocidade = 'dia';
+
+    const tempoDiaInicio = temTempo ? originais[0].tempo : 0;
+    const tempoDiaFim = temTempo ? originais[originais.length - 1].tempo : Math.max(1, originais.length - 1);
+    const periodoViagem = viagens[indiceViagemGrafico];
+    let inicioBase = tempoDiaInicio;
+    let fimBase = tempoDiaFim;
+    if (janelaGraficoVelocidade === 'viagem' && periodoViagem && temTempo) {
+      inicioBase = periodoViagem.inicio;
+      fimBase = periodoViagem.fim ?? tempoDiaFim;
+      const margem = Math.max(60_000, (fimBase - inicioBase) * 0.04);
+      inicioBase = Math.max(tempoDiaInicio, inicioBase - margem);
+      fimBase = Math.min(tempoDiaFim, fimBase + margem);
+    }
+    let inicioJanela = intervaloZoomVelocidade?.inicio ?? inicioBase;
+    let fimJanela = intervaloZoomVelocidade?.fim ?? fimBase;
+    if (fimJanela <= inicioJanela) {
+      inicioJanela = inicioBase;
+      fimJanela = fimBase;
+    }
+    const visiveis = originais.filter(ponto => !temTempo || (ponto.tempo >= inicioJanela && ponto.tempo <= fimJanela));
+    const pontos = visiveis.length ? visiveis : originais;
+    const pico = originais.reduce((maior, ponto) => ponto.velocidade > maior.velocidade ? ponto : maior, originais[0]);
+    const largura = Math.max(280, Math.round(container.clientWidth || 900));
+    const altura = 320;
+    const margem = { top: 36, right: 18, bottom: 42, left: 82 };
+    const plotWidth = largura - margem.left - margem.right;
+    const plotHeight = altura - margem.top - margem.bottom;
+    const maximoPontos = pontos.reduce((maior, ponto) => Math.max(maior, ponto.velocidade), 1);
+    const maximo = Math.max(maximoPontos, Number(limiteVelocidade) || 0, 1);
+    const escalaY = Math.max(10, Math.ceil(maximo / 10) * 10);
+    const posX = ponto => margem.left + (temTempo
+      ? (ponto.tempo - inicioJanela) / Math.max(1, fimJanela - inicioJanela)
+      : ponto.index / Math.max(1, originais.length - 1)) * plotWidth;
+    const posY = velocidade => margem.top + plotHeight - (velocidade / escalaY) * plotHeight;
+
+    container.replaceChildren();
+    trilha.replaceChildren();
+    const criarCanvas = (alvo, classe, alturaCSS, rotulo) => {
+      const canvas = document.createElement('canvas');
+      canvas.className = classe;
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', rotulo);
+      canvas.width = largura * Math.max(1, window.devicePixelRatio || 1);
+      canvas.height = alturaCSS * Math.max(1, window.devicePixelRatio || 1);
+      canvas.style.width = '100%';
+      canvas.style.height = `${alturaCSS}px`;
+      const contexto = canvas.getContext('2d');
+      contexto.setTransform(Math.max(1, window.devicePixelRatio || 1), 0, 0, Math.max(1, window.devicePixelRatio || 1), 0, 0);
+      alvo.appendChild(canvas);
+      return { canvas, contexto };
+    };
+    const plot = criarCanvas(container, 'drive-line', altura, 'Gráfico de velocidade. Use as setas para percorrer os registros, Enter para fixar detalhes e Escape para fechar.');
+    const overview = criarCanvas(container, 'drive-overview', 64, 'Miniatura de navegação temporal. Arraste para selecionar um período.');
+    const lanes = criarCanvas(trilha, 'drive-event-lanes', 136, 'Faixas alinhadas ao gráfico: viagem, excesso, ignição, faixa amarela e tolerância.');
+    const hoverInfo = document.createElement('div');
+    hoverInfo.id = 'hoverVelocidade';
+    hoverInfo.className = 'drive-hover-info';
+    hoverInfo.setAttribute('role', 'status');
+    hoverInfo.setAttribute('aria-live', 'polite');
+    container.appendChild(hoverInfo);
+
+    const filtroAtivo = tipo => {
+      const botao = document.querySelector(`[data-event-filter="${tipo}"]`);
+      return !botao || botao.getAttribute('aria-pressed') !== 'false';
+    };
+    const coresLegenda = {
+      inicio_viagem: cores.viagem, ignicao_ligada: cores.ignicao, excesso: cores.excesso,
+      faixa_amarela: cores.faixa, tempo_tolerancia: cores.tolerancia
+    };
+    document.querySelectorAll('[data-event-filter]').forEach(botao => {
+      const simbolo = botao.querySelector('.event-legend-symbol');
+      if (simbolo) simbolo.style.color = coresLegenda[botao.dataset.eventFilter] || cores.velocidade;
+    });
+    document.querySelectorAll('[data-speed-legend]').forEach(item => {
+      item.style.color = item.dataset.speedLegend === 'limite' ? cores.limite : cores.velocidade;
+    });
+    const formatarHora = tempo => {
+      let esquerda = 0, direita = pontos.length - 1;
+      while (esquerda < direita) {
+        const medio = Math.floor((esquerda + direita) / 2);
+        if (pontos[medio].tempo < tempo) esquerda = medio + 1;
+        else direita = medio;
+      }
+      const anterior = Math.max(0, esquerda - 1);
+      const indice = Math.abs(pontos[anterior].tempo - tempo) < Math.abs(pontos[esquerda].tempo - tempo) ? anterior : esquerda;
+      const ponto = pontos[indice];
+      const horario = String(ponto?.item.horario || ponto?.item.timestamp || '');
+      const hora = horario.match(/(?:^|\s)(\d{2}:\d{2})/);
+      return hora ? hora[1] : horario.slice(-5);
+    };
+    const duracaoTexto = ms => `${Math.round(ms / 60_000)} min`;
+    const exibirTooltip = (ponto, x, fixar = false, clientX = null, clientY = null, detalheEvento = '') => {
+      if (!ponto) return;
+      if (fixar) hoverInfo.dataset.pinned = 'true';
+      hoverInfo.replaceChildren();
+      const fechar = document.createElement('button');
+      fechar.type = 'button';
+      fechar.className = 'drive-hover-close';
+      fechar.setAttribute('aria-label', 'Fechar detalhes do ponto');
+      fechar.textContent = '×';
+      fechar.addEventListener('click', () => {
+        pinoAtivo = false;
+        pontoAtivo = null;
+        delete hoverInfo.dataset.pinned;
+        hoverInfo.classList.remove('is-visible');
+        desenharTudo();
+      });
+      const titulo = document.createElement('span');
+      titulo.className = 'drive-hover-title';
+      const rotulosEvento = {
+        inicio_viagem: 'Início da viagem', fim_viagem: 'Fim da viagem',
+        ignicao_ligada: 'Ignição ligada', ignicao_desligada: 'Ignição desligada',
+        excesso: 'Excesso de velocidade', faixa_amarela: 'Faixa amarela',
+        tempo_tolerancia: 'Tempo de tolerância'
+      };
+      titulo.textContent = ponto === pico ? 'Pico de velocidade' : (rotulosEvento[ponto.item.evento] || 'Registro');
+      const velocidade = document.createElement('strong');
+      velocidade.className = 'drive-hover-speed';
+      velocidade.textContent = `${ponto.velocidade} km/h`;
+      const hora = document.createElement('span');
+      hora.className = 'drive-hover-time';
+      hora.textContent = ponto.item.horario || ponto.item.timestamp || `Registro ${ponto.index + 1}`;
+      hoverInfo.append(fechar, titulo, velocidade, hora);
+      if (detalheEvento) {
+        const detalhe = document.createElement('span');
+        detalhe.className = 'drive-hover-time';
+        detalhe.textContent = detalheEvento;
+        hoverInfo.appendChild(detalhe);
+      }
+      if (ponto.item.poi || ponto.item.local) {
+        const local = document.createElement('span');
+        local.className = 'drive-hover-time';
+        local.textContent = `${ponto.item.poi || 'Local'}${ponto.item.local ? ` · ${ponto.item.local}` : ''}`;
+        hoverInfo.appendChild(local);
+      }
+      const latitude = Number(ponto.item.latitude);
+      const longitude = Number(ponto.item.longitude);
+      if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+        const link = document.createElement('a');
+        link.className = 'drive-map-link';
+        link.href = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Abrir no Google Maps';
+        hoverInfo.appendChild(link);
+      }
+      hoverInfo.classList.add('is-visible');
+      const bounds = container.getBoundingClientRect();
+      const boundsPlot = plot.canvas.getBoundingClientRect();
+      const anchorX = clientX === null ? boundsPlot.left - bounds.left + x : clientX - bounds.left;
+      const anchorY = clientY === null
+        ? boundsPlot.top - bounds.top + posY(ponto.velocidade)
+        : clientY - bounds.top;
+      const centro = Math.max(8, Math.min(anchorX - hoverInfo.offsetWidth / 2, bounds.width - hoverInfo.offsetWidth - 8));
+      const acima = anchorY - hoverInfo.offsetHeight - 10;
+      hoverInfo.style.left = `${centro}px`;
+      hoverInfo.style.top = `${Math.max(8, acima >= 8 ? acima : anchorY + 10)}px`;
+    };
+    let pontoAtivo = null;
+    let pinoAtivo = false;
+
+    const desenharGrafico = () => {
+      const ctx = plot.contexto;
+      ctx.clearRect(0, 0, largura, altura);
+      ctx.font = '12px "Plus Jakarta Sans", sans-serif';
+      ctx.textBaseline = 'middle';
+      const inicioTempo = temTempo ? inicioJanela : 0;
+      const fimTempo = temTempo ? fimJanela : Math.max(1, originais.length - 1);
+      const duracaoTempo = fimTempo - inicioTempo;
+      for (let divisao = 0; divisao <= 5; divisao += 1) {
+        const y = margem.top + plotHeight - divisao * plotHeight / 5;
+        ctx.strokeStyle = cores.grade;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(margem.left, y); ctx.lineTo(largura - margem.right, y); ctx.stroke();
+        ctx.fillStyle = cores.texto;
+        ctx.textAlign = 'right';
+        ctx.fillText(String(Math.round(escalaY * divisao / 5)), margem.left - 8, y);
+      }
+      ctx.save();
+      ctx.translate(14, margem.top + plotHeight / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center'; ctx.fillStyle = cores.texto; ctx.fillText('km/h', 0, 0);
+      ctx.restore();
+
+      const viagensVisiveis = viagens.filter(viagem => viagem.fim !== null && viagem.fim >= inicioTempo && viagem.inicio <= fimTempo);
+      if (filtroAtivo('inicio_viagem')) {
+        viagensVisiveis.forEach((viagem, indice) => {
+          const x1 = margem.left + (Math.max(viagem.inicio, inicioTempo) - inicioTempo) / Math.max(1, duracaoTempo) * plotWidth;
+          const x2 = margem.left + (Math.min(viagem.fim, fimTempo) - inicioTempo) / Math.max(1, duracaoTempo) * plotWidth;
+          ctx.fillStyle = 'rgba(21, 128, 61, 0.08)';
+          ctx.fillRect(x1, margem.top, Math.max(0, x2 - x1), plotHeight);
+          if (x2 - x1 > 80 && janelaGraficoVelocidade === 'dia') {
+            ctx.fillStyle = cores.viagem; ctx.textAlign = 'left';
+            ctx.fillText(`Viagem ${indice + 1} · ${formatarHora(viagem.inicio)}–${formatarHora(viagem.fim)} · ${duracaoTexto(viagem.fim - viagem.inicio)}`, x1 + 4, margem.top + 10);
+          }
+        });
+      }
+      if (janelaGraficoVelocidade === 'viagem' && periodoViagem) {
+        ctx.fillStyle = cores.viagem; ctx.textAlign = 'left';
+        ctx.fillText(`Viagem ${indiceViagemGrafico + 1} · ${formatarHora(periodoViagem.inicio)}–${formatarHora(periodoViagem.fim ?? tempoDiaFim)} · ${duracaoTexto((periodoViagem.fim ?? tempoDiaFim) - periodoViagem.inicio)}`, margem.left, 13);
+      }
+      const limiar = Number(limiteVelocidade);
+      if (Number.isFinite(limiar) && limiar > 0) {
+        const yLimite = posY(limiar);
+        ctx.strokeStyle = cores.limite; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(margem.left, yLimite); ctx.lineTo(largura - margem.right, yLimite); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.textAlign = 'right'; ctx.fillStyle = cores.limite;
+        ctx.fillText(`Limite ${limiar} km/h`, largura - margem.right, yLimite - 8);
+      }
+
+      const manter = new Set([0, pontos.length - 1]);
+      const maiorNoPeriodo = pontos.reduce((maior, ponto, indice) => ponto.velocidade > pontos[maior].velocidade ? indice : maior, 0);
+      manter.add(maiorNoPeriodo);
+      const porPixel = new Map();
+      pontos.forEach((ponto, indice) => {
+        const pixel = Math.floor(posX(ponto));
+        if (!porPixel.has(pixel)) porPixel.set(pixel, []);
+        porPixel.get(pixel).push(indice);
+        if (ponto.item.evento) manter.add(indice);
+      });
+      const envelope = [];
+      porPixel.forEach((indices, pixel) => {
+        let minimo = indices[0], maximoIndice = indices[0];
+        indices.forEach(indice => {
+          if (pontos[indice].velocidade < pontos[minimo].velocidade) minimo = indice;
+          if (pontos[indice].velocidade > pontos[maximoIndice].velocidade) maximoIndice = indice;
+        });
+        envelope.push({ x: pixel + 0.5, minimo: pontos[minimo].velocidade, maximo: pontos[maximoIndice].velocidade });
+        manter.add(minimo); manter.add(maximoIndice);
+      });
+      ctx.fillStyle = 'rgba(109, 40, 217, 0.14)';
+      envelope.forEach(faixa => {
+        const topo = posY(faixa.maximo);
+        const base = posY(faixa.minimo);
+        if (base - topo > 1) ctx.fillRect(faixa.x, topo, 1, base - topo);
+      });
+      const amostras = [...manter].sort((a, b) => a - b).map(indice => pontos[indice]);
+      const desenharTrecho = (trecho, cor, espessura) => {
+        if (trecho.length < 2) return;
+        ctx.beginPath();
+        trecho.forEach((ponto, indice) => {
+          if (indice === 0) ctx.moveTo(posX(ponto), posY(ponto.velocidade));
+          else ctx.lineTo(posX(ponto), posY(ponto.velocidade));
+        });
+        ctx.strokeStyle = cor; ctx.lineWidth = espessura; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+      };
+      let trecho = [];
+      for (let indice = 0; indice < amostras.length; indice += 1) {
+        const ponto = amostras[indice];
+        const anterior = amostras[indice - 1];
+        if (anterior && temTempo && ponto.tempo - anterior.tempo > 10 * 60_000) {
+          if (trecho.length) desenharTrecho(trecho, cores.velocidade, 1.6);
+          const x1 = posX(anterior), x2 = posX(ponto);
+          ctx.fillStyle = cores.lacuna; ctx.fillRect(x1, margem.top, Math.max(0, x2 - x1), plotHeight);
+          if (x2 - x1 > 58) {
+            ctx.fillStyle = cores.texto; ctx.textAlign = 'center';
+            ctx.fillText(`Sem registros · ${duracaoTexto(ponto.tempo - anterior.tempo)}`, (x1 + x2) / 2, margem.top + plotHeight - 8);
+          }
+          trecho = [];
+        }
+        trecho.push(ponto);
+      }
+      if (trecho.length) desenharTrecho(trecho, cores.velocidade, 1.6);
+      if (Number.isFinite(limiar) && limiar > 0 && filtroAtivo('excesso')) {
+        ctx.beginPath();
+        let excessoAberto = false;
+        for (let indice = 1; indice < amostras.length; indice += 1) {
+          const anterior = amostras[indice - 1], atual = amostras[indice];
+          if (temTempo && atual.tempo - anterior.tempo > 10 * 60_000) { excessoAberto = false; continue; }
+          const acimaAntes = anterior.velocidade > limiar;
+          const acimaDepois = atual.velocidade > limiar;
+          if (!acimaAntes && !acimaDepois) { excessoAberto = false; continue; }
+          let xInicio = posX(anterior), yInicio = posY(anterior.velocidade);
+          let xFim = posX(atual), yFim = posY(atual.velocidade);
+          if (acimaAntes !== acimaDepois) {
+            const fracao = (limiar - anterior.velocidade) / (atual.velocidade - anterior.velocidade);
+            const cruzamentoX = xInicio + fracao * (xFim - xInicio);
+            const cruzamentoY = posY(limiar);
+            if (acimaAntes) { xFim = cruzamentoX; yFim = cruzamentoY; }
+            else { xInicio = cruzamentoX; yInicio = cruzamentoY; }
+          }
+          if (!excessoAberto || !acimaAntes) ctx.moveTo(xInicio, yInicio);
+          ctx.lineTo(xFim, yFim);
+          excessoAberto = acimaDepois;
+        }
+        ctx.strokeStyle = cores.excesso; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
+      }
+      if (pontos.length <= 60) {
+        ctx.fillStyle = cores.velocidade;
+        pontos.forEach(ponto => { ctx.beginPath(); ctx.arc(posX(ponto), posY(ponto.velocidade), 2, 0, Math.PI * 2); ctx.fill(); });
+      }
+      const horaPico = pico.item.horario || pico.item.timestamp || '';
+      const horaLabel = String(horaPico).match(/(?:^|\s)(\d{2}:\d{2})/)?.[1] || '';
+      if (pico.tempo >= inicioTempo && pico.tempo <= fimTempo) {
+        const px = margem.left + (temTempo ? (pico.tempo - inicioTempo) / Math.max(1, duracaoTempo) * plotWidth : posX(pico));
+        const py = posY(pico.velocidade);
+        ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fillStyle = cores.excesso; ctx.fill();
+        ctx.fillStyle = '#991b1b'; ctx.textAlign = px > largura - 180 ? 'right' : 'left';
+        ctx.fillText(`Pico ${pico.velocidade} km/h${horaLabel ? ` · ${horaLabel}` : ''}`, px > largura - 180 ? px - 7 : px + 7, Math.max(12, py - 12));
+      }
+      if (pontoAtivo) {
+        const px = posX(pontoAtivo);
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(px, margem.top); ctx.lineTo(px, altura - margem.bottom); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(px, posY(pontoAtivo.velocidade), 4, 0, Math.PI * 2);
+        ctx.fillStyle = cores.velocidade; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      ctx.fillStyle = cores.texto; ctx.textAlign = 'center';
+      if (temTempo && duracaoTempo > 0) {
+        const minutos = duracaoTempo / 60_000;
+        const alvo = minutos / Math.max(2, plotWidth / 90);
+        const passos = [1, 2, 5, 10, 15, 30, 60, 120, 240, 360, 720, 1440];
+        const passo = passos.find(valor => valor >= alvo) || Math.ceil(alvo / 1440) * 1440;
+        const passoMs = passo * 60_000;
+        const marcas = [];
+        for (let tempo = Math.ceil(inicioTempo / passoMs) * passoMs; tempo < fimTempo; tempo += passoMs) marcas.push(tempo);
+        marcas.unshift(inicioTempo); marcas.push(fimTempo);
+        const usadas = new Set();
+        marcas.forEach((tempo, indice) => {
+          const x = margem.left + (tempo - inicioTempo) / duracaoTempo * plotWidth;
+          const texto = formatarHora(tempo);
+          if (!texto || usadas.has(texto)) return;
+          usadas.add(texto);
+          ctx.textAlign = indice === 0 ? 'left' : indice === marcas.length - 1 ? 'right' : 'center';
+          ctx.fillText(texto, x, altura - 13);
+        });
+        if (new Date(inicioTempo).toDateString() !== new Date(fimTempo).toDateString()) {
+          ctx.textAlign = 'right'; ctx.fillText(`${new Date(inicioTempo).toLocaleDateString('pt-BR')} → ${new Date(fimTempo).toLocaleDateString('pt-BR')}`, largura - margem.right, 12);
+        }
+      } else {
+        ctx.textAlign = 'left'; ctx.fillText('Ordem dos registros', margem.left, altura - 13);
+      }
+    };
+
+    const desenharFaixas = () => {
+      const ctx = lanes.contexto;
+      const alturaFaixa = 24;
+      ctx.clearRect(0, 0, largura, 136);
+      const nomes = [
+        ['Viagem', cores.viagem], ['Excesso', cores.excesso], ['Ignição', cores.ignicao],
+        ['Faixa amarela', cores.faixa], ['Tolerância', cores.tolerancia]
+      ];
+      ctx.font = '10px "Plus Jakarta Sans", sans-serif'; ctx.textBaseline = 'middle';
+      nomes.forEach(([nome, cor], indice) => {
+        const y = indice * alturaFaixa + 13;
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(margem.left, y + 11); ctx.lineTo(largura - margem.right, y + 11); ctx.stroke();
+        ctx.fillStyle = cor; ctx.textAlign = 'left'; ctx.fillText(nome, 5, y);
+      });
+      if (!temTempo || fimJanela <= inicioJanela) return;
+      const xEvento = tempo => margem.left + (Number(tempo) - inicioJanela) / (fimJanela - inicioJanela) * plotWidth;
+      const eventosOcultos = !filtroAtivo('inicio_viagem');
+      if (!eventosOcultos) {
+        viagens.forEach((viagem, indice) => {
+          const fim = viagem.fim ?? tempoDiaFim;
+          if (fim < inicioJanela || viagem.inicio > fimJanela) return;
+          const x1 = xEvento(Math.max(inicioJanela, viagem.inicio));
+          const x2 = xEvento(Math.min(fimJanela, fim));
+          ctx.fillStyle = cores.viagem; ctx.fillRect(x1, 8, Math.max(3, x2 - x1), 10);
+          if (x2 - x1 > 32) { ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(String(indice + 1), (x1 + x2) / 2, 13); }
+        });
+      }
+      if (filtroAtivo('excesso')) {
+        episodiosExcesso.forEach(episodio => {
+          const inicio = Number(episodio[0].timestamp_ms);
+          const fim = Number(episodio[episodio.length - 1].timestamp_ms);
+          if (fim < inicioJanela || inicio > fimJanela) return;
+          const x1 = xEvento(Math.max(inicioJanela, inicio));
+          const x2 = xEvento(Math.min(fimJanela, fim));
+          ctx.fillStyle = cores.excesso; ctx.fillRect(x1, alturaFaixa + 8, Math.max(3, x2 - x1), 10);
+          if (episodio.length > 1 && x2 - x1 > 25) { ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(String(episodio.length), (x1 + x2) / 2, alturaFaixa + 13); }
+        });
+      }
+      const desenharTicks = (grupos, linha, cor, forma) => {
+        grupos.forEach(grupo => {
+          const grupoVisivel = grupo.filter(evento => Number(evento.timestamp_ms) >= inicioJanela && Number(evento.timestamp_ms) <= fimJanela);
+          if (!grupoVisivel.length) return;
+          const x = xEvento(grupoVisivel[0].timestamp_ms);
+          const y = linha * alturaFaixa + 13;
+          ctx.strokeStyle = cor; ctx.fillStyle = cor; ctx.lineWidth = 2;
+          if (forma === 'circle') { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); }
+          else if (forma === 'diamond') { ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.closePath(); ctx.fill(); }
+          else ctx.fillRect(x - 2, y - 5, 4, 10);
+          if (grupoVisivel.length > 1) { ctx.font = '9px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`+${grupoVisivel.length - 1}`, x + 5, y); }
+        });
+      };
+      if (filtroAtivo('ignicao_ligada')) desenharTicks(gruposIgnicao, 2, cores.ignicao, 'diamond');
+      if (filtroAtivo('faixa_amarela')) desenharTicks(gruposFaixa, 3, cores.faixa, 'square');
+      if (filtroAtivo('tempo_tolerancia')) desenharTicks(gruposTolerancia, 4, cores.tolerancia, 'circle');
+      if (pontoAtivo) {
+        const x = xEvento(pontoAtivo.tempo);
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 136); ctx.stroke(); ctx.setLineDash([]);
+      }
+    };
+
+    const desenharOverview = () => {
+      const ctx = overview.contexto;
+      const overviewHeight = 64;
+      const top = 5, bottom = 17;
+      const minSpeed = originais.reduce((menor, ponto) => Math.min(menor, ponto.velocidade), originais[0].velocidade);
+      const maxSpeed = originais.reduce((maior, ponto) => Math.max(maior, ponto.velocidade), minSpeed);
+      const rangeSpeed = Math.max(1, maxSpeed - minSpeed);
+      ctx.clearRect(0, 0, largura, overviewHeight);
+      ctx.beginPath();
+      const step = Math.max(1, Math.ceil(originais.length / Math.max(1, Math.floor(plotWidth))));
+      originais.forEach((ponto, indice) => {
+        if (indice % step && indice !== originais.length - 1 && ponto !== pico) return;
+        const x = margem.left + (temTempo ? (ponto.tempo - tempoDiaInicio) / Math.max(1, tempoDiaFim - tempoDiaInicio) : indice / Math.max(1, originais.length - 1)) * plotWidth;
+        const y = top + (1 - (ponto.velocidade - minSpeed) / rangeSpeed) * (overviewHeight - top - bottom);
+        if (indice === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = cores.velocidade; ctx.lineWidth = 1.2; ctx.stroke();
+      const a = margem.left + (inicioJanela - tempoDiaInicio) / Math.max(1, tempoDiaFim - tempoDiaInicio) * plotWidth;
+      const b = margem.left + (fimJanela - tempoDiaInicio) / Math.max(1, tempoDiaFim - tempoDiaInicio) * plotWidth;
+      ctx.fillStyle = 'rgba(109, 40, 217, 0.14)';
+      ctx.fillRect(margem.left, top, Math.max(0, a - margem.left), overviewHeight - top - bottom);
+      ctx.fillRect(b, top, Math.max(0, largura - margem.right - b), overviewHeight - top - bottom);
+      ctx.strokeStyle = cores.velocidade; ctx.lineWidth = 1.5; ctx.strokeRect(a, top, Math.max(1, b - a), overviewHeight - top - bottom);
+      ctx.fillStyle = cores.texto; ctx.font = '10px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Visão geral · arraste para selecionar', margem.left, overviewHeight - 6);
+    };
+
+    const desenharTudo = () => { desenharGrafico(); desenharFaixas(); desenharOverview(); };
+    let redrawScheduled = false;
+    const agendarDesenho = () => {
+      if (redrawScheduled) return;
+      redrawScheduled = true;
+      requestAnimationFrame(() => { redrawScheduled = false; desenharGrafico(); desenharFaixas(); });
+    };
+    desenharTudo();
+
+    const selecionarPonto = (event, canvas = plot.canvas) => {
+      const bounds = canvas.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) * largura / bounds.width;
+      const proporcao = Math.max(0, Math.min(1, (x - margem.left) / plotWidth));
+      const tempo = temTempo ? inicioJanela + proporcao * (fimJanela - inicioJanela) : null;
+      let esquerda = 0, direita = pontos.length - 1;
+      while (esquerda < direita) {
+        const medio = Math.floor((esquerda + direita) / 2);
+        const posicao = temTempo ? pontos[medio].tempo : posX(pontos[medio]);
+        const alvo = temTempo ? tempo : x;
+        if (posicao < alvo) esquerda = medio + 1;
+        else direita = medio;
+      }
+      const anterior = Math.max(0, esquerda - 1);
+      const distanciaAtual = temTempo ? Math.abs(pontos[esquerda].tempo - tempo) : Math.abs(posX(pontos[esquerda]) - x);
+      const distanciaAnterior = temTempo ? Math.abs(pontos[anterior].tempo - tempo) : Math.abs(posX(pontos[anterior]) - x);
+      const indice = distanciaAnterior < distanciaAtual ? anterior : esquerda;
+      return { ponto: pontos[indice], x };
+    };
+    const detalheDaFaixa = event => {
+      const bounds = lanes.canvas.getBoundingClientRect();
+      const faixa = Math.max(0, Math.min(4, Math.floor((event.clientY - bounds.top) * 136 / bounds.height / 24)));
+      const x = (event.clientX - bounds.left) * largura / bounds.width;
+      const tempo = inicioJanela + Math.max(0, Math.min(1, (x - margem.left) / plotWidth)) * (fimJanela - inicioJanela);
+      if (faixa === 0) {
+        const indice = viagens.findIndex(viagem => tempo >= viagem.inicio && tempo <= viagem.fim);
+        return indice >= 0 ? `Viagem ${indice + 1} · ${formatarHora(viagens[indice].inicio)}–${formatarHora(viagens[indice].fim)} · ${duracaoTexto(viagens[indice].fim - viagens[indice].inicio)}` : '';
+      }
+      const grupos = [episodiosExcesso, gruposIgnicao, gruposFaixa, gruposTolerancia][faixa - 1];
+      const resultado = grupos.reduce((maisProximo, atual) => {
+        const distancia = Math.abs(Number(atual[0].timestamp_ms) - tempo);
+        return !maisProximo || distancia < maisProximo.distancia ? { atual, distancia } : maisProximo;
+      }, null);
+      if (!resultado || resultado.distancia > 5 * 60_000) return '';
+      const grupo = resultado.atual;
+      const primeiro = grupo[0];
+      const local = primeiro.poi || primeiro.local;
+      const resumo = `${primeiro.rotulo || 'Evento'} · ${primeiro.horario || formatarHora(Number(primeiro.timestamp_ms))}${local ? ` · ${local}` : ''}`;
+      return grupo.length > 1 ? `${resumo} · ${grupo.length} eventos agrupados` : resumo;
+    };
+    let arrastePlot = null;
+    let arrasteConcluido = false;
+    plot.canvas.tabIndex = 0;
+    plot.canvas.setAttribute('role', 'application');
+    plot.canvas.addEventListener('pointermove', event => {
+      if (arrastePlot) return;
+      if (pinoAtivo) return;
+      const selecionado = selecionarPonto(event);
+      pontoAtivo = selecionado.ponto;
+      exibirTooltip(pontoAtivo, selecionado.x, false, event.clientX, event.clientY);
+      agendarDesenho();
+    });
+    plot.canvas.addEventListener('pointerleave', () => {
+      if (pinoAtivo || arrastePlot) return;
+      pontoAtivo = null;
+      hoverInfo.classList.remove('is-visible');
+      desenharTudo();
+    });
+    plot.canvas.addEventListener('click', event => {
+      if (arrasteConcluido) {
+        arrasteConcluido = false;
+        return;
+      }
+      const selecionado = selecionarPonto(event);
+      pontoAtivo = selecionado.ponto;
+      pinoAtivo = !pinoAtivo;
+      if (pinoAtivo) exibirTooltip(pontoAtivo, selecionado.x, true, event.clientX, event.clientY);
+      else { delete hoverInfo.dataset.pinned; hoverInfo.classList.remove('is-visible'); }
+      desenharTudo();
+    });
+    plot.canvas.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      arrastePlot = { x: event.clientX, start: inicioJanela, end: fimJanela };
+      plot.canvas.setPointerCapture(event.pointerId);
+    });
+    plot.canvas.addEventListener('pointerup', event => {
+      if (!arrastePlot) return;
+      const delta = Math.abs(event.clientX - arrastePlot.x);
+      if (delta > 24 && temTempo) {
+        arrasteConcluido = true;
+        const bounds = plot.canvas.getBoundingClientRect();
+        const a = Math.max(0, Math.min(1, ((Math.min(arrastePlot.x, event.clientX) - bounds.left) * largura / bounds.width - margem.left) / plotWidth));
+        const b = Math.max(0, Math.min(1, ((Math.max(arrastePlot.x, event.clientX) - bounds.left) * largura / bounds.width - margem.left) / plotWidth));
+        intervaloZoomVelocidade = { inicio: inicioJanela + a * (fimJanela - inicioJanela), fim: inicioJanela + b * (fimJanela - inicioJanela) };
+        renderizarVelocidade(items, limiteVelocidade, eventosPrincipais, viagensAnalisadas);
+      }
+      arrastePlot = null;
+    });
+    plot.canvas.addEventListener('pointercancel', () => { arrastePlot = null; });
+    plot.canvas.addEventListener('wheel', event => {
+      if (!temTempo) return;
+      event.preventDefault();
+      const bounds = plot.canvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, ((event.clientX - bounds.left) * largura / bounds.width - margem.left) / plotWidth));
+      const factor = event.deltaY < 0 ? 0.7 : 1.4;
+      const novoDuracao = Math.max(60_000, Math.min(tempoDiaFim - tempoDiaInicio, (fimJanela - inicioJanela) * factor));
+      const foco = inicioJanela + x * (fimJanela - inicioJanela);
+      let inicio = foco - x * novoDuracao;
+      inicio = Math.max(tempoDiaInicio, Math.min(tempoDiaFim - novoDuracao, inicio));
+      intervaloZoomVelocidade = { inicio, fim: inicio + novoDuracao };
+      renderizarVelocidade(items, limiteVelocidade, eventosPrincipais, viagensAnalisadas);
+    }, { passive: false });
+    plot.canvas.addEventListener('keydown', event => {
+      const atual = Math.max(0, pontos.indexOf(pontoAtivo));
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        pontoAtivo = pontos[Math.max(0, Math.min(pontos.length - 1, atual + (event.key === 'ArrowRight' ? 1 : -1)))];
+        pinoAtivo = true;
+        exibirTooltip(pontoAtivo, posX(pontoAtivo), true); desenharTudo();
+      } else if (event.key === 'Enter' && pontoAtivo) {
+        pinoAtivo = !pinoAtivo;
+        if (pinoAtivo) exibirTooltip(pontoAtivo, posX(pontoAtivo), true);
+        else hoverInfo.classList.remove('is-visible');
+      } else if (event.key === 'Escape') {
+        pinoAtivo = false; pontoAtivo = null; delete hoverInfo.dataset.pinned; hoverInfo.classList.remove('is-visible'); desenharTudo();
+      }
+    });
+    lanes.canvas.addEventListener('pointermove', event => {
+      if (pinoAtivo) return;
+      const selecionado = selecionarPonto(event, lanes.canvas);
+      pontoAtivo = selecionado.ponto;
+      exibirTooltip(pontoAtivo, selecionado.x, false, event.clientX, event.clientY, detalheDaFaixa(event));
+      agendarDesenho();
+    });
+    lanes.canvas.addEventListener('pointerleave', () => {
+      if (pinoAtivo) return;
+      pontoAtivo = null;
+      hoverInfo.classList.remove('is-visible');
+      desenharGrafico();
+      desenharFaixas();
+    });
+    lanes.canvas.addEventListener('click', event => {
+      const selecionado = selecionarPonto(event, lanes.canvas);
+      pontoAtivo = selecionado.ponto;
+      pinoAtivo = !pinoAtivo;
+      if (pinoAtivo) exibirTooltip(pontoAtivo, selecionado.x, true, event.clientX, event.clientY, detalheDaFaixa(event));
+      else { delete hoverInfo.dataset.pinned; hoverInfo.classList.remove('is-visible'); }
+      desenharGrafico();
+      desenharFaixas();
+    });
+    overview.canvas.addEventListener('pointerdown', event => {
+      if (!temTempo) return;
+      overview.canvas.setPointerCapture(event.pointerId);
+      const bounds = overview.canvas.getBoundingClientRect();
+      const t = Math.max(0, Math.min(1, ((event.clientX - bounds.left) * largura / bounds.width - margem.left) / plotWidth));
+      intervaloZoomVelocidade = { inicio: tempoDiaInicio + t * (tempoDiaFim - tempoDiaInicio), fim: null };
+    });
+    overview.canvas.addEventListener('pointerup', event => {
+      if (!intervaloZoomVelocidade || intervaloZoomVelocidade.fim !== null) return;
+      const bounds = overview.canvas.getBoundingClientRect();
+      const t = Math.max(0, Math.min(1, ((event.clientX - bounds.left) * largura / bounds.width - margem.left) / plotWidth));
+      const outro = tempoDiaInicio + t * (tempoDiaFim - tempoDiaInicio);
+      const inicio = Math.min(intervaloZoomVelocidade.inicio, outro);
+      const fim = Math.max(intervaloZoomVelocidade.inicio, outro);
+      if (fim - inicio > 60_000) intervaloZoomVelocidade = { inicio, fim };
+      else intervaloZoomVelocidade = null;
+      renderizarVelocidade(items, limiteVelocidade, eventosPrincipais, viagensAnalisadas);
+    });
+
+    const tabela = document.getElementById('tabelaVelocidadeAcessivel');
+    const detalhesTabela = tabela?.closest('details');
+    if (tabela && detalhesTabela && !detalhesTabela.dataset.bound) {
+      detalhesTabela.dataset.bound = 'true';
+      detalhesTabela.addEventListener('toggle', () => {
+        if (!detalhesTabela.open || tabela.dataset.loaded) return;
+        const table = document.createElement('table');
+        const head = table.createTHead().insertRow();
+        ['Horário', 'Velocidade', 'POI', 'Local', 'Evento'].forEach(rotulo => {
+          const th = document.createElement('th'); th.textContent = rotulo; head.appendChild(th);
+        });
+        const body = table.createTBody();
+        pontos.forEach(ponto => {
+          const row = body.insertRow();
+          [ponto.item.horario || ponto.item.timestamp || `Registro ${ponto.index + 1}`, `${ponto.velocidade} km/h`, ponto.item.poi || '—', ponto.item.local || '—', ponto.item.evento || '—'].forEach(valor => {
+            const cell = row.insertCell(); cell.textContent = valor;
+          });
+        });
+        const wrapper = document.createElement('div'); wrapper.className = 'drive-table-wrap'; wrapper.appendChild(table);
+        tabela.replaceChildren(wrapper); tabela.dataset.loaded = 'true';
+      });
+    }
+    const seletor = document.getElementById('selecionarJanelaVelocidade');
+    if (seletor) {
+      const valorAtual = janelaGraficoVelocidade === 'dia' || !viagens.length ? 'dia' : `viagem:${indiceViagemGrafico}`;
+      if (seletor.dataset.viagens !== String(viagens.length)) {
+        seletor.replaceChildren();
+        viagens.forEach((viagem, indice) => {
+          const opcao = document.createElement('option'); opcao.value = `viagem:${indice}`;
+          opcao.textContent = `Viagem ${indice + 1} · ${formatarHora(viagem.inicio)}–${formatarHora(viagem.fim ?? tempoDiaFim)}`;
+          seletor.appendChild(opcao);
+        });
+        const dia = document.createElement('option'); dia.value = 'dia'; dia.textContent = 'Dia completo'; seletor.appendChild(dia);
+        seletor.dataset.viagens = String(viagens.length);
+      }
+      seletor.value = valorAtual;
+      if (!seletor.dataset.bound) {
+        seletor.dataset.bound = 'true';
+        seletor.addEventListener('change', () => {
+          if (seletor.value === 'dia') janelaGraficoVelocidade = 'dia';
+          else { janelaGraficoVelocidade = 'viagem'; indiceViagemGrafico = Number(seletor.value.split(':')[1]) || 0; }
+          intervaloZoomVelocidade = null;
+          renderizarVelocidade(items, limiteVelocidade, eventosPrincipais, viagensAnalisadas);
+        });
+      }
+    }
+    const redefinir = document.getElementById('redefinirZoomVelocidade');
+    if (redefinir && !redefinir.dataset.bound) {
+      redefinir.dataset.bound = 'true';
+      redefinir.addEventListener('click', () => { intervaloZoomVelocidade = null; renderizarVelocidade(items, limiteVelocidade, eventosPrincipais, viagensAnalisadas); });
+    }
+    if (!container.dataset.resizeBound) {
+      container.dataset.resizeBound = 'true';
+      window.addEventListener('resize', () => {
+        if (container.isConnected) renderizarVelocidade(items, limiteVelocidade, eventosPrincipais, viagensAnalisadas);
+      }, { passive: true });
+    }
+  }
+
+  function renderizarTrajeto(items) {
+    const svg = document.getElementById('mapaTrajeto');
+    if (!svg || !items || !items.length) return;
+    const width = 720;
+    const height = 260;
+    const padding = 22;
+    const lats = items.map(item => Number(item.latitude));
+    const lons = items.map(item => Number(item.longitude));
+    const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+    const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+    const spanLat = maxLat - minLat || 0.0001;
+    const spanLon = maxLon - minLon || 0.0001;
+    const maxSpeed = Math.max(...items.map(item => Number(item.velocidade) || 0), 1);
+    const points = items.map(item => ({
+      item,
+      x: padding + (Number(item.longitude) - minLon) / spanLon * (width - padding * 2),
+      y: height - padding - (Number(item.latitude) - minLat) / spanLat * (height - padding * 2)
+    }));
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    line.setAttribute('class', 'route-line');
+    line.setAttribute('points', points.map(point => `${point.x},${point.y}`).join(' '));
+    svg.appendChild(line);
+    points.forEach((point, index) => {
+      const velocidade = Number(point.item.velocidade) || 0;
+      const fracao = Math.max(0, Math.min(1, velocidade / maxSpeed));
+      const red = Math.round(124 + (220 - 124) * fracao);
+      const blue = Math.round(237 + (38 - 237) * fracao);
+      const inicio = index === 0;
+      const fim = index === points.length - 1;
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', fim ? 'path' : 'circle');
+      if (fim) {
+        circle.setAttribute('d', `M ${point.x} ${point.y - 7} L ${point.x + 7} ${point.y} L ${point.x} ${point.y + 7} L ${point.x - 7} ${point.y} Z`);
+      } else {
+        circle.setAttribute('cx', point.x);
+        circle.setAttribute('cy', point.y);
+        circle.setAttribute('r', inicio ? '6' : '4');
+      }
+      circle.setAttribute('fill', `rgb(${red}, 58, ${blue})`);
+      circle.setAttribute('stroke', inicio ? '#166534' : fim ? '#1e293b' : '#fff');
+      circle.setAttribute('stroke-width', inicio || fim ? '2' : '1');
+      circle.setAttribute('class', inicio ? 'route-point route-start' : fim ? 'route-point route-end' : 'route-point');
+      circle.setAttribute('aria-label', `${inicio ? 'Partida. ' : fim ? 'Chegada. ' : ''}${velocidade} km/h${point.item.poi ? ` · POI: ${point.item.poi}` : ''}`);
+      const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = `${inicio ? 'Partida · ' : fim ? 'Chegada · ' : ''}${velocidade} km/h${point.item.poi ? ` · POI: ${point.item.poi}` : ''}`;
+      circle.appendChild(title);
+      svg.appendChild(circle);
+    });
+  }
+
+  function renderizarRelatorioEstruturado(container, texto) {
+    const linhas = String(texto || '').split(/\r?\n/).map(linha => linha.trim()).filter(Boolean);
+    const tituloIndex = linhas.findIndex(linha => !/^=+$/.test(linha) && !/^[-*]\s/.test(linha));
+    const temTitulo = tituloIndex >= 0 && /^(relatório|resumo)\b/i.test(linhas[tituloIndex]);
+    const titulo = temTitulo ? linhas[tituloIndex] : 'Relatório de rastreamento';
+    const conteudo = linhas.filter((linha, index) => (!temTitulo || index !== tituloIndex) && !/^=+$/.test(linha));
+    container.replaceChildren();
+
+    const heading = document.createElement('h3');
+    heading.className = 'report-title';
+    heading.textContent = titulo;
+    container.appendChild(heading);
+
+    if (!conteudo.length) return;
+
+    const lista = document.createElement('ul');
+    lista.className = 'report-list';
+    conteudo.forEach(linha => {
+      const item = document.createElement('li');
+      item.textContent = linha.replace(/^[-*]\s*/, '');
+      lista.appendChild(item);
+    });
+    container.appendChild(lista);
+  }
+
+  function renderizarResumoEstruturado(container, texto) {
+    const linhas = String(texto || '')
+      .split(/\r?\n/)
+      .map(linha => linha.trim().replace(/^[-*•]\s*/, ''))
+      .filter(Boolean);
+    container.replaceChildren();
+    linhas.forEach(linha => {
+      const item = document.createElement('div');
+      item.className = 'summary-item';
+      item.textContent = linha;
+      container.appendChild(item);
+    });
+  }
+
+  function vincularRefinamento(expansao) {
+    const originalScript = document.getElementById(expansao.originalScript);
+    const original = document.getElementById(expansao.original);
+    const refinado = document.getElementById(expansao.refinado);
+    const botao = document.getElementById(expansao.botao);
+    const alternar = document.getElementById(expansao.alternar);
+    const regerar = document.getElementById(expansao.regerar);
+    const status = document.getElementById(expansao.status);
+    if (!originalScript || !original || !refinado || !botao || !status) return;
+
+    const textoOriginal = JSON.parse(originalScript.textContent);
+    const contextoScript = document.getElementById(expansao.contexto);
+    const contexto = contextoScript ? JSON.parse(contextoScript.textContent) : '';
+    let textoRefinado = '';
+    let ocupado = false;
+
+    const alternarVersao = () => {
+      const mostrarOriginal = !original.hidden;
+      original.hidden = mostrarOriginal;
+      refinado.hidden = !mostrarOriginal;
+      alternar.textContent = mostrarOriginal ? `Ver ${expansao.rotulo} original` : `Ver ${expansao.rotulo} refinado`;
+    };
+
+    const solicitar = async force => {
+      if (ocupado || !botao) return;
+      ocupado = true;
+      botao.disabled = true;
+      regerar && (regerar.disabled = true);
+      botao.setAttribute('aria-busy', 'true');
+      status.hidden = false;
+      status.textContent = 'Solicitação enviada. Aguardando a resposta da IA...';
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 60_000);
+      const inicio = performance.now();
+      try {
+        const response = await fetch('/api/refinar_relatorio', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ relatorio: textoOriginal, context: contexto, force }),
+          signal: controller.signal
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.erro || 'Não foi possível refinar com IA.');
+        textoRefinado = payload.relatorio;
+        if (expansao.tipo === 'resumo') {
+          const placas = textoOriginal.split(/\r?\n/).filter(Boolean)
+            .map(linha => linha.split(':', 1)[0].trim().split(/\s+/)[0]);
+          const linhasRefinadas = textoRefinado.split(/\r?\n/)
+            .map(linha => linha.trim().replace(/^[-*•]\s*/, ''))
+            .filter(Boolean);
+          const linhasPorPlaca = new Map();
+          linhasRefinadas.forEach(linha => {
+            const placa = placas.find(codigo => {
+              const escapada = codigo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              return new RegExp(`^${escapada}(?=\\s|:)`, 'i').test(linha);
+            });
+            if (placa && !linhasPorPlaca.has(placa)) linhasPorPlaca.set(placa, linha);
+          });
+          const placasAusentes = placas.filter(placa => !linhasPorPlaca.has(placa));
+          if (placasAusentes.length) {
+            throw new Error('O refinamento não manteve todas as placas. O resumo original continua disponível.');
+          }
+          textoRefinado = placas.map(placa => linhasPorPlaca.get(placa)).join('\n');
+          renderizarResumoEstruturado(refinado, textoRefinado);
+        } else {
+          renderizarRelatorioEstruturado(refinado, textoRefinado);
+        }
+        original.hidden = true;
+        refinado.hidden = false;
+        if (alternar) {
+          alternar.hidden = false;
+          alternar.textContent = `Ver ${expansao.rotulo} original`;
+          alternar.onclick = alternarVersao;
+        }
+        botao.hidden = true;
+        if (regerar) {
+          regerar.hidden = false;
+          regerar.disabled = false;
+        }
+        status.textContent = payload.cached
+          ? 'Refinamento carregado do cache; nenhuma nova chamada à IA foi feita.'
+          : 'Refinamento concluído com IA.';
+      } catch (error) {
+        status.textContent = error.name === 'AbortError'
+          ? `Não foi possível refinar com IA (tempo limite atingido). O ${expansao.rotulo} original continua disponível.`
+          : error.message;
+        botao.hidden = false;
+      } finally {
+        window.clearTimeout(timeout);
+        botao.disabled = false;
+        botao.setAttribute('aria-busy', 'false');
+        if (regerar) regerar.disabled = false;
+        ocupado = false;
+        console.info(`[performance] ${expansao.rotulo}_ai_ms`, (performance.now() - inicio).toFixed(1));
+      }
+    };
+
+    botao.addEventListener('click', () => solicitar(false));
+    regerar?.addEventListener('click', () => solicitar(true));
+  }
+
+  const dadosConducaoEl = document.getElementById('dadosConducao');
+  if (dadosConducaoEl) {
+    const renderInicio = performance.now();
+    const dados = JSON.parse(dadosConducaoEl.textContent);
+    const subabas = [...document.querySelectorAll('[data-driving-tab]')];
+    const inicializadas = new Set();
+    const series = dados.velocidade_series || [];
+    const eventos = dados.eventos_principais || [];
+
+    function renderizarMiniGrafico() {
+      const svg = document.getElementById('chartVelocidadeMini');
+      if (!svg || !series.length) return;
+      const valores = series.map(ponto => Number(ponto.value)).filter(Number.isFinite);
+      if (!valores.length) return;
+      const largura = 800;
+      const altura = 74;
+      const minimo = Math.min(0, ...valores);
+      const maximo = Math.max(...valores, Number(dados.limite_velocidade) || 0);
+      const amplitude = Math.max(1, maximo - minimo);
+      const pico = series.reduce((maior, ponto) => Number(ponto.value) > Number(maior.value) ? ponto : maior, series[0]);
+      const indicePico = series.indexOf(pico);
+      const amostras = Math.min(140, series.length);
+      const indices = new Set(Array.from({ length: amostras }, (_, index) =>
+        Math.round(index * (series.length - 1) / Math.max(1, amostras - 1))
+      ));
+      indices.add(indicePico);
+      const pontos = [...indices].sort((a, b) => a - b).map(index => {
+        const item = series[index];
+        const x = series.length === 1 ? largura / 2 : (index / (series.length - 1)) * largura;
+        const y = altura - 6 - ((Number(item.value) - minimo) / amplitude) * (altura - 12);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      svg.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
+      const limite = Number(dados.limite_velocidade);
+      if (Number.isFinite(limite)) {
+        const limiteY = altura - 6 - ((limite - minimo) / amplitude) * (altura - 12);
+        svg.insertAdjacentHTML('beforeend', `<line class="mini-limit" x1="0" x2="${largura}" y1="${limiteY}" y2="${limiteY}"><title>Limite: ${limite} km/h</title></line>`);
+      }
+      svg.insertAdjacentHTML('beforeend', `<polyline points="${pontos.join(' ')}"><title>Velocidade registrada</title></polyline>`);
+      const xPico = series.length === 1 ? largura / 2 : (indicePico / (series.length - 1)) * largura;
+      const yPico = altura - 6 - ((Number(pico.value) - minimo) / amplitude) * (altura - 12);
+      svg.insertAdjacentHTML('beforeend', `<circle cx="${xPico}" cy="${yPico}" r="3"><title>Pico: ${pico.value} km/h</title></circle>`);
+    }
+
+    function inicializarSubaba(id) {
+      if (inicializadas.has(id)) return;
+      const painel = document.querySelector(`[data-driving-panel="${id}"]`);
+      if (!painel) return;
+      const conteudo = painel.querySelector(':scope > template[data-driving-content]');
+      if (conteudo) {
+        painel.append(conteudo.content.cloneNode(true));
+        conteudo.remove();
+      }
+      inicializadas.add(id);
+      if (id === 'resumo') renderizarMiniGrafico();
+      if (id === 'excessos') {
+        painel.querySelector('[data-show-all-excess]')?.addEventListener('click', botao => {
+          const extras = painel.querySelectorAll('.excess-row-extra');
+          const mostrar = [...extras].some(linha => linha.hidden);
+          extras.forEach(linha => { linha.hidden = !mostrar; });
+          botao.currentTarget.textContent = mostrar ? 'Mostrar menos' : `Ver todos os episódios (${extras.length + 5})`;
+        });
+      }
+      if (id === 'grafico') {
+        renderizarVelocidade(series, dados.limite_velocidade, eventos, dados.viagens || []);
+        document.querySelectorAll('[data-event-filter]').forEach(botao => {
+          if (botao.dataset.bound) return;
+          botao.dataset.bound = 'true';
+          botao.addEventListener('click', () => {
+            const ativo = botao.getAttribute('aria-pressed') === 'true';
+            botao.setAttribute('aria-pressed', String(!ativo));
+            renderizarVelocidade(series, dados.limite_velocidade, eventos, dados.viagens || []);
+          });
+        });
+      }
+      if (id === 'velocidade') {
+        renderizarBarras('chartFaixas', dados.faixas || [], 'A planilha não contém valores válidos de faixa de rodagem.');
+        renderizarBarras(
+          'chartDistribuicaoVelocidade',
+          (dados.distribuicao_velocidade || []).map(item => ({ label: `${item.faixa} · ${Number(item.percentual || 0).toFixed(1)}%`, value: item.registros })),
+          'Sem registros de velocidade válidos.'
+        );
+      }
+      if (id === 'melhorias') {
+        renderizarBarras('chartTiposDirecao', dados.tipos_direcao, 'A coluna de tipo de direção não tem valores válidos.');
+        renderizarBarras(
+          'chartEventos',
+          dados.eventos,
+          dados.rastreios_agrupados ? 'Nenhum outro evento relevante foi registrado.' : 'Nenhum evento foi registrado na coluna disponível.'
+        );
+        configurarRecomendacoesIA();
+      }
+      if (id === 'mapa') renderizarTrajeto(dados.trajeto_mapa || []);
+      if (id === 'comparativo') {
+        painel.querySelectorAll('[data-sort-compare]').forEach(botao => {
+          botao.addEventListener('click', () => {
+            const tabela = painel.querySelector('#tabelaComparativo');
+            const chave = botao.dataset.sortCompare.replace(/[A-Z]/g, letra => `_${letra.toLowerCase()}`);
+            const ascendente = botao.dataset.direction !== 'asc';
+            botao.dataset.direction = ascendente ? 'asc' : 'desc';
+            const linhas = [...tabela.tBodies[0].rows];
+            linhas.sort((a, b) => {
+              if (chave === 'placa') return a.dataset.placa.localeCompare(b.dataset.placa, 'pt-BR') * (ascendente ? 1 : -1);
+              const datasetKey = chave.replace(/_([a-z])/g, (_, letra) => letra.toUpperCase());
+              const av = Number(a.dataset[datasetKey]);
+              const bv = Number(b.dataset[datasetKey]);
+              if (av < 0 && bv >= 0) return 1;
+              if (bv < 0 && av >= 0) return -1;
+              return (av - bv) * (ascendente ? 1 : -1);
+            });
+            linhas.forEach(linha => tabela.tBodies[0].appendChild(linha));
+          });
+        });
+        painel.querySelector('[data-show-no-speed]')?.addEventListener('click', botao => {
+          const rows = painel.querySelectorAll('.comparison-no-speed');
+          const show = [...rows].some(row => row.hidden);
+          rows.forEach(row => { row.hidden = !show; });
+          botao.currentTarget.textContent = show ? 'Ocultar placas sem dados' : 'Mostrar placas sem dados';
+        });
+        painel.querySelectorAll('[data-select-plate]').forEach(botao => {
+          botao.addEventListener('click', () => {
+            const select = document.querySelector('select[name="placa"]');
+            if (!select) return;
+            select.value = botao.dataset.selectPlate;
+            select.form?.requestSubmit();
+          });
+        });
+      }
+    }
+
+    function selecionarSubaba(id, moverFoco = false) {
+      const botao = subabas.find(item => item.dataset.drivingTab === id);
+      const painel = document.querySelector(`[data-driving-panel="${id}"]`);
+      if (!botao || !painel) return;
+      subabas.forEach(item => {
+        const selecionada = item === botao;
+        item.classList.toggle('active', selecionada);
+        item.setAttribute('aria-selected', String(selecionada));
+        item.tabIndex = selecionada ? 0 : -1;
+      });
+      document.querySelectorAll('[data-driving-panel]').forEach(item => {
+        const selecionado = item === painel;
+        item.classList.toggle('active', selecionado);
+        item.hidden = !selecionado;
+      });
+      inicializarSubaba(id);
+      if (moverFoco) botao.focus();
+    }
+
+    subabas.forEach((botao, index) => {
+      botao.addEventListener('click', () => selecionarSubaba(botao.dataset.drivingTab));
+      botao.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const prox = event.key === 'Home' ? 0 : event.key === 'End' ? subabas.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + subabas.length) % subabas.length;
+        selecionarSubaba(subabas[prox].dataset.drivingTab, true);
+      });
+    });
+    document.querySelectorAll('[data-driving-target]').forEach(link => {
+      link.addEventListener('click', () => selecionarSubaba(link.dataset.drivingTarget));
+    });
+    document.querySelectorAll('[data-driving-panel]').forEach(painel => {
+      painel.hidden = !painel.classList.contains('active');
+    });
+    inicializarSubaba('resumo');
+    const mostrarAssistente = document.getElementById('abrirAssistenteConducao');
+    const assistente = document.getElementById('painelAssistenteConducao');
+    const fecharAssistente = document.getElementById('fecharAssistenteConducao');
+    mostrarAssistente?.addEventListener('click', () => {
+      if (!assistente) return;
+      assistente.hidden = false;
+      mostrarAssistente.setAttribute('aria-expanded', 'true');
+      document.getElementById('perguntaConducao')?.focus();
+    });
+    fecharAssistente?.addEventListener('click', () => {
+      if (!assistente) return;
+      assistente.hidden = true;
+      mostrarAssistente?.setAttribute('aria-expanded', 'false');
+      mostrarAssistente?.focus();
+    });
+    const sugestoesChat = document.getElementById('sugestoesChat');
+    const perguntas = [];
+    if (dados.velocidade_maxima !== null && dados.velocidade_maxima !== undefined) perguntas.push('Qual foi a velocidade máxima registrada?');
+    if (dados.excessos?.quantidade) perguntas.push('Quando e onde ocorreram os excessos de velocidade?');
+    if (dados.tempos) perguntas.push('Quanto tempo o veículo ficou parado?');
+    perguntas.slice(0, 3).forEach(pergunta => {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.textContent = pergunta;
+      botao.addEventListener('click', () => {
+        document.getElementById('perguntaConducao').value = pergunta;
+        document.getElementById('formChatConducao').requestSubmit();
+      });
+      sugestoesChat?.appendChild(botao);
+    });
+    console.info('[performance] driving_render_ms', (performance.now() - renderInicio).toFixed(1));
+    function configurarRecomendacoesIA() {
+      const botaoRecomendacoes = document.getElementById('solicitarRecomendacoes');
+      if (botaoRecomendacoes && dadosConducaoEl.dataset.aiEnabled === 'true') {
+        const status = document.getElementById('statusRecomendacoes');
+        const lista = document.getElementById('listaRecomendacoes');
+        const listaIA = document.getElementById('listaRecomendacoesIA');
+        const alternar = document.getElementById('alternarRecomendacoes');
+        alternar?.addEventListener('click', () => {
+          const mostrarLocais = !lista.hidden;
+          lista.hidden = mostrarLocais;
+          listaIA.hidden = !mostrarLocais;
+          alternar.textContent = mostrarLocais ? 'Ver recomendações locais' : 'Ver recomendações com IA';
+        });
+        botaoRecomendacoes.addEventListener('click', async () => {
+          if (botaoRecomendacoes.disabled) return;
+          botaoRecomendacoes.disabled = true;
+          botaoRecomendacoes.setAttribute('aria-busy', 'true');
+          status.textContent = 'Gerando recomendações com IA...';
+          const controller = new AbortController();
+          const timeout = window.setTimeout(() => controller.abort(), 45_000);
+          const inicio = performance.now();
+          try {
+            const metricasIA = {
+              registros: dados.registros,
+              velocidade_media: dados.velocidade_media,
+              velocidade_media_movimento: dados.velocidade_media_movimento,
+              velocidade_media_geral: dados.velocidade_media_geral,
+              velocidade_maxima: dados.velocidade_maxima,
+              faixas: dados.faixas,
+              tipos_direcao: dados.tipos_direcao,
+              eventos: dados.eventos,
+              distribuicao_velocidade: dados.distribuicao_velocidade,
+              mudancas_faixa: dados.mudancas_faixa,
+              limite_velocidade: dados.limite_velocidade,
+              campos_disponiveis: dados.campos_disponiveis,
+              recomendacoes: dados.recomendacoes,
+              tempos: dados.tempos && {
+                movimento: dados.tempos.movimento,
+                parado: dados.tempos.parado,
+                parado_ignicao: dados.tempos.parado_ignicao
+              },
+              excessos: dados.excessos && {
+                quantidade: dados.excessos.quantidade,
+                velocidade_pico: dados.excessos.velocidade_pico,
+                duracao: dados.excessos.duracao
+              }
+            };
+            const response = await fetch('/api/conducao/recomendacoes', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ metricas: metricasIA }),
+              signal: controller.signal
+            });
+            const resultado = await response.json();
+            if (!response.ok) throw new Error(resultado.erro || 'Não foi possível gerar recomendações.');
+            listaIA.replaceChildren();
+            resultado.recomendacoes.forEach(texto => {
+              const item = document.createElement('li');
+              item.textContent = texto;
+              listaIA.appendChild(item);
+            });
+            lista.hidden = true;
+            listaIA.hidden = false;
+            if (alternar) {
+              alternar.hidden = false;
+              alternar.textContent = 'Ver recomendações locais';
+            }
+            status.textContent = 'Recomendações refinadas com IA.';
+            botaoRecomendacoes.textContent = 'Regerar recomendações com IA (pode consumir créditos)';
+          } catch (error) {
+            status.textContent = error.name === 'AbortError'
+              ? 'Não foi possível gerar recomendações com IA (tempo limite atingido). As recomendações locais continuam disponíveis.'
+              : `${error.message} As recomendações locais continuam disponíveis.`;
+            botaoRecomendacoes.textContent = 'Tentar novamente com IA (pode consumir créditos)';
+          } finally {
+            window.clearTimeout(timeout);
+            botaoRecomendacoes.disabled = false;
+            botaoRecomendacoes.setAttribute('aria-busy', 'false');
+            console.info('[performance] driving_ai_ms', (performance.now() - inicio).toFixed(1));
+          }
+        });
+      } else if (botaoRecomendacoes) {
+        botaoRecomendacoes.title = 'O acesso à IA não está disponível. As recomendações locais continuam disponíveis.';
+      }
+    }
+
+    document.getElementById('exportarConducao')?.addEventListener('click', async () => {
+      const status = document.getElementById('statusExportacaoConducao');
+      const popup = window.open('', '_blank');
+      if (!popup) {
+        status.hidden = false;
+        status.textContent = 'Permita a abertura de janelas para imprimir o relatório em PDF.';
+        return;
+      }
+      const inicio = performance.now();
+      status.hidden = false;
+      status.textContent = 'Preparando o relatório local para impressão…';
+      let estadoGraficoExportacao = null;
+      await new Promise(resolve => requestAnimationFrame(() => window.setTimeout(resolve, 0)));
+      try {
+        ['resumo', 'grafico', 'excessos', 'pois', 'velocidade', 'comparativo', 'mapa', 'melhorias'].forEach(inicializarSubaba);
+        estadoGraficoExportacao = { janela: janelaGraficoVelocidade, viagem: indiceViagemGrafico, zoom: intervaloZoomVelocidade };
+        janelaGraficoVelocidade = 'dia';
+        intervaloZoomVelocidade = null;
+        renderizarVelocidade(series, dados.limite_velocidade, eventos, dados.viagens || []);
+        const htmlSafe = value => String(value ?? '—').replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+        const placa = htmlSafe(dadosConducaoEl.dataset.placa || 'Selecionada');
+        const agora = new Date();
+        const gerado = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(agora);
+        const arquivo = htmlSafe(dadosConducaoEl.dataset.arquivo || 'não informado');
+        const datas = [...new Set(series.map(item => item.timestamp).filter(Boolean).map(timestamp => timestamp.slice(0, 10)))];
+        const periodo = datas.length ? (datas.length === 1 ? datas[0] : `${datas[0]} a ${datas[datas.length - 1]}`) : 'não identificado';
+        const conteudo = document.querySelectorAll('[data-driving-panel]');
+        const secoes = [...conteudo].map(painel => {
+          const copia = painel.cloneNode(true);
+          const canvasesOriginais = [...painel.querySelectorAll('canvas')];
+          copia.querySelectorAll('canvas').forEach((canvas, indice) => {
+            const imagem = document.createElement('img');
+            imagem.className = 'speed-print-image';
+            imagem.alt = canvas.getAttribute('aria-label') || 'Gráfico de velocidade';
+            imagem.src = canvasesOriginais[indice]?.toDataURL('image/png') || '';
+            canvas.replaceWith(imagem);
+          });
+          copia.querySelectorAll('.drive-hover-info').forEach(item => item.remove());
+          copia.querySelectorAll('button, .text-link, .poi-pagination, .comparison-controls').forEach(item => item.remove());
+          copia.querySelectorAll('[hidden]').forEach(item => item.removeAttribute('hidden'));
+          copia.querySelectorAll('.excess-row-extra').forEach(item => item.hidden = false);
+          copia.querySelectorAll('.short-poi-details').forEach(item => item.open = true);
+          const mapa = copia.querySelector('#mapaTrajeto');
+          if (mapa) mapa.setAttribute('role', 'img');
+          return `<section class="print-section"><h2>${htmlSafe(painel.querySelector('h4, h3')?.textContent || painel.getAttribute('aria-labelledby') || 'Detalhes')}</h2>${copia.innerHTML}</section>`;
+        }).join('');
+        janelaGraficoVelocidade = estadoGraficoExportacao.janela;
+        indiceViagemGrafico = estadoGraficoExportacao.viagem;
+        intervaloZoomVelocidade = estadoGraficoExportacao.zoom;
+        estadoGraficoExportacao = null;
+        renderizarVelocidade(series, dados.limite_velocidade, eventos, dados.viagens || []);
+        const recomendaçõesIA = document.getElementById('listaRecomendacoesIA');
+        const adicionaisIA = recomendaçõesIA && !recomendaçõesIA.hidden
+          ? `<section class="print-section"><h2>Recomendações refinadas com IA</h2>${recomendaçõesIA.outerHTML}</section>` : '';
+        const nome = `Conducao_${placa.replace(/[^A-Z0-9-]/gi, '')}_${agora.toISOString().slice(0, 10)}.pdf`;
+        popup.document.open();
+        popup.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${nome}</title>
+          <style>
+            @page { size: A4; margin: 16mm 13mm 18mm; }
+            * { box-sizing: border-box; } body { margin: 0; color: #172033; font: 10pt Arial, sans-serif; line-height: 1.45; }
+            header { border-bottom: 2px solid #6d28d9; padding-bottom: 10px; margin-bottom: 18px; }
+            h1 { margin: 0 0 5px; font-size: 17pt; } h2 { font-size: 13pt; margin: 0 0 10px; color: #4c1d95; }
+            h3, h4 { font-size: 11pt; } .print-section { break-before: page; page-break-before: always; }
+            .print-section:first-of-type { break-before: auto; page-break-before: auto; }
+            .drive-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; margin: 7px 0; }
+            table { width: 100%; border-collapse: collapse; font-size: 8pt; } th, td { padding: 5px; border: 1px solid #cbd5e1; text-align: left; }
+            th { background: #f1f5f9; } .drive-metrics { display: flex; flex-wrap: wrap; gap: 8px; }
+            .drive-metric { border: 1px solid #cbd5e1; padding: 8px; } .drive-metric strong { display: block; font-size: 15pt; }
+            .drive-map { width: 100%; height: 230px; } .speed-print-image { display: block; width: 100%; height: auto; max-height: 240px; object-fit: contain; }
+            .drive-map .route-line { fill: none; stroke: #64748b; stroke-width: 2; }
+            .drive-map .route-point { stroke: #fff; stroke-width: 1.5; }
+            svg { max-width: 100%; }
+            .drive-mini-chart { width: 100%; height: 74px; }
+            .drive-mini-chart polyline { fill: none; stroke: #6d28d9; stroke-width: 2; }
+            .drive-line text, svg text { fill: #334155; font: 8px Arial, sans-serif; }
+            .drive-bar-track { display: none; } li { margin-bottom: 4px; }
+            @media print { .print-section { break-inside: auto; } tr, .drive-card { break-inside: avoid; } }
+          </style></head><body><header><h1>Relatório completo de condução · ${placa}</h1>
+          <div>Arquivo: ${arquivo} · Período dos registros: ${htmlSafe(periodo)} · Gerado em: ${htmlSafe(gerado)}</div></header>
+          ${secoes}${adicionaisIA}
+          </body></html>`);
+        popup.document.close();
+        popup.setTimeout(() => popup.print(), 350);
+        status.textContent = `Relatório pronto para salvar como ${nome}. A exportação não utiliza IA.`;
+        console.info('[performance] driving_export_prepare_ms', (performance.now() - inicio).toFixed(1));
+      } catch (error) {
+        if (estadoGraficoExportacao) {
+          janelaGraficoVelocidade = estadoGraficoExportacao.janela;
+          indiceViagemGrafico = estadoGraficoExportacao.viagem;
+          intervaloZoomVelocidade = estadoGraficoExportacao.zoom;
+          renderizarVelocidade(series, dados.limite_velocidade, eventos, dados.viagens || []);
+        }
+        popup.close();
+        status.textContent = `Não foi possível preparar o relatório para impressão: ${error.message}`;
+      }
+    });
+  }
+
+  vincularRefinamento({
+    originalScript: 'relatorioOriginalTexto',
+    original: 'relatorioResultado',
+    refinado: 'relatorioRefinado',
+    contexto: 'relatorioContexto',
+    botao: 'btnRefinarRelatorio',
+    alternar: 'btnAlternarRelatorio',
+    regerar: 'btnRegerarRelatorio',
+    status: 'statusRefinamento',
+    rotulo: 'relatório'
+  });
+  vincularRefinamento({
+    originalScript: 'resumoOriginal',
+    original: 'resumoOriginalVisual',
+    refinado: 'resumoRefinado',
+    contexto: 'resumoContexto',
+    botao: 'btnRefinarResumo',
+    alternar: 'btnAlternarResumo',
+    regerar: 'btnRegerarResumo',
+    status: 'statusRefinamentoResumo',
+    rotulo: 'resumo',
+    tipo: 'resumo'
+  });
+
+  window.addEventListener('load', () => {
+    const timing = performance.getEntriesByType('navigation')[0];
+    if (timing) {
+      console.info('[performance] browser_navigation_ms', {
+        network: Number((timing.responseStart - timing.requestStart).toFixed(1)),
+        dom: Number((timing.domContentLoadedEventEnd - timing.responseStart).toFixed(1)),
+        load: Number((timing.loadEventEnd - timing.responseStart).toFixed(1))
+      });
+    }
+  }, { once: true });
 
   function abrirModalRegras() { document.getElementById('modalRegras').classList.add('active'); }
   function fecharModalRegras() { document.getElementById('modalRegras').classList.remove('active'); }
 
-  function abrirModalPOIs() { document.getElementById('modalPOIs').classList.add('active'); }
-  function fecharModalPOIs() { document.getElementById('modalPOIs').classList.remove('active'); }
+  const poisSelecionados = new Set();
+  let paginaAtualPOIs = 1;
+  let totalPaginasPOIs = 1;
+  let timerBuscaPOIs;
 
-  function filtrarPOIs(termo) {
-    termo = termo.toLowerCase();
-    document.querySelectorAll('.poi-row').forEach(row => {
-      const nome = row.querySelector('.poi-name').innerText.toLowerCase();
-      row.style.display = nome.includes(termo) ? '' : 'none';
+  async function carregarPOIs(pagina = 1) {
+    const linhas = document.getElementById('linhasPOIs');
+    const busca = document.getElementById('buscaPOIs');
+    const infoPagina = document.getElementById('paginaPOIs');
+    if (!linhas || !busca || !infoPagina) return;
+    linhas.innerHTML = '<tr><td colspan="4">Carregando POIs...</td></tr>';
+    try {
+      const query = new URLSearchParams({ page: String(pagina), q: busca.value.trim() });
+      const response = await fetch(`/api/pois?${query}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      const resultado = await response.json();
+      if (!response.ok) throw new Error(resultado.erro || 'Não foi possível carregar os POIs.');
+      paginaAtualPOIs = resultado.page;
+      totalPaginasPOIs = resultado.pages;
+      document.getElementById('contagemPOIs').textContent = resultado.count;
+      linhas.replaceChildren();
+      if (!resultado.items.length) {
+        const row = linhas.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 4;
+        cell.textContent = 'Nenhum POI encontrado.';
+      }
+      resultado.items.forEach(poi => {
+        const row = linhas.insertRow();
+        const checkboxCell = row.insertCell();
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'poi_ids';
+        checkbox.value = poi.id;
+        checkbox.className = 'poi-checkbox';
+        checkbox.checked = poisSelecionados.has(poi.id);
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) poisSelecionados.add(poi.id);
+          else poisSelecionados.delete(poi.id);
+        });
+        checkboxCell.appendChild(checkbox);
+        const name = row.insertCell();
+        name.textContent = poi.nome;
+        name.style.fontWeight = '600';
+        const radius = row.insertCell();
+        radius.textContent = `${Math.round(Number(poi.raio_metros) || 0)}m`;
+        const coordinates = row.insertCell();
+        coordinates.textContent = `${Number(poi.latitude).toFixed(4)}, ${Number(poi.longitude).toFixed(4)}`;
+      });
+      infoPagina.textContent = `Página ${paginaAtualPOIs} de ${totalPaginasPOIs} · ${resultado.total} resultado(s)`;
+      document.getElementById('paginaAnteriorPOIs').disabled = paginaAtualPOIs <= 1;
+      document.getElementById('proximaPaginaPOIs').disabled = paginaAtualPOIs >= totalPaginasPOIs;
+      document.getElementById('selecionarPOIsPagina').checked = resultado.items.length > 0 && resultado.items.every(poi => poisSelecionados.has(poi.id));
+    } catch (error) {
+      linhas.replaceChildren();
+      const row = linhas.insertRow();
+      const cell = row.insertCell();
+      cell.colSpan = 4;
+      cell.textContent = `${error.message} Tente novamente ao reabrir a lista.`;
+      infoPagina.textContent = '';
+    }
+  }
+
+  function selecionarPOIsVisiveis(selecionar) {
+    document.querySelectorAll('#linhasPOIs .poi-checkbox').forEach(checkbox => {
+      checkbox.checked = selecionar;
+      if (selecionar) poisSelecionados.add(checkbox.value);
+      else poisSelecionados.delete(checkbox.value);
     });
   }
+
+  function abrirModalPOIs() {
+    document.getElementById('modalPOIs').classList.add('active');
+    carregarPOIs(1);
+  }
+  function fecharModalPOIs() { document.getElementById('modalPOIs').classList.remove('active'); }
+
+  document.getElementById('buscaPOIs')?.addEventListener('input', () => {
+    window.clearTimeout(timerBuscaPOIs);
+    timerBuscaPOIs = window.setTimeout(() => carregarPOIs(1), 250);
+  });
+  document.getElementById('paginaAnteriorPOIs')?.addEventListener('click', () => carregarPOIs(paginaAtualPOIs - 1));
+  document.getElementById('proximaPaginaPOIs')?.addEventListener('click', () => carregarPOIs(paginaAtualPOIs + 1));
+  document.getElementById('formExclusaoPOIs')?.addEventListener('submit', event => {
+    document.querySelectorAll('#formExclusaoPOIs input[name="poi_ids"]').forEach(input => input.remove());
+    poisSelecionados.forEach(id => {
+      const hidden = document.createElement('input');
+      hidden.type = 'hidden';
+      hidden.name = 'poi_ids';
+      hidden.value = id;
+      event.currentTarget.appendChild(hidden);
+    });
+  });
 
   function filtrarRegras(termo) {
     termo = termo.toLowerCase();
@@ -597,11 +2724,11 @@
   }
 
   function confirmarExclusaoPOIsModal() {
-    const total = document.querySelectorAll('.poi-checkbox:checked').length;
+    const total = poisSelecionados.size;
     if (total === 0) return alert('Selecione ao menos um POI.');
     document.getElementById('msgConfirmacao').innerText = `Deseja realmente excluir permanentemente ${total} Ponto(s) de Interesse selecionado(s)?`;
     document.getElementById('btnConfirmarAcao').onclick = function() {
-      document.getElementById('formExclusaoPOIs').submit();
+      document.getElementById('formExclusaoPOIs').requestSubmit();
     };
     document.getElementById('modalConfirmacao').classList.add('active');
   }

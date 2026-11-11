@@ -4,33 +4,209 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Entrar | Análise Inteligente de Frotas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #172033; --muted: #6b7280; --line: #d9e0ea; --soft: #f4f7fb; --accent: #6d3df5; }
+  :root {
+    --bg-page: #f8fafc;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --text-main: #0f172a;
+    --text-muted: #526075;
+    --ai-purple: #7c3aed;
+    --ai-purple-dark: #5b21b6;
+    --ai-purple-soft: #f5f3ff;
+    --ai-border: #ddd6fe;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+  }
+
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: linear-gradient(135deg, #f7f9fc, #eef2f8); color: var(--ink); font-family: Georgia, 'Times New Roman', serif; }
-  .login { width: min(420px, calc(100% - 32px)); background: #fff; border: 1px solid var(--line); padding: 38px; box-shadow: 0 18px 50px rgba(23, 32, 51, .08); }
-  h1 { margin: 0 0 8px; font-size: 1.55rem; }
-  p { color: var(--muted); margin: 0 0 28px; font: .86rem/1.5 Arial, sans-serif; }
-  label { display: block; margin: 16px 0 6px; font: 700 .75rem Arial, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-  input { width: 100%; padding: 12px; border: 1px solid var(--line); font: .95rem Arial, sans-serif; }
-  button { width: 100%; margin-top: 22px; padding: 12px; border: 0; background: var(--ink); color: #fff; cursor: pointer; font: 700 .86rem Arial, sans-serif; }
-  .flash { padding: 10px 12px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; font: .82rem Arial, sans-serif; }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: radial-gradient(ellipse at top, #f1edff 0, transparent 52%), var(--bg-page);
+    color: var(--text-main);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .login {
+    width: min(460px, 100%);
+    padding: clamp(24px, 6vw, 40px);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 18px 50px rgba(15, 23, 42, .08);
+  }
+  .brand-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 20px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--ai-border);
+    border-radius: 12px;
+    background: var(--ai-purple-soft);
+    color: var(--ai-purple-dark);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 5vw, 1.65rem);
+    line-height: 1.28;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .subtitle {
+    margin: 8px 0 24px;
+    color: var(--text-muted);
+    font-size: .88rem;
+    line-height: 1.55;
+  }
+  .flash {
+    margin-bottom: 16px;
+    padding: 11px 13px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: var(--danger-soft);
+    color: #991b1b;
+    font-size: .82rem;
+    line-height: 1.5;
+  }
+  .form-group { margin-top: 16px; }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-main);
+    font-size: .8rem;
+    font-weight: 600;
+  }
+  input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-main);
+    font: 400 .9rem 'Plus Jakarta Sans', sans-serif;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  input:focus {
+    border-color: var(--ai-purple);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, .18);
+  }
+  :focus-visible { outline: 3px solid rgba(124, 58, 237, .72); outline-offset: 2px; }
+  .password-field { position: relative; }
+  .password-field input { padding-right: 88px; }
+  .toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ai-purple-dark);
+    font: 600 .75rem 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer;
+  }
+  .toggle-password:hover { background: var(--ai-purple-soft); }
+  .submit-button {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--ai-purple);
+    color: #fff;
+    font: 700 .88rem 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer;
+    transition: background .15s ease, opacity .15s ease;
+  }
+  .submit-button:hover { background: var(--ai-purple-dark); }
+  .submit-button:disabled { opacity: .78; cursor: wait; }
+  .button-spinner {
+    display: none;
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255,255,255,.45);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  .submit-button.is-loading .button-spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 380px) {
+    body { padding: 16px 12px; }
+    .login { padding: 24px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body>
   <main class="login">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3.5 8.5h13v11h-13zM16.5 12h4.1l3.9 4v3.5h-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="8" cy="20" r="2" fill="currentColor"/>
+        <circle cx="20" cy="20" r="2" fill="currentColor"/>
+        <path d="M7 12h6M10 9v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
     <h1>Análise Inteligente de Frotas</h1>
-    <p>Acesse sua conta para continuar.</p>
+    <p class="subtitle">Auditoria e telemetria de frotas, com análises assistidas por IA.</p>
     {% with messages = get_flashed_messages(with_categories=true) %}
-      {% for category, message in messages %}<div class="flash">{{ message }}</div>{% endfor %}
+      {% for category, message in messages %}
+        <div class="flash" role="alert" aria-live="assertive">{{ message }}</div>
+      {% endfor %}
     {% endwith %}
-    <form method="post">
-      <label for="nome">Nome</label>
-      <input id="nome" name="nome" autocomplete="username" required autofocus>
-      <label for="senha">Senha</label>
-      <input id="senha" name="senha" type="password" autocomplete="current-password" required>
-      <button type="submit">Entrar</button>
+    <form method="post" id="formLogin">
+      <div class="form-group">
+        <label for="nome">Usuário</label>
+        <input id="nome" name="nome" type="text" autocomplete="username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label for="senha">Senha</label>
+        <div class="password-field">
+          <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+          <button type="button" class="toggle-password" id="alternarSenha" aria-label="Mostrar senha" aria-controls="senha" aria-pressed="false">Mostrar</button>
+        </div>
+      </div>
+      <button class="submit-button" id="botaoEntrar" type="submit" aria-busy="false">
+        <span class="button-spinner" aria-hidden="true"></span>
+        <span id="textoBotao">Entrar</span>
+      </button>
     </form>
   </main>
+<script>
+  const campoSenha = document.getElementById('senha');
+  const alternarSenha = document.getElementById('alternarSenha');
+  alternarSenha.addEventListener('click', () => {
+    const mostrar = campoSenha.type === 'password';
+    campoSenha.type = mostrar ? 'text' : 'password';
+    alternarSenha.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+    alternarSenha.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    alternarSenha.setAttribute('aria-pressed', String(mostrar));
+  });
+
+  document.getElementById('formLogin').addEventListener('submit', () => {
+    const botaoEntrar = document.getElementById('botaoEntrar');
+    botaoEntrar.disabled = true;
+    botaoEntrar.setAttribute('aria-busy', 'true');
+    botaoEntrar.classList.add('is-loading');
+    document.getElementById('textoBotao').textContent = 'Entrando...';
+  });
+</script>
 </body>
 </html>

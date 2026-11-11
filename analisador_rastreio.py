@@ -24,6 +24,40 @@ _UFS_POR_NOME = {
 _TEMPO_MINIMO_PARADA_RELATORIO_SEG = 10 * 60
 
 
+def _parse_timestamp_series(values: pd.Series, dayfirst: bool = True) -> pd.Series:
+    if pd.api.types.is_datetime64_any_dtype(values) or pd.api.types.is_numeric_dtype(values):
+        return pd.to_datetime(values, dayfirst=dayfirst, errors="coerce")
+
+    parsed = pd.Series(pd.NaT, index=values.index, dtype="datetime64[ns]")
+    formatos = (
+        "%d/%m/%y %H:%M:%S",
+        "%d/%m/%Y %H:%M:%S",
+        "%d/%m/%y %H:%M",
+        "%d/%m/%Y %H:%M",
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d %H:%M",
+        "%Y-%m-%dT%H:%M:%S",
+        "%d/%m/%y",
+        "%d/%m/%Y",
+        "%Y-%m-%d",
+    )
+    for formato in formatos:
+        pendentes = parsed.isna() & values.notna()
+        if not pendentes.any():
+            break
+        parsed.loc[pendentes] = pd.to_datetime(values.loc[pendentes], format=formato, errors="coerce")
+
+    pendentes = parsed.isna() & values.notna()
+    if pendentes.any():
+        parsed.loc[pendentes] = pd.to_datetime(
+            values.loc[pendentes],
+            dayfirst=dayfirst,
+            format="mixed",
+            errors="coerce",
+        )
+    return parsed
+
+
 def _normalizar_texto_simples(texto: str) -> str:
     texto = texto.strip().lower()
     texto = unicodedata.normalize("NFKD", texto)
@@ -338,7 +372,7 @@ class RastreamentoAnalyzer:
         has_gps = "latitude" in df.columns and "longitude" in df.columns
 
         df = df.copy()
-        df[timestamp_col] = pd.to_datetime(df[timestamp_col], dayfirst=True, errors="coerce")
+        df[timestamp_col] = _parse_timestamp_series(df[timestamp_col])
         df[distance_col] = pd.to_numeric(df[distance_col], errors="coerce").fillna(9999)
         df[speed_col] = _parse_velocidade(df[speed_col]).fillna(0)
         df = df.dropna(subset=[timestamp_col]).sort_values(timestamp_col).reset_index(drop=True)
@@ -539,7 +573,7 @@ class RastreamentoAnalyzer:
             return []
 
         df = df.copy()
-        df[timestamp_col] = pd.to_datetime(df[timestamp_col], dayfirst=True, errors="coerce")
+        df[timestamp_col] = _parse_timestamp_series(df[timestamp_col])
         df[speed_col] = _parse_velocidade(df[speed_col]).fillna(0)
         df = df.dropna(subset=[timestamp_col]).sort_values(timestamp_col).reset_index(drop=True)
 
@@ -584,7 +618,7 @@ class RastreamentoAnalyzer:
             endereco_col = None
 
         df_norm = self._ensure_coordinates(df_norm)
-        df_norm[timestamp_col] = pd.to_datetime(df_norm[timestamp_col], dayfirst=True, errors="coerce")
+        df_norm[timestamp_col] = _parse_timestamp_series(df_norm[timestamp_col])
         df_norm[distance_col] = pd.to_numeric(df_norm[distance_col], errors="coerce").fillna(9999)
         df_norm[speed_col] = _parse_velocidade(df_norm[speed_col]).fillna(0)
         df_norm = df_norm.dropna(subset=[timestamp_col]).sort_values(timestamp_col).reset_index(drop=True)
@@ -627,7 +661,7 @@ class RastreamentoAnalyzer:
         velocidade_col: str = self._resolver_coluna(df, ["velocidade_kmh", "speed_kmh", "velocidade", "speed"])
 
         df = df.copy()
-        df[timestamp_col] = pd.to_datetime(df[timestamp_col], errors="coerce")
+        df[timestamp_col] = _parse_timestamp_series(df[timestamp_col], dayfirst=False)
         df[velocidade_col] = _parse_velocidade(df[velocidade_col]).fillna(0)
         df = df.dropna(subset=[timestamp_col]).sort_values(timestamp_col).reset_index(drop=True)
 
