@@ -6,6 +6,7 @@
   <span class="etiqueta">{{ total_pois }} ponto(s) cadastrado(s)</span>
 </div>
 <div class="grade" style="grid-template-columns: minmax(0, 1fr) minmax(0, 2fr)">
+ <div style="display:flex; flex-direction:column; gap:18px; min-width:0">
   <section class="cartao">
     <div class="cartao-topo"><div><h2>Importar planilha</h2><p>Substitui a base atual pelos pontos da planilha (CSV ou Excel).</p></div></div>
     <form class="cartao-corpo" method="post" action="/" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:12px">{{ csrf_input() }}
@@ -15,6 +16,19 @@
       <button class="btn btn-escuro" type="submit">Importar base</button>
     </form>
   </section>
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Locais da Mensagem do dia</h2><p>Nome e tipo da Matriz, dos CDs e dos destinos frequentes na mensagem. Baixe, edite no Excel e envie de volta.</p></div></div>
+    <div class="cartao-corpo" style="display:flex; flex-direction:column; gap:12px">
+      <a class="btn" href="/locais.csv">Baixar locais.csv</a>
+      <form method="post" action="/locais" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:10px">{{ csrf_input() }}
+        <label class="campo" for="arquivo_locais">Arquivo editado</label>
+        <input id="arquivo_locais" type="file" name="arquivo_locais" accept=".csv" required>
+        <button class="btn btn-escuro" type="submit">Enviar lista de locais</button>
+      </form>
+      <p class="dica">Colunas: Nome na SS (vários separados por |), Nome na mensagem, Artigo (do/da), Tipo (Matriz, CD, Posto, Restaurante, Cliente, Outro), Raio (m), Latitude, Longitude.</p>
+    </div>
+  </section>
+ </div>
   <section class="cartao">
     <div class="cartao-topo">
       <div><h2>Pontos cadastrados</h2><p id="infoPOIs">Digite para buscar por nome, cidade ou tipo.</p><p class="dica">A caixa do cabeçalho seleciona todos os pontos listados.</p></div>

@@ -65,4 +65,4 @@ def test_usuario_inexistente_nao_muda_nada(pasta):
 
 def test_sem_pedido_nao_faz_nada(pasta):
     banco.aplicar_pedido_de_redefinicao()
-    assert [f.name for f in pasta.iterdir() if not f.name.startswith("poi_store.db")] == []
+    assert [f.name for f in pasta.iterdir() if not f.name.startswith("poi_store.db") and f.name != "backups"] == []

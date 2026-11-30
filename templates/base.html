@@ -113,6 +113,7 @@
     <div class="grupo">Operação</div>
     <a href="/" class="{{ 'ativo' if ep.startswith('analise.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3 7 4-14 3 7h4"/></svg>Análise de rastreio</a>
     <a href="/auditoria_roteiro" class="{{ 'ativo' if ep.startswith('auditoria.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/></svg>Auditoria de roteiro</a>
+    <a href="/historico" class="{{ 'ativo' if ep.startswith('historico.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Histórico</a>
     <div class="grupo">Cadastros</div>
     <a href="/pois" class="{{ 'ativo' if ep == 'configuracoes.pois' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/></svg>Base de POIs</a>
     <a href="/regras" class="{{ 'ativo' if ep == 'configuracoes.regras' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z"/></svg>Regras de IA</a>

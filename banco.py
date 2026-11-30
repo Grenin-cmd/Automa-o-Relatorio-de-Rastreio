@@ -2,7 +2,9 @@
 POIs e regras de refinamento (com cache em memória)."""
 from __future__ import annotations
 
+import json
 import os
+from datetime import date, datetime
 import sqlite3
 import threading
 import uuid
@@ -93,10 +95,26 @@ def init_db() -> None:
 
         criar_admin_inicial_se_necessario(conn)
         forcar_troca_de_senha_padrao_legada(conn)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS historico_mensagens (
+                data TEXT PRIMARY KEY,
+                arquivo TEXT,
+                linhas TEXT NOT NULL,
+                edicoes TEXT NOT NULL DEFAULT '{}',
+                usuario TEXT,
+                atualizado_em TEXT NOT NULL
+            )
+            """
+        )
         conn.commit()
     finally:
         conn.close()
     aplicar_pedido_de_redefinicao()
+    try:
+        fazer_backup_diario()
+    except Exception as erro:  # backup nunca impede o sistema de abrir
+        print(f"[Backup] Falha ao criar o backup diário: {erro}")
 
 
 def criar_admin_inicial_se_necessario(conn: sqlite3.Connection) -> None:
@@ -317,3 +335,78 @@ def save_saved_pois(pois: list[dict[str, object]]) -> None:
     invalidar_cache_pois()
 
 
+
+
+# ---------------------------------------------------------------------------
+# Backup diário do banco
+# ---------------------------------------------------------------------------
+PASTA_BACKUPS = "backups"
+BACKUPS_MANTIDOS = 30
+
+
+def fazer_backup_diario(hoje: date | None = None) -> str | None:
+    """Cópia do banco em backups/poi_store_AAAA-MM-DD.db (uma por dia), mantendo
+    as 30 mais recentes. Retorna o caminho criado, ou None se já existia."""
+    hoje = hoje or date.today()
+    pasta = os.path.join(data_dir(), PASTA_BACKUPS)
+    os.makedirs(pasta, exist_ok=True)
+    destino = os.path.join(pasta, f"poi_store_{hoje:%Y-%m-%d}.db")
+    if os.path.exists(destino):
+        return None
+    origem = get_connection()
+    copia = sqlite3.connect(destino)
+    try:
+        origem.backup(copia)  # cópia consistente mesmo com o sistema em uso
+    finally:
+        copia.close()
+        origem.close()
+    antigos = sorted(n for n in os.listdir(pasta) if n.startswith("poi_store_") and n.endswith(".db"))
+    for nome in antigos[:-BACKUPS_MANTIDOS]:
+        try:
+            os.unlink(os.path.join(pasta, nome))
+        except OSError:
+            pass
+    return destino
+
+
+# ---------------------------------------------------------------------------
+# Histórico da Mensagem do dia
+# ---------------------------------------------------------------------------
+def salvar_historico(data_mensagem: date, arquivo: str, linhas: dict[str, str], edicoes: dict[str, str], usuario: str) -> None:
+    conn = get_connection()
+    try:
+        conn.execute(
+            "INSERT INTO historico_mensagens (data, arquivo, linhas, edicoes, usuario, atualizado_em) VALUES (?, ?, ?, ?, ?, ?)"
+            " ON CONFLICT(data) DO UPDATE SET arquivo=excluded.arquivo, linhas=excluded.linhas, edicoes=excluded.edicoes,"
+            " usuario=excluded.usuario, atualizado_em=excluded.atualizado_em",
+            (data_mensagem.isoformat(), arquivo, json.dumps(linhas, ensure_ascii=False), json.dumps(edicoes, ensure_ascii=False),
+             usuario, datetime.now().strftime("%Y-%m-%d %H:%M")),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _historico_de(row) -> dict[str, Any]:
+    linhas, edicoes = json.loads(row["linhas"]), json.loads(row["edicoes"] or "{}")
+    return {"data": date.fromisoformat(row["data"]), "arquivo": row["arquivo"], "linhas": linhas, "edicoes": edicoes,
+            "usuario": row["usuario"], "atualizado_em": row["atualizado_em"],
+            "n_placas": len(linhas), "n_editadas": sum(1 for p in edicoes if p in linhas)}
+
+
+def listar_historico() -> list[dict[str, Any]]:
+    conn = get_connection()
+    try:
+        rows = conn.execute("SELECT * FROM historico_mensagens ORDER BY data DESC").fetchall()
+    finally:
+        conn.close()
+    return [_historico_de(r) for r in rows]
+
+
+def obter_historico(data_iso: str) -> dict[str, Any] | None:
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT * FROM historico_mensagens WHERE data = ?", (data_iso,)).fetchone()
+    finally:
+        conn.close()
+    return _historico_de(row) if row else None

@@ -7,7 +7,7 @@ from flask import Blueprint, flash, redirect, request, send_file, session
 
 from mensagem_saidas.relatorio import chave_sugestao, gerar_excel_pontos
 from mensagem_saidas.sugestao import sugerir_nome
-from rotas.analise import arquivo_atual, resultado_mensagem
+from rotas.analise import arquivo_atual, resultado_mensagem, salvar_historico_atual
 from rotas.comum import login_required
 
 bp = Blueprint("mensagem", __name__)
@@ -35,6 +35,9 @@ def editar():
                 edicoes[placa] = texto
                 flash(f"{placa}: linha atualizada.", "success")
     session["mensagem_edicoes"] = edicoes
+    resultado = resultado_mensagem(arquivo_atual())
+    if resultado and resultado.data_mensagem:
+        salvar_historico_atual(resultado)
     return redirect(f"/?aba=mensagem#placa-{placa}")
 
 

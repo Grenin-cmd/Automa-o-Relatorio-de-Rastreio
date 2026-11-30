@@ -21,3 +21,6 @@ build/
 dist/
 *.spec
 .superpowers/
+backups/
+locais.csv
+redefinir_senha*.txt

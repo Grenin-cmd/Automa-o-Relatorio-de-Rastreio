@@ -17,8 +17,8 @@ from mensagem_saidas import unidades
 from mensagem_saidas.leitura import ler_exportacao_ss
 from mensagem_saidas.regras import montar_mensagem, montar_texto
 from arquivos import carregar_arquivo, salvar_upload
-from banco import get_regras_ativas, get_saved_pois, save_saved_pois
-from rotas.comum import agente_ia, cleanup_cached_file, login_required
+from banco import get_regras_ativas, get_saved_pois, salvar_historico, save_saved_pois
+from rotas.comum import agente_ia, cleanup_cached_file, login_required, usuario_atual
 from utils import resolver_coluna
 
 
@@ -36,9 +36,16 @@ def resultado_mensagem(caminho: str | None):
     if not caminho:
         return None
     try:
-        return montar_mensagem(ler_exportacao_ss(caminho), unidades.LOCAIS)
+        return montar_mensagem(ler_exportacao_ss(caminho), unidades.locais_atuais()[0])
     except Exception:
         return None
+
+
+def salvar_historico_atual(resultado) -> None:
+    """Guarda a mensagem do dia (com as edições da sessão) no histórico."""
+    usuario = usuario_atual()
+    salvar_historico(resultado.data_mensagem, session.get("uploaded_file_name", ""), resultado.linhas,
+                     session.get("mensagem_edicoes", {}), usuario["nome"] if usuario else "")
 
 
 def texto_mensagem(resultado) -> str:
@@ -93,8 +100,10 @@ def index():
         session["uploaded_file_name"] = arquivo.filename
         session["mensagem_edicoes"] = {}
         session["mensagem_sugestoes"] = {}
-        aba = "mensagem" if resultado_mensagem(novo) else "relatorio"
-        return redirect(f"/?aba={aba}")
+        resultado = resultado_mensagem(novo)
+        if resultado and resultado.data_mensagem:
+            salvar_historico_atual(resultado)
+        return redirect(f"/?aba={'mensagem' if resultado else 'relatorio'}")
 
     caminho = arquivo_atual()
     contexto = {"arquivo_nome": session.get("uploaded_file_name", ""), "tem_arquivo": bool(caminho), "docx_available": DOCX_DISPONIVEL}
@@ -102,6 +111,9 @@ def index():
         return render_template("analise.html", **contexto, aba=None, resultado=None, placas=[])
 
     resultado = resultado_mensagem(caminho)
+    erro_locais = unidades.locais_atuais()[1]
+    if erro_locais:
+        flash(erro_locais, "warning")
     aba = request.args.get("aba") or ("mensagem" if resultado else "relatorio")
     if aba not in ABAS or (aba == "mensagem" and not resultado) or (aba == "resumo" and resultado):
         aba = "relatorio"

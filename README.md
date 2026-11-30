@@ -39,6 +39,19 @@ No primeiro login a troca de senha é obrigatória. Em **Configurações**, perf
 autorizados podem cadastrar usuários, liberar a permissão de cadastro, desativar
 acessos e gerar senhas temporárias.
 
+## Histórico, backup e lista de locais
+
+- **Histórico** (menu Operação): cada planilha da SS enviada salva a mensagem do dia, e cada edição
+  por placa também. Em cada dia aparece o que foi gerado pelo sistema × o que foi enviado.
+- **Backup automático**: uma cópia do `poi_store.db` por dia em `backups/` (na pasta do programa),
+  mantendo as 30 mais recentes. Para restaurar, feche o programa e copie o backup por cima do
+  `poi_store.db`.
+- **Locais da mensagem** (`locais.csv` na pasta do programa): nome e tipo da Matriz, dos CDs e dos
+  destinos frequentes. Em **Base de POIs → Locais da Mensagem do dia**, baixe o arquivo, edite no
+  Excel e envie de volta (o sistema confere e aponta a linha com erro). Colunas: Nome na SS (vários
+  separados por `|`), Nome na mensagem, Artigo (do/da), Tipo (Matriz, CD, Posto, Restaurante,
+  Cliente, Outro), Raio (m), Latitude, Longitude.
+
 ## Esqueci a senha
 
 No computador onde o sistema roda:

@@ -20,6 +20,40 @@ def pois():
     return render_template("pois.html", total_pois=len(get_saved_pois()))
 
 
+@bp.route("/locais.csv")
+@login_required
+def baixar_locais():
+    import os
+    from flask import send_file
+    import config
+    from mensagem_saidas import unidades
+    unidades.locais_atuais()  # cria o arquivo padrão se ainda não existir
+    return send_file(os.path.join(config.data_dir(), unidades.ARQUIVO_LOCAIS), as_attachment=True,
+                     download_name="locais.csv", mimetype="text/csv")
+
+
+@bp.route("/locais", methods=["POST"])
+@login_required
+def enviar_locais():
+    import os
+    import config
+    from mensagem_saidas import unidades
+    arquivo = request.files.get("arquivo_locais")
+    if not arquivo or not arquivo.filename:
+        flash("Selecione o arquivo locais.csv.", "warning")
+        return redirect(url_for("configuracoes.pois"))
+    try:
+        texto = unidades._decodificar(arquivo.read())
+        locais = unidades.ler_locais_csv(texto)
+    except ValueError as erro:
+        flash(f"Nenhuma alteração feita. {erro}", "danger")
+        return redirect(url_for("configuracoes.pois"))
+    with open(os.path.join(config.data_dir(), unidades.ARQUIVO_LOCAIS), "w", encoding="cp1252", errors="replace", newline="") as fh:
+        fh.write(unidades.escrever_locais_csv(locais))
+    flash(f"Lista de locais da mensagem atualizada ({len(locais)} locais).", "success")
+    return redirect(url_for("configuracoes.pois"))
+
+
 @bp.route("/regras")
 @login_required
 def regras():
