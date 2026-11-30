@@ -53,6 +53,16 @@ hotel/pousada, "Saída do Hotel X em Cidade UF as HH:MM.". Placa vinculada sem r
 **Sem registro da saída: confira** — clique na placa e edite. Edições, Word e Histórico (aba
 Supervisores) funcionam como na mensagem das carretas.
 
+## Dashboard
+
+Menu **Operação → Dashboard**: o que o sistema entregou hoje (mensagens das carretas e dos
+supervisores), a confiabilidade a partir do Histórico (dias processados, % de linhas enviadas sem
+correção, tempo economizado — 30 min por mensagem —, acerto por dia), os destaques da frota da
+última planilha (frase-resumo, maior velocidade com mapa, faixas, veículos que mais exigem atenção,
+GPS sem atualizar) e dados do sistema (backup, usuários, supervisores, POIs).
+**Analisar outra planilha** troca só a planilha do dashboard (a mensagem do dia não muda).
+**Exportar PDF** abre a impressão do navegador ("Salvar como PDF"), numa página A4.
+
 ## Painel da viagem
 
 Aba da Análise de rastreio (planilhas da SS): por frota e por placa — velocidade máxima com mapa,

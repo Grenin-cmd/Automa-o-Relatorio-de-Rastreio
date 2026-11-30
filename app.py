@@ -32,6 +32,7 @@ from rotas import auditoria as rotas_auditoria
 from rotas import auth as rotas_auth
 from rotas import configuracoes as rotas_configuracoes
 from rotas import historico as rotas_historico
+from rotas import dashboard as rotas_dashboard
 from rotas import mensagem as rotas_mensagem
 from rotas.comum import VEICULOS_SERVICE, usuario_atual
 
@@ -43,7 +44,7 @@ app.config.update(
     CSRF_ENABLED=True,
 )
 
-for _modulo in (rotas_auth, rotas_analise, rotas_configuracoes, rotas_auditoria, rotas_api, rotas_mensagem, rotas_historico):
+for _modulo in (rotas_auth, rotas_analise, rotas_configuracoes, rotas_auditoria, rotas_api, rotas_mensagem, rotas_historico, rotas_dashboard):
     app.register_blueprint(_modulo.bp)
 
 banco.init_db()

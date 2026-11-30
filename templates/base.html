@@ -111,6 +111,7 @@
   <a class="marca" href="/"><span class="logo">AF</span><span>Análise de Frotas<small>Auditoria &amp; Telemetria</small></span></a>
   <nav class="menu" aria-label="Menu principal">
     <div class="grupo">Operação</div>
+    <a href="/dashboard" class="{{ 'ativo' if ep.startswith('dashboard.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>Dashboard</a>
     <a href="/" class="{{ 'ativo' if ep.startswith('analise.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3 7 4-14 3 7h4"/></svg>Análise de rastreio</a>
     <a href="/auditoria_roteiro" class="{{ 'ativo' if ep.startswith('auditoria.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/></svg>Auditoria de roteiro</a>
     <a href="/historico" class="{{ 'ativo' if ep.startswith('historico.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Histórico</a>

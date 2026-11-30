@@ -1,0 +1,83 @@
+"""Dashboard: o que o sistema entregou hoje, quanto acerta e o que enxerga na frota."""
+from __future__ import annotations
+
+import os
+from datetime import date, datetime
+
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+
+import banco
+from arquivos import remover_temporario, salvar_upload
+from config import data_dir
+from dashboard import MINUTOS_POR_MENSAGEM, destaques_frota, resumo_confiabilidade
+from mensagem_saidas.leitura import FormatoSSDesconhecido, ler_exportacao_ss
+from rotas.analise import arquivo_atual
+from rotas.comum import login_required
+
+bp = Blueprint("dashboard", __name__)
+_DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]
+_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+
+
+def _info_sistema() -> dict:
+    pasta = os.path.join(data_dir(), banco.PASTA_BACKUPS)
+    backups = sorted(n for n in os.listdir(pasta) if n.endswith(".db")) if os.path.isdir(pasta) else []
+    ultimo = datetime.fromtimestamp(os.path.getmtime(os.path.join(pasta, backups[-1]))) if backups else None
+    conn = banco.get_connection()
+    try:
+        usuarios = conn.execute("SELECT COUNT(*) FROM usuarios WHERE ativo = 1").fetchone()[0]
+    finally:
+        conn.close()
+    return {"ultimo_backup": ultimo, "backups": len(backups), "usuarios": usuarios,
+            "vinculados": len(banco.nomes_por_placa()), "pois": len(banco.get_saved_pois())}
+
+
+def _hoje(historico: list[dict]) -> dict | None:
+    return historico[0] if historico else None
+
+
+@bp.route("/dashboard", methods=["GET", "POST"])
+@login_required
+def painel():
+    if request.method == "POST":
+        if request.form.get("acao") == "usar_analise":
+            remover_temporario(session.pop("dashboard_file_path", None))
+            session.pop("dashboard_file_name", None)
+        else:
+            arquivo = request.files.get("arquivo_dashboard")
+            if not arquivo or not arquivo.filename:
+                flash("Selecione uma planilha da SS.", "warning")
+            else:
+                caminho = salvar_upload(arquivo)
+                try:
+                    ler_exportacao_ss(caminho)
+                except Exception as erro:
+                    remover_temporario(caminho)
+                    flash(f"Planilha não reconhecida como exportação da SS: {erro}", "danger")
+                    return redirect(url_for("dashboard.painel"))
+                remover_temporario(session.get("dashboard_file_path"))
+                session["dashboard_file_path"] = caminho
+                session["dashboard_file_name"] = arquivo.filename
+        return redirect(url_for("dashboard.painel"))
+
+    hist_c, hist_s = banco.listar_historico("carretas"), banco.listar_historico("supervisores")
+    proprio = session.get("dashboard_file_path")
+    if proprio and not os.path.exists(proprio):
+        proprio = None
+    caminho = proprio or arquivo_atual()
+    nome = session.get("dashboard_file_name") if proprio else session.get("uploaded_file_name")
+    destaques = None
+    if caminho:
+        try:
+            destaques = destaques_frota(ler_exportacao_ss(caminho))
+        except (FormatoSSDesconhecido, ValueError, KeyError):
+            destaques = None
+    hoje = date.today()
+    return render_template(
+        "dashboard.html",
+        data_extenso=f"{_DIAS[hoje.weekday()]}, {hoje.day} de {_MESES[hoje.month - 1]} de {hoje.year}",
+        hoje=hoje, carretas=_hoje(hist_c), supervisores=_hoje(hist_s),
+        confianca=resumo_confiabilidade(hist_c, hist_s), minutos_por_mensagem=MINUTOS_POR_MENSAGEM,
+        destaques=destaques, planilha_nome=nome, planilha_propria=bool(proprio),
+        mesma_da_analise=bool(caminho) and not proprio, sistema=_info_sistema(),
+    )

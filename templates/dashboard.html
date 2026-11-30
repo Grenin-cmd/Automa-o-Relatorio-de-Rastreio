@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block estilo %}
+<style>
+  .secao-titulo { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+  .bloco { display: flex; flex-direction: column; gap: 10px; }
+  .duas-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .quatro-col { display: grid; grid-template-columns: 1fr 1fr 1fr 1.4fr; gap: 16px; }
+  .tres-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 980px) { .duas-col, .quatro-col, .tres-col { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .card .rot { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .card .grande { font-size: 30px; font-weight: 800; line-height: 1.1; }
+  .card .medio { font-size: 22px; font-weight: 800; }
+  .linha-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .barras { display: flex; align-items: flex-end; gap: 10px; height: 80px; }
+  .barra { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .barra i { width: 100%; background: var(--accent); border-radius: 6px; display: block; }
+  .barra span { font-size: 11px; color: var(--muted); }
+  .frase { margin: 0; font-size: 15px; line-height: 1.65; color: var(--ink-2); }
+  .ranking { display: flex; flex-direction: column; gap: 8px; }
+  .ranking .item { display: grid; grid-template-columns: 110px 1fr 60px; gap: 10px; align-items: center; font-size: 13px; }
+  .ranking .trilho { height: 12px; background: var(--soft); border-radius: 99px; overflow: hidden; display: flex; }
+  .ranking .trilho b { display: block; height: 100%; }
+  .atencao { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+  .sistema { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 13px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  .cabecalho-impressao { display: none; }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { background: #fff; display: block; }
+    .lateral, .avisos, .nao-imprimir, .cabecalho { display: none !important; }
+    .duas-col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .quatro-col { grid-template-columns: 1fr 1fr 1fr 1.4fr !important; }
+    .tres-col { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    .conteudo { gap: 12px; font-size: 12px; }
+    .card { padding: 12px 14px; gap: 6px; border-radius: 12px; }
+    .card .grande { font-size: 22px; } .card .medio { font-size: 18px; } .frase { font-size: 13px; }
+    .conteudo { padding: 0; }
+    .cabecalho-impressao { display: block; border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin-bottom: 6px; }
+    .card, .sistema, .cartao { break-inside: avoid; box-shadow: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-impressao"><strong style="font-size:18px">Análise de Frotas · Dashboard</strong><br><span class="dica">{{ data_extenso|capitalize }}{% if planilha_nome %} · Planilha: {{ planilha_nome }}{% endif %}</span></div>
+<div class="cabecalho">
+  <div><div class="sub">{{ data_extenso|capitalize }}</div><h1>Dashboard</h1></div>
+  <div class="nao-imprimir" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+    <button class="btn btn-primario" type="button" onclick="window.print()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z"/></svg>Exportar PDF</button>
+  </div>
+</div>
+
+<section class="bloco">
+  <h2 class="secao-titulo">Hoje</h2>
+  <div class="duas-col">
+    {% for titulo, h, aba in [('Mensagem das carretas', carretas, 'mensagem'), ('Mensagem dos supervisores', supervisores, 'supervisores')] %}
+    <div class="card">
+      <div class="linha-topo"><strong style="font-size:16px">{{ titulo }}</strong>
+        {% if h and h.data == hoje %}{% if h.n_editadas %}<span class="etiqueta roxa">{{ h.n_editadas }} editada(s)</span>{% else %}<span class="etiqueta verde">Pronta</span>{% endif %}
+        {% else %}<span class="etiqueta ambar">Ainda não gerada hoje</span>{% endif %}</div>
+      {% if h %}
+      <div class="dica">{% if h.data == hoje %}Gerada em {{ h.atualizado_em[11:16] }}{% else %}Última: {{ h.data.strftime('%d/%m/%Y') }}{% endif %} · {{ h.n_placas }} placa{{ 's' if h.n_placas != 1 }}{% if h.usuario %} · {{ h.usuario }}{% endif %}</div>
+      <a class="btn nao-imprimir" style="align-self:flex-start" href="{{ '/?aba=' ~ aba if h.data == hoje else '/historico/' ~ h.data.isoformat() ~ ('?tipo=supervisores' if aba == 'supervisores' else '') }}">{{ 'Abrir mensagem' if h.data == hoje else 'Ver a última' }}</a>
+      {% else %}<div class="dica">Nenhuma mensagem gerada ainda. Envie a planilha da SS na Análise de rastreio.</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="bloco">
+  <h2 class="secao-titulo">Confiabilidade</h2>
+  <div class="quatro-col">
+    <div class="card"><div class="rot">Dias processados</div><div class="grande">{{ confianca.dias }}</div><div class="dica">{% if confianca.desde %}desde {{ confianca.desde.strftime('%d/%m/%Y') }}{% else %}sem histórico ainda{% endif %}</div></div>
+    <div class="card"><div class="rot">Linhas enviadas sem correção</div><div class="grande" style="color:var(--accent-2)">{{ (confianca.pct ~ '%') if confianca.pct is not none else '—' }}</div><div class="dica">{{ confianca.sem_correcao }} de {{ confianca.linhas }} linhas</div></div>
+    <div class="card"><div class="rot">Tempo economizado</div><div class="grande">≈ {{ (confianca.minutos_economizados // 60)|int }}h{{ '%02d'|format((confianca.minutos_economizados % 60)|int) }}</div><div class="dica">{{ minutos_por_mensagem }} min por mensagem · {{ confianca.mensagens }} mensagem(ns)</div></div>
+    <div class="card"><div class="rot">Acerto por dia</div>
+      {% if confianca.por_dia %}<div class="barras">{% for b in confianca.por_dia %}<div class="barra" title="{{ b.data.strftime('%d/%m') }}: {{ b.pct }}% de {{ b.linhas }} linhas"><i style="height: {{ [b.pct * 0.62, 4]|max }}px"></i><span>{{ b.data.strftime('%d/%m') }}</span></div>{% endfor %}</div>
+      {% else %}<div class="dica">Aparece conforme as mensagens forem geradas.</div>{% endif %}</div>
+  </div>
+</section>
+
+<section class="bloco">
+  <div class="linha-topo"><h2 class="secao-titulo">Destaques da frota{% if planilha_nome %} <span style="text-transform:none; letter-spacing:0; font-weight:500">· {{ planilha_nome }}</span>{% endif %}</h2>
+    <form class="nao-imprimir" method="post" action="/dashboard" enctype="multipart/form-data" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">{{ csrf_input() }}
+      <input id="arquivo_dashboard" class="oculto" type="file" name="arquivo_dashboard" accept=".csv,.xls,.xlsx" onchange="if (this.files.length) this.form.submit()">
+      <label class="btn btn-pequeno" for="arquivo_dashboard" tabindex="0">Analisar outra planilha</label>
+      {% if planilha_propria %}<button class="btn btn-pequeno" type="submit" name="acao" value="usar_analise">Usar a da Análise</button>{% endif %}
+    </form></div>
+  {% if destaques %}
+  <div class="card" style="gap:16px">
+    <p class="frase">{{ destaques.frase }} <a class="nao-imprimir" href="{{ destaques.pico.link }}" target="_blank" rel="noopener">ver no mapa</a></p>
+    <div class="tres-col">
+      <div class="card"><div class="rot">Maior velocidade</div><div class="medio">{{ destaques.pico.velocidade }} km/h</div><div class="dica"><span class="placa">{{ destaques.pico.placa }}</span> · {{ destaques.pico.hora.strftime('%d/%m %H:%M') }}</div></div>
+      <div class="card"><div class="rot">Faixa amarela · vermelha</div><div class="medio">{{ destaques.amarela }} <span style="color:var(--danger)">· {{ destaques.vermelha }}</span></div><div class="dica">{{ destaques.excessos }} excessos de velocidade · {{ destaques.alertas }} alerta(s)</div></div>
+      {% if destaques.gps_sem_atualizar %}
+      <div class="card atencao"><div class="rot" style="color:#92400e">Atenção</div><div style="font-weight:700">GPS sem atualizar: {{ destaques.gps_sem_atualizar|join(', ') }}</div><div class="dica" style="color:#92400e">andou com a mesma coordenada por mais de 10 min</div></div>
+      {% else %}
+      <div class="card"><div class="rot">Km rodados</div><div class="medio">{{ (destaques.km_total|int|string ~ ' km') if destaques.km_total is not none else '—' }}</div><div class="dica">{{ destaques.veiculos }} veículos</div></div>
+      {% endif %}
+    </div>
+    {% if destaques.atencao %}
+    {% set maximo = destaques.atencao[0].total %}
+    <div><div class="rot" style="margin-bottom:8px">Veículos que mais exigem atenção</div>
+      <div class="ranking">{% for t in destaques.atencao %}
+        <div class="item"><span class="placa">{{ t.placa }}</span>
+          <div class="trilho" title="{{ t.amarela }} faixa amarela · {{ t.vermelha }} faixa vermelha · {{ t.excessos }} excessos">
+            <b style="width: {{ 100 * t.amarela / maximo }}%; background:#d97706"></b><b style="width: {{ 100 * t.vermelha / maximo }}%; background:#b91c1c"></b><b style="width: {{ 100 * t.excessos / maximo }}%; background:#7c3aed"></b></div>
+          <strong style="text-align:right">{{ t.total }}</strong></div>{% endfor %}
+      </div>
+      <div class="dica" style="margin-top:8px"><span style="color:#d97706">■</span> faixa amarela · <span style="color:#b91c1c">■</span> faixa vermelha · <span style="color:#7c3aed">■</span> excessos de velocidade</div>
+    </div>
+    {% endif %}
+    {% if mesma_da_analise %}<a class="nao-imprimir" href="/?aba=painel" style="font-weight:700; font-size:13px">Abrir painel da viagem →</a>{% endif %}
+  </div>
+  {% else %}
+  <div class="card"><p class="dica" style="margin:0">Envie uma planilha da SS na Análise de rastreio ou em "Analisar outra planilha" para ver os destaques da frota.</p></div>
+  {% endif %}
+</section>
+
+<section class="sistema">
+  <strong style="color:var(--ink)">Sistema</strong>
+  <span>Último backup: {{ sistema.ultimo_backup.strftime('%d/%m/%Y %H:%M') if sistema.ultimo_backup else 'nenhum' }} ({{ sistema.backups }} guardados)</span>
+  <span>Usuários ativos: {{ sistema.usuarios }}</span>
+  <span>Supervisores vinculados: {{ sistema.vinculados }}</span>
+  <span>POIs na base: {{ '{:,}'.format(sistema.pois).replace(',', '.') }}</span>
+</section>
+{% endblock %}
