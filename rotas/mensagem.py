@@ -7,7 +7,7 @@ from flask import Blueprint, flash, redirect, request, send_file, session
 
 from mensagem_saidas.relatorio import chave_sugestao, gerar_excel_pontos
 from mensagem_saidas.sugestao import sugerir_nome
-from rotas.analise import arquivo_atual, resultado_mensagem, salvar_historico_atual
+from rotas.analise import arquivo_atual, resultado_mensagem, resultado_supervisores, salvar_historico_atual, salvar_historico_supervisores
 from rotas.comum import login_required
 
 bp = Blueprint("mensagem", __name__)
@@ -24,7 +24,9 @@ def mensagem_saidas():
 @login_required
 def editar():
     placa = request.form.get("placa", "").strip()
-    edicoes = dict(session.get("mensagem_edicoes", {}))
+    supervisores = request.form.get("tipo") == "supervisores"
+    chave = "supervisores_edicoes" if supervisores else "mensagem_edicoes"
+    edicoes = dict(session.get(chave, {}))
     if placa:
         if request.form.get("acao") == "restaurar":
             edicoes.pop(placa, None)
@@ -34,7 +36,12 @@ def editar():
             if texto:
                 edicoes[placa] = texto
                 flash(f"{placa}: linha atualizada.", "success")
-    session["mensagem_edicoes"] = edicoes
+    session[chave] = edicoes
+    if supervisores:
+        sup = resultado_supervisores(arquivo_atual())
+        if sup and sup.data_mensagem:
+            salvar_historico_supervisores(sup)
+        return redirect(f"/?aba=supervisores#sup-{placa}")
     resultado = resultado_mensagem(arquivo_atual())
     if resultado and resultado.data_mensagem:
         salvar_historico_atual(resultado)

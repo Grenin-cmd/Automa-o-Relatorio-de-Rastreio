@@ -97,6 +97,10 @@ def init_db() -> None:
         forcar_troca_de_senha_padrao_legada(conn)
         _criar_tabelas_supervisores(conn)
         conn.execute(
+            "CREATE TABLE IF NOT EXISTS historico_supervisores (data TEXT PRIMARY KEY, arquivo TEXT, linhas TEXT NOT NULL,"
+            " edicoes TEXT NOT NULL DEFAULT '{}', nomes TEXT NOT NULL DEFAULT '{}', usuario TEXT, atualizado_em TEXT NOT NULL)"
+        )
+        conn.execute(
             """
             CREATE TABLE IF NOT EXISTS historico_mensagens (
                 data TEXT PRIMARY KEY,
@@ -373,15 +377,23 @@ def fazer_backup_diario(hoje: date | None = None) -> str | None:
 # ---------------------------------------------------------------------------
 # Histórico da Mensagem do dia
 # ---------------------------------------------------------------------------
-def salvar_historico(data_mensagem: date, arquivo: str, linhas: dict[str, str], edicoes: dict[str, str], usuario: str) -> None:
+_TABELAS_HISTORICO = {"carretas": "historico_mensagens", "supervisores": "historico_supervisores"}
+
+
+def salvar_historico(data_mensagem: date, arquivo: str, linhas: dict[str, str], edicoes: dict[str, str], usuario: str,
+                     tipo: str = "carretas", nomes: dict[str, str] | None = None) -> None:
+    tabela = _TABELAS_HISTORICO[tipo]
+    colunas = "data, arquivo, linhas, edicoes, usuario, atualizado_em" + (", nomes" if tipo == "supervisores" else "")
+    valores = [data_mensagem.isoformat(), arquivo, json.dumps(linhas, ensure_ascii=False), json.dumps(edicoes, ensure_ascii=False),
+               usuario, datetime.now().strftime("%Y-%m-%d %H:%M")]
+    if tipo == "supervisores":
+        valores.append(json.dumps(nomes or {}, ensure_ascii=False))
+    atualiza = ", ".join(f"{c}=excluded.{c}" for c in colunas.split(", ")[1:])
     conn = get_connection()
     try:
         conn.execute(
-            "INSERT INTO historico_mensagens (data, arquivo, linhas, edicoes, usuario, atualizado_em) VALUES (?, ?, ?, ?, ?, ?)"
-            " ON CONFLICT(data) DO UPDATE SET arquivo=excluded.arquivo, linhas=excluded.linhas, edicoes=excluded.edicoes,"
-            " usuario=excluded.usuario, atualizado_em=excluded.atualizado_em",
-            (data_mensagem.isoformat(), arquivo, json.dumps(linhas, ensure_ascii=False), json.dumps(edicoes, ensure_ascii=False),
-             usuario, datetime.now().strftime("%Y-%m-%d %H:%M")),
+            f"INSERT INTO {tabela} ({colunas}) VALUES ({', '.join('?' for _ in valores)}) ON CONFLICT(data) DO UPDATE SET {atualiza}",
+            valores,
         )
         conn.commit()
     finally:
@@ -390,24 +402,25 @@ def salvar_historico(data_mensagem: date, arquivo: str, linhas: dict[str, str], 
 
 def _historico_de(row) -> dict[str, Any]:
     linhas, edicoes = json.loads(row["linhas"]), json.loads(row["edicoes"] or "{}")
-    return {"data": date.fromisoformat(row["data"]), "arquivo": row["arquivo"], "linhas": linhas, "edicoes": edicoes,
+    nomes = json.loads(row["nomes"]) if "nomes" in row.keys() and row["nomes"] else {}
+    return {"data": date.fromisoformat(row["data"]), "arquivo": row["arquivo"], "linhas": linhas, "edicoes": edicoes, "nomes": nomes,
             "usuario": row["usuario"], "atualizado_em": row["atualizado_em"],
             "n_placas": len(linhas), "n_editadas": sum(1 for p in edicoes if p in linhas)}
 
 
-def listar_historico() -> list[dict[str, Any]]:
+def listar_historico(tipo: str = "carretas") -> list[dict[str, Any]]:
     conn = get_connection()
     try:
-        rows = conn.execute("SELECT * FROM historico_mensagens ORDER BY data DESC").fetchall()
+        rows = conn.execute(f"SELECT * FROM {_TABELAS_HISTORICO[tipo]} ORDER BY data DESC").fetchall()
     finally:
         conn.close()
     return [_historico_de(r) for r in rows]
 
 
-def obter_historico(data_iso: str) -> dict[str, Any] | None:
+def obter_historico(data_iso: str, tipo: str = "carretas") -> dict[str, Any] | None:
     conn = get_connection()
     try:
-        row = conn.execute("SELECT * FROM historico_mensagens WHERE data = ?", (data_iso,)).fetchone()
+        row = conn.execute(f"SELECT * FROM {_TABELAS_HISTORICO[tipo]} WHERE data = ?", (data_iso,)).fetchone()
     finally:
         conn.close()
     return _historico_de(row) if row else None

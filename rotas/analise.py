@@ -19,6 +19,7 @@ from mensagem_saidas.regras import montar_mensagem, montar_texto
 from arquivos import carregar_arquivo, salvar_upload
 from banco import get_regras_ativas, get_saved_pois, nomes_por_placa, salvar_historico, save_saved_pois
 from mensagem_saidas.painel import painel_frota, painel_placa
+from mensagem_saidas.supervisores import montar_mensagem_supervisores, montar_texto_supervisores
 from rotas.comum import agente_ia, cleanup_cached_file, login_required, usuario_atual
 from utils import resolver_coluna
 
@@ -47,6 +48,29 @@ def salvar_historico_atual(resultado) -> None:
     usuario = usuario_atual()
     salvar_historico(resultado.data_mensagem, session.get("uploaded_file_name", ""), resultado.linhas,
                      session.get("mensagem_edicoes", {}), usuario["nome"] if usuario else "")
+
+
+def resultado_supervisores(caminho: str | None):
+    """Mensagem dos supervisores (planilha da SS + vínculos), ou None."""
+    if not caminho:
+        return None
+    vinculos = nomes_por_placa()
+    if not vinculos:
+        return None
+    try:
+        return montar_mensagem_supervisores(ler_exportacao_ss(caminho), vinculos, unidades.locais_atuais()[0])
+    except Exception:
+        return None
+
+
+def texto_supervisores(res) -> str:
+    return montar_texto_supervisores(res.data_mensagem, res.linhas, res.nomes, session.get("supervisores_edicoes", {}))
+
+
+def salvar_historico_supervisores(res) -> None:
+    usuario = usuario_atual()
+    salvar_historico(res.data_mensagem, session.get("uploaded_file_name", ""), res.linhas, session.get("supervisores_edicoes", {}),
+                     usuario["nome"] if usuario else "", tipo="supervisores", nomes=res.nomes)
 
 
 def texto_mensagem(resultado) -> str:
@@ -110,10 +134,14 @@ def index():
         session["uploaded_file_path"] = novo
         session["uploaded_file_name"] = arquivo.filename
         session["mensagem_edicoes"] = {}
+        session["supervisores_edicoes"] = {}
         session["mensagem_sugestoes"] = {}
         resultado = resultado_mensagem(novo)
         if resultado and resultado.data_mensagem:
             salvar_historico_atual(resultado)
+        sup = resultado_supervisores(novo)
+        if sup and sup.data_mensagem and sup.linhas:
+            salvar_historico_supervisores(sup)
         return redirect(f"/?aba={'mensagem' if resultado else 'relatorio'}")
 
     caminho = arquivo_atual()
@@ -162,6 +190,10 @@ def index():
                 contexto["painel_json"] = _painel_json(contexto["painel"])
             else:
                 contexto["frota"] = painel_frota(df_ss)
+        elif aba == "supervisores" and resultado and resultado_supervisores(caminho):
+            sup = resultado_supervisores(caminho)
+            contexto.update(sup=sup, sup_edicoes=session.get("supervisores_edicoes", {}), sup_texto=texto_supervisores(sup),
+                            posicoes=obter_posicoes_placas(df_full))
         elif aba == "supervisores":
             # Relatório dos supervisores (antigo Resumo geral): nomes vêm do vínculo supervisor ↔ veículo.
             regras = get_regras_ativas()
@@ -188,7 +220,10 @@ def index():
 @login_required
 def download_word():
     resultado = resultado_mensagem(arquivo_atual())
-    if request.args.get("tipo") != "supervisores" and resultado is not None and resultado.data_mensagem:
+    sup = resultado_supervisores(arquivo_atual()) if request.args.get("tipo") == "supervisores" else None
+    if sup is not None and sup.data_mensagem:
+        texto, nome = texto_supervisores(sup), f"saida_supervisores_{sup.data_mensagem:%d-%m-%Y}.docx"
+    elif request.args.get("tipo") != "supervisores" and resultado is not None and resultado.data_mensagem:
         texto, nome = texto_mensagem(resultado), f"mensagem_saidas_{resultado.data_mensagem:%d-%m-%Y}.docx"
     elif session.get("word_summary") and arquivo_atual():
         texto, nome = session["word_summary"], "resumo_geral_frotas.docx"

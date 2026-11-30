@@ -1,0 +1,433 @@
+Placa;Grupo;Data;Hora;Endereço;Velocidade;Ignição;Evento;POI;Distância
+SUP-01A01;CECOTI - LOG CLAUDIO;30/11/26 07:03:30;07:03:30;Cláudio - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;CECOTI MATRIZ;102
+SUP-01A01;CECOTI - LOG CLAUDIO;30/11/26 05:03:30;05:03:30;Cláudio - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;CECOTI MATRIZ;107
+SUP-01A01;CECOTI - LOG CLAUDIO;30/11/26 03:03:30;03:03:30;Cláudio - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;CECOTI MATRIZ;103
+SUP-01A01;CECOTI - LOG CLAUDIO;30/11/26 01:03:30;01:03:30;Cláudio - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;CECOTI MATRIZ;113
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:53:13;06:53:13;Perdizes - Minas Gerais - Brasil;91 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:52:13;06:52:13;Perdizes - Minas Gerais - Brasil;82 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:51:13;06:51:13;Perdizes - Minas Gerais - Brasil;46 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:50:22;06:50:22;Perdizes - Minas Gerais - Brasil;109 km/h;Ligado;RETORNOU VELOCIDADE MÁXIMA NO SECO;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:50:13;06:50:13;Perdizes - Minas Gerais - Brasil;114 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:50:08;06:50:08;Perdizes - Minas Gerais - Brasil;111 km/h;Ligado;EXCESSO DE VELOCIDADE;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:49:13;06:49:13;Perdizes - Minas Gerais - Brasil;107 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:48:13;06:48:13;Perdizes - Minas Gerais - Brasil;105 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:47:46;06:47:46;Perdizes - Minas Gerais - Brasil;110 km/h;Ligado;RETORNOU VELOCIDADE MÁXIMA NO SECO;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:47:32;06:47:32;Perdizes - Minas Gerais - Brasil;112 km/h;Ligado;EXCESSO DE VELOCIDADE;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:47:13;06:47:13;Perdizes - Minas Gerais - Brasil;105 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:46:13;06:46:13;Perdizes - Minas Gerais - Brasil;87 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:45:13;06:45:13;Perdizes - Minas Gerais - Brasil;95 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:44:13;06:44:13;Perdizes - Minas Gerais - Brasil;46 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:43:13;06:43:13;Perdizes - Minas Gerais - Brasil;60 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:42:13;06:42:13;Perdizes - Minas Gerais - Brasil;70 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:41:13;06:41:13;Perdizes - Minas Gerais - Brasil;82 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:40:13;06:40:13;Perdizes - Minas Gerais - Brasil;95 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:39:13;06:39:13;Perdizes - Minas Gerais - Brasil;45 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:38:13;06:38:13;Perdizes - Minas Gerais - Brasil;93 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:37:13;06:37:13;Perdizes - Minas Gerais - Brasil;94 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:36:13;06:36:13;Perdizes - Minas Gerais - Brasil;71 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:35:13;06:35:13;Perdizes - Minas Gerais - Brasil;71 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:34:13;06:34:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;99 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:33:13;06:33:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;81 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:32:13;06:32:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;92 km/h;Ligado;TRACKING;POSTO ZEMA BR-262 SACRAMENTO;1793
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:31:13;06:31:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;88 km/h;Ligado;TRACKING;POSTO ZEMA BR-262 SACRAMENTO;542
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:30:13;06:30:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;84 km/h;Ligado;TRACKING;POSTO ZEMA BR-262 SACRAMENTO;970
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:29:23;06:29:23;Endereço 001 - Uberaba - Minas Gerais - Brasil;109 km/h;Ligado;RETORNOU VELOCIDADE MÁXIMA NO SECO;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:29:17;06:29:17;Endereço 001 - Uberaba - Minas Gerais - Brasil;111 km/h;Ligado;EXCESSO DE VELOCIDADE;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:29:13;06:29:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;107 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:28:13;06:28:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;98 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:27:13;06:27:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;100 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:26:13;06:26:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;102 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:25:13;06:25:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;100 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:24:13;06:24:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;49 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:23:13;06:23:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;84 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:22:13;06:22:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;77 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:21:32;06:21:32;Endereço 001 - Uberaba - Minas Gerais - Brasil;110 km/h;Ligado;RETORNOU VELOCIDADE MÁXIMA NO SECO;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:21:23;06:21:23;Endereço 001 - Uberaba - Minas Gerais - Brasil;112 km/h;Ligado;EXCESSO DE VELOCIDADE;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:21:13;06:21:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;93 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:20:13;06:20:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;95 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:19:13;06:19:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;95 km/h;Ligado;TRACKING;AUTO POSTO BELA VISTA - UBERABA;1405
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:18:13;06:18:13;Endereço 001 - Uberaba - Minas Gerais - Brasil;99 km/h;Ligado;TRACKING;AUTO POSTO BELA VISTA - UBERABA;186
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:17:13;06:17:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;103 km/h;Ligado;TRACKING;AUTO POSTO BELA VISTA - UBERABA;1679
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:16:13;06:16:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;100 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:15:13;06:15:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;89 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:14:13;06:14:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;66 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:13:13;06:13:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;99 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:13:03;06:13:03;Endereço 002 - Uberaba - Minas Gerais - Brasil;114 km/h;Ligado;RETORNOU VELOCIDADE MÁXIMA NO SECO;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:13:00;06:13:00;Endereço 002 - Uberaba - Minas Gerais - Brasil;112 km/h;Ligado;EXCESSO DE VELOCIDADE;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:12:13;06:12:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;68 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:11:13;06:11:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;56 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:10:13;06:10:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;55 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:09:13;06:09:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;92 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:08:13;06:08:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;96 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:07:13;06:07:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;97 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:06:13;06:06:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;92 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:05:13;06:05:13;Endereço 002 - Uberaba - Minas Gerais - Brasil;102 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:04:13;06:04:13;Endereço 003 - Uberaba - Minas Gerais - Brasil;85 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:03:13;06:03:13;Endereço 003 - Uberaba - Minas Gerais - Brasil;100 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:02:13;06:02:13;Endereço 003 - Uberaba - Minas Gerais - Brasil;90 km/h;Ligado;TRACKING;;
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:01:13;06:01:13;Endereço 003 - Uberaba - Minas Gerais - Brasil;86 km/h;Ligado;TRACKING;SUPERMERCADO FERREIRA E SILVA;837
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 06:00:13;06:00:13;Endereço 004 - Uberaba - Minas Gerais - Brasil;42 km/h;Ligado;TRACKING;ESTAÇÃO DO PÃO;661
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:59:13;05:59:13;Endereço 005 - Uberaba - Minas Gerais - Brasil;67 km/h;Ligado;TRACKING;SUPERMERCADO FERREIRA E SILVA;443
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:58:13;05:58:13;Endereço 006 - Uberaba - Minas Gerais - Brasil;63 km/h;Ligado;TRACKING;SUPERMERCADO FERREIRA E SILVA;251
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:57:13;05:57:13;Endereço 006 - Uberaba - Minas Gerais - Brasil;56 km/h;Ligado;TRACKING;SUPERMERCADO FERREIRA E SILVA;43
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:56:13;05:56:13;Endereço 007 - Uberaba - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;D´GODOY´S PAES ;324
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:55:13;05:55:13;Endereço 008 - Uberaba - Minas Gerais - Brasil;42 km/h;Ligado;TRACKING;D´GODOY´S PAES ;309
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:54:13;05:54:13;Endereço 009 - Uberaba - Minas Gerais - Brasil;36 km/h;Ligado;TRACKING;BRETAS LJ 501;707
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:53:13;05:53:13;Endereço 010 - Uberaba - Minas Gerais - Brasil;61 km/h;Ligado;TRACKING;BRETAS LJ 501;133
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:52:13;05:52:13;Endereço 011 - Uberaba - Minas Gerais - Brasil;14 km/h;Ligado;TRACKING;BRETAS LJ 501;231
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:51:13;05:51:13;Endereço 012 - Uberaba - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;VOVO TUTA;493
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:50:13;05:50:13;Endereço 012 - Uberaba - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;VOVO TUTA;495
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:49:13;05:49:13;Endereço 012 - Uberaba - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;VOVO TUTA;494
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:48:13;05:48:13;Endereço 013 - Uberaba - Minas Gerais - Brasil;24 km/h;Ligado;TRACKING;VOVO TUTA;14
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:47:13;05:47:13;Endereço 013 - Uberaba - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;VOVO TUTA;15
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:46:13;05:46:13;Endereço 014 - Uberaba - Minas Gerais - Brasil;51 km/h;Ligado;TRACKING;BRETAS LJ 501;516
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:45:13;05:45:13;Endereço 015 - Uberaba - Minas Gerais - Brasil;48 km/h;Ligado;TRACKING;BRETAS LJ 501;52
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:44:13;05:44:13;Endereço 016 - Uberaba - Minas Gerais - Brasil;30 km/h;Ligado;TRACKING;BRETAS LJ 501;658
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:43:13;05:43:13;Endereço 017 - Uberaba - Minas Gerais - Brasil;43 km/h;Ligado;TRACKING;BRETAS LJ 501;544
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:42:13;05:42:13;Endereço 018 - Uberaba - Minas Gerais - Brasil;48 km/h;Ligado;TRACKING;SUPER MAXI;462
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:41:13;05:41:13;Endereço 019 - Uberaba - Minas Gerais - Brasil;34 km/h;Ligado;TRACKING;SUPER MAXI;849
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:40:13;05:40:13;Endereço 020 - Uberaba - Minas Gerais - Brasil;27 km/h;Ligado;TRACKING;PADARIA STYLUS PAES E DOCE ;523
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:39:13;05:39:13;Endereço 021 - Uberaba - Minas Gerais - Brasil;12 km/h;Ligado;TRACKING;PADARIA STYLUS PAES E DOCE ;115
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:38:13;05:38:13;Endereço 021 - Uberaba - Minas Gerais - Brasil;25 km/h;Ligado;TRACKING;Residência Pessoa 05;75
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:37:13;05:37:13;Endereço 022 - Uberaba - Minas Gerais - Brasil;49 km/h;Ligado;TRACKING;PANIFICADORA HORIUCHI;64
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:36:13;05:36:13;Endereço 022 - Uberaba - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 05;7
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:35:13;05:35:13;Endereço 023 - Uberaba - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 05;9
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 05:34:13;05:34:13;Endereço 022 - Uberaba - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 05;7
+SUP-02A02;CECOTI - LOG CLAUDIO;30/11/26 01:21:33;01:21:33;Endereço 022 - Uberaba - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 05;2
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:17:30;07:17:30;Endereço 024 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;(143757) O MIRANTE BAR E PETISCARIA;508
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:16:30;07:16:30;Endereço 024 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;(143757) O MIRANTE BAR E PETISCARIA;508
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:15:30;07:15:30;Endereço 024 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;(143757) O MIRANTE BAR E PETISCARIA;508
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:14:30;07:14:30;Endereço 024 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;(143757) O MIRANTE BAR E PETISCARIA;508
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:13:30;07:13:30;Endereço 024 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;(143757) O MIRANTE BAR E PETISCARIA;508
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:12:30;07:12:30;Endereço 024 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;(143757) O MIRANTE BAR E PETISCARIA;508
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:11:30;07:11:30;Endereço 024 - Patos de Minas - Minas Gerais - Brasil;45 km/h;Ligado;TRACKING;(70314) VINICIUS TURISMO;464
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:10:30;07:10:30;Endereço 025 - Patos de Minas - Minas Gerais - Brasil;16 km/h;Ligado;TRACKING;(70314) VINICIUS TURISMO;294
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:09:30;07:09:30;Endereço 026 - Patos de Minas - Minas Gerais - Brasil;10 km/h;Ligado;TRACKING;(133486) BRYAN LINCOLN SOUSA;44
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:08:30;07:08:30;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;13 km/h;Ligado;TRACKING;Residência Pessoa 08;124
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 07:07:30;07:07:30;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;10
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:59:20;06:59:20;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 08;10
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:59:03;06:59:03;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;12 km/h;Ligado;TRACKING;Residência Pessoa 08;35
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:58:03;06:58:03;Endereço 028 - Patos de Minas - Minas Gerais - Brasil;39 km/h;Ligado;TRACKING;(57031) SUPERMERCADO BELVEDERE;106
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:57:03;06:57:03;Endereço 029 - Patos de Minas - Minas Gerais - Brasil;14 km/h;Ligado;TRACKING;SUPERMECADO SAO BERNADO;520
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:56:03;06:56:03;Endereço 030 - Patos de Minas - Minas Gerais - Brasil;32 km/h;Ligado;TRACKING;SUPER ECONOMICO ;562
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:55:03;06:55:03;Endereço 031 - Patos de Minas - Minas Gerais - Brasil;37 km/h;Ligado;TRACKING;SUPERMERCADO ELDORADO;366
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:54:03;06:54:03;Endereço 032 - Patos de Minas - Minas Gerais - Brasil;13 km/h;Ligado;TRACKING;SUPERMERCADO ELDORADO;202
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:53:03;06:53:03;Endereço 033 - Patos de Minas - Minas Gerais - Brasil;51 km/h;Ligado;TRACKING;MART MINAS - PATOS DE MINAS;265
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:52:03;06:52:03;Endereço 034 - Patos de Minas - Minas Gerais - Brasil;39 km/h;Ligado;TRACKING;SUPERMERCADO BAHAMAS - PATOS DE MINAS;78
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:51:03;06:51:03;Endereço 035 - Patos de Minas - Minas Gerais - Brasil;65 km/h;Ligado;TRACKING;RESTAURANTE E PIZZARIA FIQUE CHEIO;531
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:50:03;06:50:03;Endereço 036 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;BUFFET DECOR FEST;466
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:49:03;06:49:03;Endereço 037 - Patos de Minas - Minas Gerais - Brasil;52 km/h;Ligado;TRACKING;BUFFET DECOR FEST;44
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:48:03;06:48:03;Endereço 038 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;CECOTI CD PTM;27
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:47:03;06:47:03;Endereço 038 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;CECOTI CD PTM;27
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:46:03;06:46:03;Endereço 038 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;CECOTI CD PTM;26
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:45:03;06:45:03;Endereço 038 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;CECOTI CD PTM;26
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:19:15;06:19:15;Endereço 038 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;CECOTI CD PTM;26
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:18:37;06:18:37;Endereço 037 - Patos de Minas - Minas Gerais - Brasil;52 km/h;Ligado;TRACKING;BUFFET DECOR FEST;153
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:17:37;06:17:37;Endereço 035 - Patos de Minas - Minas Gerais - Brasil;30 km/h;Ligado;TRACKING;BUFFET DECOR FEST;515
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:16:37;06:16:37;Endereço 035 - Patos de Minas - Minas Gerais - Brasil;21 km/h;Ligado;TRACKING;SUPERMERCADO BAHAMAS - PATOS DE MINAS;167
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:15:37;06:15:37;Endereço 033 - Patos de Minas - Minas Gerais - Brasil;50 km/h;Ligado;TRACKING;MART MINAS - PATOS DE MINAS;112
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:14:37;06:14:37;Endereço 033 - Patos de Minas - Minas Gerais - Brasil;32 km/h;Ligado;TRACKING;JF Auto Mecânica ;101
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:13:37;06:13:37;Endereço 039 - Patos de Minas - Minas Gerais - Brasil;33 km/h;Ligado;TRACKING;SUPERMERCADO ELDORADO;58
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:12:37;06:12:37;Endereço 031 - Patos de Minas - Minas Gerais - Brasil;25 km/h;Ligado;TRACKING;SUPERMERCADO ELDORADO;284
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:11:37;06:11:37;Endereço 040 - Patos de Minas - Minas Gerais - Brasil;43 km/h;Ligado;TRACKING;SUPER ECONOMICO ;492
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:10:37;06:10:37;Endereço 041 - Patos de Minas - Minas Gerais - Brasil;20 km/h;Ligado;TRACKING;SUPERMECADO SAO BERNADO;478
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:09:37;06:09:37;Endereço 028 - Patos de Minas - Minas Gerais - Brasil;39 km/h;Ligado;TRACKING;(57031) SUPERMERCADO BELVEDERE;302
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:08:37;06:08:37;Endereço 042 - Patos de Minas - Minas Gerais - Brasil;37 km/h;Ligado;TRACKING;PASTELÃO DO JAPA;82
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:07:37;06:07:37;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;10
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:06:37;06:06:37;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;12
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:05:37;06:05:37;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;11
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:04:37;06:04:37;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;11
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:03:37;06:03:37;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;12
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:02:37;06:02:37;Endereço 043 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;13
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:01:37;06:01:37;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;12
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 06:00:37;06:00:37;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;12
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 05:51:45;05:51:45;Endereço 043 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 08;13
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 05:51:09;05:51:09;Endereço 027 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 08;12
+SUP-03A03;CECOTI - LOG CLAUDIO;30/11/26 00:08:07;00:08:07;Endereço 043 - Patos de Minas - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 08;13
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:17:06;07:17:06;Endereço 044 - Belo Horizonte - Minas Gerais - Brasil;27 km/h;Ligado;TRACKING;CAFETERIA PALMEIRAS;229
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:16:06;07:16:06;Endereço 044 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;CAFETERIA PALMEIRAS;96
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:15:06;07:15:06;Endereço 044 - Belo Horizonte - Minas Gerais - Brasil;24 km/h;Ligado;TRACKING;PADARIA PÃO DOURADO  - PALMEIRAS;14
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:14:06;07:14:06;Endereço 045 - Belo Horizonte - Minas Gerais - Brasil;33 km/h;Ligado;TRACKING;GE EMBALAGENS;43
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:13:06;07:13:06;Endereço 046 - Belo Horizonte - Minas Gerais - Brasil;17 km/h;Ligado;TRACKING;PADARIA SANTA CLARA;120
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:12:06;07:12:06;Endereço 047 - Belo Horizonte - Minas Gerais - Brasil;29 km/h;Ligado;TRACKING;PANDEPI ALIMENTOS;133
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:11:06;07:11:06;Endereço 048 - Belo Horizonte - Minas Gerais - Brasil;23 km/h;Ligado;TRACKING;Residência Pessoa 02;62
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:10:06;07:10:06;Endereço 049 - Belo Horizonte - Minas Gerais - Brasil;11 km/h;Ligado;TRACKING;FORMULA PIZZARIA - BURITIS;73
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:09:06;07:09:06;Endereço 049 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;FORMULA PIZZARIA - BURITIS;87
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:08:06;07:08:06;Endereço 049 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;FORMULA PIZZARIA - BURITIS;151
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:07:06;07:07:06;Endereço 049 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;TO FRITOS BATATARIA ;242
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:06:06;07:06:06;Endereço 050 - Belo Horizonte - Minas Gerais - Brasil;8 km/h;Ligado;TRACKING;FORMULA PIZZARIA - BURITIS;373
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:05:06;07:05:06;Endereço 050 - Belo Horizonte - Minas Gerais - Brasil;18 km/h;Ligado;TRACKING;PADARIA SANTA CLARA;50
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:04:06;07:04:06;Endereço 051 - Belo Horizonte - Minas Gerais - Brasil;39 km/h;Ligado;TRACKING;PANDEPI ALIMENTOS;107
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:03:06;07:03:06;Endereço 051 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 02;33
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:02:06;07:02:06;Endereço 051 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 02;30
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:01:06;07:01:06;Endereço 051 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 02;21
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 07:00:06;07:00:06;Endereço 051 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 02;5
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 06:59:06;06:59:06;Endereço 051 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 02;13
+SUP-04A04;CECOTI - LOG CLAUDIO;30/11/26 02:39:52;02:39:52;Endereço 051 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 02;10
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 07:03:07;07:03:07;Endereço 052 - Santo Antônio do Amparo - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;SUPERMERCADO AVENIDA;315
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 07:02:14;07:02:14;Santo Antônio do Amparo - Minas Gerais - Brasil;36 km/h;Ligado;TRACKING;SUPERMERCADO AVENIDA;564
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 07:01:14;07:01:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;92 km/h;Ligado;TRACKING;POSTO IPÊ BR-381 EM SANTO ANTÔNIO DO AMPARO;493
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 07:00:14;07:00:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;90 km/h;Ligado;TRACKING;PARADA BAR E RESTAURANTE MONTEIRO & PAULA;755
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:59:14;06:59:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;96 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:58:14;06:58:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;98 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:57:14;06:57:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;82 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:56:14;06:56:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;98 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:55:14;06:55:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;101 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:54:14;06:54:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;89 km/h;Ligado;TRACKING;RESTAURANTE TARTARIA;1414
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:53:14;06:53:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;92 km/h;Ligado;TRACKING;RESTAURANTE TARTARIA;212
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:52:14;06:52:14;Endereço 053 - Santo Antônio do Amparo - Minas Gerais - Brasil;95 km/h;Ligado;TRACKING;POSTO TARTÁRIA BR-381 SANTO ANTÔNIO DO AMPARO;1355
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:51:14;06:51:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;100 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:50:14;06:50:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;98 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:49:14;06:49:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;102 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:48:14;06:48:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;98 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:47:14;06:47:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;86 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:46:14;06:46:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;98 km/h;Ligado;TRACKING;PARADA DO BULACHA;842
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:45:14;06:45:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;95 km/h;Ligado;TRACKING;PARADA DO BULACHA;743
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:44:14;06:44:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;111 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:43:14;06:43:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;74 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:42:14;06:42:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;90 km/h;Ligado;TRACKING;POSTO PETROLIVA BR-381;1995
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:41:14;06:41:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;89 km/h;Ligado;TRACKING;POSTO PETROLIVA BR-381;460
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:40:14;06:40:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;75 km/h;Ligado;TRACKING;POSTO HALIM BR-381 EM OLIVEIRA;121
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:39:14;06:39:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;31 km/h;Ligado;TRACKING;POSTO HALIM BR-381 EM OLIVEIRA;357
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:38:14;06:38:14;Endereço 053 - Oliveira - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;POSTO HALIM BR-381 EM OLIVEIRA;17
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:27:18;06:27:18;Endereço 053 - Oliveira - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;POSTO HALIM BR-381 EM OLIVEIRA;17
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:27:09;06:27:09;Endereço 053 - Oliveira - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;POSTO HALIM BR-381 EM OLIVEIRA;17
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:26:09;06:26:09;Oliveira - Minas Gerais - Brasil;89 km/h;Ligado;TRACKING;POSTO HALIM BR-381 EM OLIVEIRA;375
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:25:09;06:25:09;Oliveira - Minas Gerais - Brasil;86 km/h;Ligado;TRACKING;POSTO HALIM BR-381 EM OLIVEIRA;1503
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:24:09;06:24:09;Oliveira - Minas Gerais - Brasil;68 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:23:09;06:23:09;Oliveira - Minas Gerais - Brasil;44 km/h;Ligado;TRACKING;LO SABORES;1306
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:22:09;06:22:09;Oliveira - Minas Gerais - Brasil;86 km/h;Ligado;TRACKING;LO SABORES;556
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:21:09;06:21:09;Oliveira - Minas Gerais - Brasil;78 km/h;Ligado;TRACKING;TAÍS CONCEIÇÃO GONÇALVES CARVALHO;605
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:20:09;06:20:09;Oliveira - Minas Gerais - Brasil;91 km/h;Ligado;TRACKING;DOCE SALGADO;1139
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:19:09;06:19:09;Oliveira - Minas Gerais - Brasil;38 km/h;Ligado;TRACKING;Residência Pessoa 01;221
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:18:09;06:18:09;Oliveira - Minas Gerais - Brasil;103 km/h;Ligado;TRACKING;Residência Pessoa 01;650
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:17:09;06:17:09;Oliveira - Minas Gerais - Brasil;97 km/h;Ligado;TRACKING;GRUTA N. SRA DE LOURDES;1719
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:16:09;06:16:09;Oliveira - Minas Gerais - Brasil;72 km/h;Ligado;TRACKING;GRUTA N. SRA DE LOURDES;626
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:15:09;06:15:09;Oliveira - Minas Gerais - Brasil;74 km/h;Ligado;TRACKING;GRUTA N. SRA DE LOURDES;522
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:14:09;06:14:09;Oliveira - Minas Gerais - Brasil;51 km/h;Ligado;TRACKING;GRUTA N. SRA DE LOURDES;900
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:13:09;06:13:09;Oliveira - Minas Gerais - Brasil;65 km/h;Ligado;TRACKING;GRUTA N. SRA DE LOURDES;1660
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:12:09;06:12:09;Oliveira - Minas Gerais - Brasil;73 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:11:09;06:11:09;Carmo da Mata - Minas Gerais - Brasil;84 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:10:09;06:10:09;Carmo da Mata - Minas Gerais - Brasil;61 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:09:09;06:09:09;Endereço 054 - Carmo da Mata - Minas Gerais - Brasil;84 km/h;Ligado;TRACKING;FUNDIMIG;1931
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:08:09;06:08:09;Endereço 054 - Carmo da Mata - Minas Gerais - Brasil;84 km/h;Ligado;TRACKING;FUNDIMIG;509
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:07:09;06:07:09;Endereço 054 - Carmo da Mata - Minas Gerais - Brasil;88 km/h;Ligado;TRACKING;POSTO POTINI BR-494 CARMO DA MATA;695
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:06:09;06:06:09;Endereço 054 - Carmo da Mata - Minas Gerais - Brasil;80 km/h;Ligado;TRACKING;ELIS FLAVIA DE MELO LARA ;571
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:05:09;06:05:09;Endereço 054 - Carmo da Mata - Minas Gerais - Brasil;71 km/h;Ligado;TRACKING;ELIS FLAVIA DE MELO LARA ;294
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:04:09;06:04:09;Endereço 054 - Carmo da Mata - Minas Gerais - Brasil;90 km/h;Ligado;TRACKING;COM AMOR E SABOR ;1228
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:03:09;06:03:09;Endereço 054 - Carmo da Mata - Minas Gerais - Brasil;94 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:02:09;06:02:09;Endereço 054 - Carmo da Mata - Minas Gerais - Brasil;106 km/h;Ligado;TRACKING;P.S. BR 494 CARMO DA MATA;275
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:01:09;06:01:09;Endereço 054 - Carmo da Mata - Minas Gerais - Brasil;94 km/h;Ligado;TRACKING;P.S. BR 494 CARMO DA MATA;1107
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 06:00:09;06:00:09;Carmo da Mata - Minas Gerais - Brasil;94 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:59:09;05:59:09;Carmo da Mata - Minas Gerais - Brasil;94 km/h;Ligado;TRACKING;POSTO BEIRA RIO EM CLÁUDIO;1764
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:58:09;05:58:09;Carmo da Mata - Minas Gerais - Brasil;78 km/h;Ligado;TRACKING;POSTO BEIRA RIO EM CLÁUDIO;416
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:57:09;05:57:09;Cláudio - Minas Gerais - Brasil;29 km/h;Ligado;TRACKING;POSTO BEIRA RIO EM CLÁUDIO;421
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:56:09;05:56:09;Cláudio - Minas Gerais - Brasil;92 km/h;Ligado;TRACKING;POSTO BEIRA RIO EM CLÁUDIO;1342
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:55:09;05:55:09;Cláudio - Minas Gerais - Brasil;75 km/h;Ligado;TRACKING;;
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:54:09;05:54:09;Cláudio - Minas Gerais - Brasil;70 km/h;Ligado;TRACKING;P.S. DESTILARIA MG 260;1688
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:53:09;05:53:09;Cláudio - Minas Gerais - Brasil;65 km/h;Ligado;TRACKING;P.S. DESTILARIA MG 260;1137
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:52:09;05:52:09;Cláudio - Minas Gerais - Brasil;97 km/h;Ligado;TRACKING;P.S. DESTILARIA MG 260;348
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:51:09;05:51:09;Cláudio - Minas Gerais - Brasil;80 km/h;Ligado;TRACKING;P.S. AERODROMO MG 260 CLAUDIO;236
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:50:09;05:50:09;Cláudio - Minas Gerais - Brasil;89 km/h;Ligado;TRACKING;P.S. AERODROMO MG 260 CLAUDIO;1072
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:49:09;05:49:09;Cláudio - Minas Gerais - Brasil;38 km/h;Ligado;TRACKING;CAMARA FRIA MATRIZ;564
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:48:09;05:48:09;Cláudio - Minas Gerais - Brasil;108 km/h;Ligado;TRACKING;CECOTI MATRIZ;490
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:47:09;05:47:09;Cláudio - Minas Gerais - Brasil;62 km/h;Ligado;TRACKING;SUPERMERCADO SÃO FRANCISCO;492
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:46:09;05:46:09;Cláudio - Minas Gerais - Brasil;72 km/h;Ligado;TRACKING;MERCEARIA IDEAL BANANA;435
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:45:09;05:45:09;Cláudio - Minas Gerais - Brasil;28 km/h;Ligado;TRACKING;OFICINA DO TUTI;240
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:44:09;05:44:09;Endereço 055 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;POSTO BR PETROBRAS;18
+SUP-05A05;CECOTI - LOG CLAUDIO;30/11/26 05:42:42;05:42:42;Endereço 055 - Cláudio - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;POSTO BR PETROBRAS;13
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:17:34;07:17:34;Endereço 056 - Pouso Alegre - Minas Gerais - Brasil;101 km/h;Ligado;TRACKING;SCOR TRANSPORTES DE CARGAS E MOVIMENTACA;806
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:16:34;07:16:34;Endereço 057 - Pouso Alegre - Minas Gerais - Brasil;108 km/h;Ligado;TRACKING;SCOR TRANSPORTES DE CARGAS E MOVIMENTACA;1034
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:16:23;07:16:23;Endereço 057 - Pouso Alegre - Minas Gerais - Brasil;112 km/h;Ligado;RETORNOU VELOCIDADE MÁXIMA NO SECO;CREMER S.A;1333
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:15:34;07:15:34;Endereço 057 - Pouso Alegre - Minas Gerais - Brasil;118 km/h;Ligado;TRACKING;ILUSTRE ATACADO;330
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:15:22;07:15:22;Endereço 057 - Pouso Alegre - Minas Gerais - Brasil;115 km/h;Ligado;EXCESSO DE VELOCIDADE;ILUSTRE ATACADO;625
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:14:34;07:14:34;Endereço 057 - Pouso Alegre - Minas Gerais - Brasil;113 km/h;Ligado;TRACKING;RESTAURANTE BALANÇA;1404
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:13:34;07:13:34;Endereço 053 - Pouso Alegre - Minas Gerais - Brasil;76 km/h;Ligado;TRACKING;RESTAURANTE BALANCA;198
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:12:34;07:12:34;Pouso Alegre - Minas Gerais - Brasil;51 km/h;Ligado;TRACKING;ULTRA PAO ALIMENTOS;215
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:11:34;07:11:34;Pouso Alegre - Minas Gerais - Brasil;61 km/h;Ligado;TRACKING;MAGLIONI RIBEIRO E CIA SUPERMERCADO ALVORADA CD DISTRIBUICAO;113
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:10:34;07:10:34;Pouso Alegre - Minas Gerais - Brasil;66 km/h;Ligado;TRACKING;RODRIGUES & RODRIGUES SUPERMERCADOS LTDA;73
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:09:34;07:09:34;Pouso Alegre - Minas Gerais - Brasil;43 km/h;Ligado;TRACKING;MICHELLE LEVY;298
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:08:34;07:08:34;Pouso Alegre - Minas Gerais - Brasil;55 km/h;Ligado;TRACKING;PEIXE FRITO;98
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:07:34;07:07:34;Pouso Alegre - Minas Gerais - Brasil;36 km/h;Ligado;TRACKING;UPSIDE DISTRIBUIÇÃO DE ALIMENTOS - POUSO ALEGRE;263
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:06:34;07:06:34;Pouso Alegre - Minas Gerais - Brasil;62 km/h;Ligado;TRACKING;UPSIDE DISTRIBUIÇÃO DE ALIMENTOS - POUSO ALEGRE;1320
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:05:34;07:05:34;Pouso Alegre - Minas Gerais - Brasil;63 km/h;Ligado;TRACKING;BAR E RESTAURANTE ZE ARLINDO;1943
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:04:34;07:04:34;Pouso Alegre - Minas Gerais - Brasil;99 km/h;Ligado;TRACKING;;
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:03:34;07:03:34;Pouso Alegre - Minas Gerais - Brasil;97 km/h;Ligado;TRACKING;;
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:02:34;07:02:34;Pouso Alegre - Minas Gerais - Brasil;88 km/h;Ligado;TRACKING;;
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:01:34;07:01:34;Endereço 058 - Santa Rita do Sapucaí - Minas Gerais - Brasil;67 km/h;Ligado;TRACKING;;
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 07:00:34;07:00:34;Endereço 058 - Santa Rita do Sapucaí - Minas Gerais - Brasil;82 km/h;Ligado;TRACKING;;
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 06:59:34;06:59:34;Endereço 058 - Santa Rita do Sapucaí - Minas Gerais - Brasil;92 km/h;Ligado;TRACKING;;
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 06:58:34;06:58:34;Endereço 058 - Santa Rita do Sapucaí - Minas Gerais - Brasil;86 km/h;Ligado;TRACKING;;
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 06:57:34;06:57:34;Endereço 058 - Santa Rita do Sapucaí - Minas Gerais - Brasil;99 km/h;Ligado;TRACKING;PADARIA CARLITO ;1695
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 06:56:34;06:56:34;Endereço 059 - Santa Rita do Sapucaí - Minas Gerais - Brasil;74 km/h;Ligado;TRACKING;PADARIA CARLITO ;285
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 06:55:34;06:55:34;Endereço 060 - Santa Rita do Sapucaí - Minas Gerais - Brasil;35 km/h;Ligado;TRACKING;SUPERMERCADO AVENIDA ;404
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 06:54:34;06:54:34;Endereço 061 - Santa Rita do Sapucaí - Minas Gerais - Brasil;12 km/h;Ligado;TRACKING;HOTEL REAL PALACE;86
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 06:53:34;06:53:34;Endereço 061 - Santa Rita do Sapucaí - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;HOTEL REAL PALACE;27
+SUP-06A06;CECOTI - LOG CLAUDIO;30/11/26 03:13:17;03:13:17;Endereço 062 - Santa Rita do Sapucaí - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;HOTEL REAL PALACE;30
+SUP-07A07;CECOTI - LOG CLAUDIO;30/11/26 06:49:22;06:49:22;Endereço 063 - Ubá - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING;MINEIRÃO ATACAREJO - UBÁ;22
+SUP-07A07;CECOTI - LOG CLAUDIO;30/11/26 06:49:19;06:49:19;Endereço 063 - Ubá - Minas Gerais - Brasil;0 km/h;Desligado;ALIMENTAÇÃO RECONECTADA;MINEIRÃO ATACAREJO - UBÁ;22
+SUP-07A07;CECOTI - LOG CLAUDIO;30/11/26 05:27:40;05:27:40;Endereço 064 - Ubá - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING;Residência Pessoa 07;22
+SUP-07A07;CECOTI - LOG CLAUDIO;30/11/26 05:27:37;05:27:37;Endereço 064 - Ubá - Minas Gerais - Brasil;0 km/h;Desligado;ALIMENTAÇÃO RECONECTADA;Residência Pessoa 07;22
+SUP-07A07;CECOTI - LOG CLAUDIO;30/11/26 04:50:56;04:50:56;Endereço 064 - Ubá - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING;Residência Pessoa 07;22
+SUP-07A07;CECOTI - LOG CLAUDIO;30/11/26 02:50:56;02:50:56;Endereço 064 - Ubá - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING;Residência Pessoa 07;22
+SUP-07A07;CECOTI - LOG CLAUDIO;30/11/26 00:50:56;00:50:56;Endereço 064 - Ubá - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING;Residência Pessoa 07;22
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:17:43;07:17:43;Endereço 065 - Divinópolis - Minas Gerais - Brasil;44 km/h;Ligado;TRACKING;ZELIA RIBEIRO TAVARES DUTRA ;102
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:17:03;07:17:03;Endereço 066 - Divinópolis - Minas Gerais - Brasil;24 km/h;Ligado;TRACKING;VAREJÃO TAVARES;45
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:16:23;07:16:23;Endereço 066 - Divinópolis - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;VAREJÃO TAVARES;18
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:15:43;07:15:43;Endereço 066 - Divinópolis - Minas Gerais - Brasil;53 km/h;Ligado;TRACKING;PANIFICADORA PALACIO DOS PAES;41
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:15:03;07:15:03;Endereço 066 - Divinópolis - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;ÂNTONIO GERALDO GOMES - BRUTAL BURGUER;83
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:14:23;07:14:23;Endereço 066 - Divinópolis - Minas Gerais - Brasil;35 km/h;Ligado;TRACKING;ABC - LJ 01;59
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:13:43;07:13:43;Endereço 067 - Divinópolis - Minas Gerais - Brasil;41 km/h;Ligado;TRACKING;SORVETERIA SABOR DE VERAO ;62
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:13:03;07:13:03;Endereço 067 - Divinópolis - Minas Gerais - Brasil;40 km/h;Ligado;TRACKING;PADARIA AZEVEDO;76
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:12:23;07:12:23;Endereço 067 - Divinópolis - Minas Gerais - Brasil;28 km/h;Ligado;TRACKING;MERCADO SAO MIGUEL;275
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:11:43;07:11:43;DIVINÓPOLIS - MG;47 km/h;Ligado;TRACKING;MERCADO SAO MIGUEL;509
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:11:03;07:11:03;Endereço R001 - DIVINÓPOLIS - MG;5 km/h;Ligado;TRACKING;VAREJAO E MERCEARIA ESPLANADA;323
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:10:23;07:10:23;Endereço 068 - Divinópolis - Minas Gerais - Brasil;35 km/h;Ligado;TRACKING;VAREJAO E MERCEARIA ESPLANADA;105
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:09:43;07:09:43;Endereço 069 - Divinópolis - Minas Gerais - Brasil;34 km/h;Ligado;TRACKING;VAREJAO E MERCEARIA ESPLANADA;99
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:08:33;07:08:33;Endereço 070 - Divinópolis - Minas Gerais - Brasil;40 km/h;Ligado;TRACKING;PADARIA KI-DELICIA;86
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:07:31;07:07:31;Endereço 071 - Divinópolis - Minas Gerais - Brasil;27 km/h;Ligado;TRACKING;TCHELO TABACARIA ;199
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:06:51;07:06:51;Endereço 072 - Divinópolis - Minas Gerais - Brasil;21 km/h;Ligado;TRACKING;GABS CONFEITARIIA;72
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:06:11;07:06:11;Endereço 073 - Divinópolis - Minas Gerais - Brasil;26 km/h;Ligado;TRACKING;ABC - LJ 19;106
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:05:31;07:05:31;Endereço 074 - Divinópolis - Minas Gerais - Brasil;37 km/h;Ligado;TRACKING;ABC - LJ 19;360
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:04:50;07:04:50;Endereço 075 - Divinópolis - Minas Gerais - Brasil;23 km/h;Ligado;TRACKING;TATY TRUFAS ;287
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:04:10;07:04:10;Endereço 075 - Divinópolis - Minas Gerais - Brasil;43 km/h;Ligado;TRACKING;MATHEUS DUARTE CAMPOS ;250
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:03:30;07:03:30;DIVINÓPOLIS - MG;40 km/h;Ligado;TRACKING;DE;305
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:02:50;07:02:50;DIVINÓPOLIS - MG;33 km/h;Ligado;TRACKING;JANETE APARECIDA BARBOSA ;234
+SUP-08A08;CECOTI - LOG CLAUDIO;30/11/26 07:01:40;07:01:40;DIVINÓPOLIS - MG;0 km/h;Ligado;TRACKING;Residência Pessoa 12;39
+SUP-09A09;CECOTI - LOG CLAUDIO;30/11/26 01:59:25;01:59:25;Cláudio - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;CECOTI MATRIZ;88
+SUP-11A11;CECOTI - LOG CLAUDIO;30/11/26 04:11:10;04:11:10;Endereço 076 - Contagem - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;PADARIA E CONFEITARIA LAMPIÃO;176
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:16:41;07:16:41;Itapecerica - Minas Gerais - Brasil;83 km/h;Ligado;TRACKING;POSTO BEIRA RIO EM CLÁUDIO;1069
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:15:41;07:15:41;Cláudio - Minas Gerais - Brasil;9 km/h;Ligado;TRACKING;POSTO BEIRA RIO EM CLÁUDIO;433
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:14:41;07:14:41;Cláudio - Minas Gerais - Brasil;104 km/h;Ligado;TRACKING;POSTO BEIRA RIO EM CLÁUDIO;1360
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:13:41;07:13:41;Cláudio - Minas Gerais - Brasil;104 km/h;Ligado;TRACKING;;
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:12:41;07:12:41;Cláudio - Minas Gerais - Brasil;100 km/h;Ligado;TRACKING;P.S. DESTILARIA MG 260;1264
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:11:41;07:11:41;Cláudio - Minas Gerais - Brasil;86 km/h;Ligado;TRACKING;P.S. DESTILARIA MG 260;146
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:10:41;07:10:41;Cláudio - Minas Gerais - Brasil;77 km/h;Ligado;TRACKING;P.S. AERODROMO MG 260 CLAUDIO;724
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:09:41;07:09:41;Cláudio - Minas Gerais - Brasil;86 km/h;Ligado;TRACKING;P.S. AERODROMO MG 260 CLAUDIO;405
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:08:41;07:08:41;Cláudio - Minas Gerais - Brasil;37 km/h;Ligado;TRACKING;CAMARA FRIA MATRIZ;928
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:07:41;07:07:41;Cláudio - Minas Gerais - Brasil;80 km/h;Ligado;TRACKING;CAMARA FRIA MATRIZ;286
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:06:41;07:06:41;Cláudio - Minas Gerais - Brasil;65 km/h;Ligado;TRACKING;POUSADA LÍRIO;862
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:05:41;07:05:41;Cláudio - Minas Gerais - Brasil;36 km/h;Ligado;TRACKING;MERCEARIA IDEAL BANANA;555
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:04:41;07:04:41;Endereço 077 - Cláudio - Minas Gerais - Brasil;14 km/h;Ligado;TRACKING;PADARIA E LANCHONETE BOM GOSTO;306
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:03:41;07:03:41;Endereço 077 - Cláudio - Minas Gerais - Brasil;17 km/h;Ligado;TRACKING;FUNDIMIG;105
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:02:41;07:02:41;Endereço 078 - Cláudio - Minas Gerais - Brasil;17 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;13
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:01:41;07:01:41;Endereço 079 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;86
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 07:00:41;07:00:41;Endereço 080 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;65
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:59:41;06:59:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;87
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:58:41;06:58:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;88
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:57:41;06:57:41;Endereço 080 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;78
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:56:41;06:56:41;Endereço 080 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;78
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:55:41;06:55:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;89
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:54:41;06:54:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;95
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:53:41;06:53:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;88
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:52:41;06:52:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;85
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:51:41;06:51:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;90
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:50:41;06:50:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;91
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:49:41;06:49:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;87
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:48:41;06:48:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;88
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:47:41;06:47:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;91
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:46:41;06:46:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;84
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:45:41;06:45:41;Endereço 080 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;83
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:44:41;06:44:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;89
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 06:43:41;06:43:41;Endereço 081 - Cláudio - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;SUPERMERCADO SÃO GERALDO;87
+SUP-12A12;CECOTI - LOG CLAUDIO;30/11/26 05:05:29;05:05:29;Endereço 080 - Cláudio - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;SUPERMERCADO SÃO GERALDO;81
+SUP-13A13;CECOTI - LOG CLAUDIO;30/11/26 05:29:21;05:29:21;Endereço 082 - Uberlândia - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 06;3
+SUP-14A14;CECOTI - LOG CLAUDIO;30/11/26 03:10:42;03:10:42;Cláudio - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 04;15
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:16:59;07:16:59;Endereço 083 - Belo Horizonte - Minas Gerais - Brasil;43 km/h;Ligado;TRACKING;MARCIO BRITO CONFEITARIA;134
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:15:59;07:15:59;Endereço 083 - Belo Horizonte - Minas Gerais - Brasil;29 km/h;Ligado;TRACKING;DMA DISTRIBUIDORA LJ 140;260
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:14:59;07:14:59;Endereço 084 - Belo Horizonte - Minas Gerais - Brasil;49 km/h;Ligado;TRACKING;DMA - LJ 140;169
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:13:59;07:13:59;Endereço 085 - Belo Horizonte - Minas Gerais - Brasil;43 km/h;Ligado;TRACKING;DMA DISTRIBUIDORA LJ 88;337
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:12:59;07:12:59;Endereço 086 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;VOVÓ MARLENE PADARIA E CONFEITARIA ;31
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:11:59;07:11:59;Endereço 086 - Belo Horizonte - Minas Gerais - Brasil;29 km/h;Ligado;TRACKING;PADARIA VENEZA;25
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:10:59;07:10:59;Endereço 087 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;PADARIA VENEZA;149
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:09:59;07:09:59;Endereço 087 - Belo Horizonte - Minas Gerais - Brasil;36 km/h;Ligado;TRACKING;MERCEARIA DO CHICO ;196
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:08:59;07:08:59;Endereço 087 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;PANIFICADORA GRAJAU;138
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:06:59;07:06:59;Endereço 088 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;PADARIA SANTO PÃO;94
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:05:59;07:05:59;Endereço 088 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;PADARIA SANTO PÃO;93
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:04:59;07:04:59;Endereço 088 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;PADARIA SANTO PÃO;93
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:03:59;07:03:59;Endereço 088 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;PADARIA SANTO PÃO;91
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 07:02:59;07:02:59;Endereço 088 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;PADARIA SANTO PÃO;91
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:31:07;06:31:07;Endereço 088 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;PADARIA SANTO PÃO;90
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:30:27;06:30:27;Endereço 088 - Belo Horizonte - Minas Gerais - Brasil;20 km/h;Ligado;TRACKING;PADARIA SANTO PÃO;23
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:29:27;06:29:27;Endereço 089 - Belo Horizonte - Minas Gerais - Brasil;18 km/h;Ligado;TRACKING;Residência Pessoa 10;77
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:28:27;06:28:27;Endereço 090 - Belo Horizonte - Minas Gerais - Brasil;33 km/h;Ligado;TRACKING;PÃO IMPERIAL;121
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:27:27;06:27:27;Endereço 091 - Belo Horizonte - Minas Gerais - Brasil;13 km/h;Ligado;TRACKING;PÃO IMPERIAL;295
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:26:27;06:26:27;Endereço 091 - Belo Horizonte - Minas Gerais - Brasil;35 km/h;Ligado;TRACKING;NIU LANCHES;105
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:25:27;06:25:27;Endereço 092 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;NIU LANCHES;56
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:17:29;06:17:29;Endereço 092 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;NIU LANCHES;60
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:16:59;06:16:59;Endereço 092 - Belo Horizonte - Minas Gerais - Brasil;5 km/h;Ligado;TRACKING;NIU LANCHES;57
+SUP-15A15;CECOTI - LOG CLAUDIO;30/11/26 06:15:59;06:15:59;Endereço 093 - Belo Horizonte - Minas Gerais - Brasil;31 km/h;Ligado;TRACKING;NIU LANCHES;153
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:15:53;07:15:53;Endereço 094 - Belo Horizonte - Minas Gerais - Brasil;34 km/h;Ligado;TRACKING;FENIX AÇAÍ;697
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:14:53;07:14:53;Endereço 095 - Belo Horizonte - Minas Gerais - Brasil;43 km/h;Ligado;TRACKING;VALLOUREC SOLUÇÕES TUBULARES;466
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:13:53;07:13:53;Endereço 096 - Belo Horizonte - Minas Gerais - Brasil;56 km/h;Ligado;TRACKING;FAZENDINHA BARREIRO ;491
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:12:53;07:12:53;Endereço 097 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;GRAND PARIS AÇAÍ GOURMET;324
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:11:53;07:11:53;Endereço 097 - Belo Horizonte - Minas Gerais - Brasil;14 km/h;Ligado;TRACKING;GRAND PARIS AÇAÍ GOURMET;309
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:10:53;07:10:53;Endereço 097 - Belo Horizonte - Minas Gerais - Brasil;18 km/h;Ligado;TRACKING;BEM QUE TEM;320
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:09:53;07:09:53;Endereço 098 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;BEM QUE TEM;229
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:08:53;07:08:53;Endereço 099 - Belo Horizonte - Minas Gerais - Brasil;26 km/h;Ligado;TRACKING;BEM QUE TEM;232
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:07:53;07:07:53;Endereço 099 - Belo Horizonte - Minas Gerais - Brasil;11 km/h;Ligado;TRACKING;HUDS BURGUER;172
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:06:53;07:06:53;Endereço 100 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;HUDS BURGUER;157
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:05:53;07:05:53;Endereço 101 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;HUDS BURGUER;56
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:04:53;07:04:53;Endereço 102 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;HUDS BURGUER;157
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:03:53;07:03:53;Endereço 103 - Belo Horizonte - Minas Gerais - Brasil;39 km/h;Ligado;TRACKING;CONVENIENCIA BARREIRO;416
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:02:53;07:02:53;Endereço 104 - Contagem - Minas Gerais - Brasil;8 km/h;Ligado;TRACKING;HUDS BURGUER;471
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:01:53;07:01:53;Endereço 105 - Contagem - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;LANCHONETE CANAL DO BARREIRO ;476
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 07:00:53;07:00:53;Endereço 105 - Contagem - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;LANCHONETE CANAL DO BARREIRO ;503
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:59:53;06:59:53;Endereço 106 - Contagem - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;LANCHONETE CANAL DO BARREIRO ;503
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:58:53;06:58:53;Endereço 106 - Contagem - Minas Gerais - Brasil;35 km/h;Ligado;TRACKING;LANCHONETE CANAL DO BARREIRO ;462
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:57:53;06:57:53;Endereço 107 - Contagem - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;DMA - LJ 29;518
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:56:53;06:56:53;Endereço 108 - Contagem - Minas Gerais - Brasil;30 km/h;Ligado;TRACKING;DMA - LJ 29;287
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:55:53;06:55:53;Endereço 109 - Contagem - Minas Gerais - Brasil;31 km/h;Ligado;TRACKING;DMA - LJ 29;453
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:54:53;06:54:53;Endereço 110 - Contagem - Minas Gerais - Brasil;30 km/h;Ligado;TRACKING;PADARIA PÃO BRASIL;171
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:53:53;06:53:53;Endereço 111 - Contagem - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;PADARIA PÃO BRASIL;93
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:52:53;06:52:53;Endereço 111 - Contagem - Minas Gerais - Brasil;26 km/h;Ligado;TRACKING;PADARIA PÃO BRASIL;197
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:51:53;06:51:53;Endereço 112 - Contagem - Minas Gerais - Brasil;27 km/h;Ligado;TRACKING;PADARIA PÃO BRASIL;432
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:50:53;06:50:53;Endereço 113 - Contagem - Minas Gerais - Brasil;30 km/h;Ligado;TRACKING;BEST BURGUE;541
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:49:53;06:49:53;Endereço 114 - Belo Horizonte - Minas Gerais - Brasil;17 km/h;Ligado;TRACKING;BEST BURGUE;163
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:48:53;06:48:53;Endereço 115 - Belo Horizonte - Minas Gerais - Brasil;18 km/h;Ligado;TRACKING;BEST BURGUE;57
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:47:53;06:47:53;Endereço 116 - Belo Horizonte - Minas Gerais - Brasil;26 km/h;Ligado;TRACKING;PANIFICADORA RAFAELA;219
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:46:53;06:46:53;Endereço 117 - Belo Horizonte - Minas Gerais - Brasil;29 km/h;Ligado;TRACKING;SUPERMERCADO PEJOAL;152
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:45:53;06:45:53;Endereço 118 - Belo Horizonte - Minas Gerais - Brasil;20 km/h;Ligado;TRACKING;DOCE SALGADOS;262
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:44:53;06:44:53;Endereço 119 - Belo Horizonte - Minas Gerais - Brasil;12 km/h;Ligado;TRACKING;DOCE SALGADOS;45
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:43:53;06:43:53;Endereço 119 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 09;7
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:42:53;06:42:53;Endereço 119 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 09;1
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:41:53;06:41:53;Endereço 119 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 09;9
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:40:53;06:40:53;Endereço 119 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 09;13
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 06:22:29;06:22:29;Endereço 119 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 09;13
+SUP-16A16;CECOTI - LOG CLAUDIO;30/11/26 00:22:29;00:22:29;Endereço 119 - Belo Horizonte - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 09;8
+SUP-17A17;CECOTI - LOG CLAUDIO;30/11/26 07:17:03;07:17:03;Endereço 120 - Divinópolis - Minas Gerais - Brasil;38 km/h;Ligado;TRACKING;STELA GUALBERTO ATELIE DE BOLOS E DOCES;487
+SUP-17A17;CECOTI - LOG CLAUDIO;30/11/26 07:16:03;07:16:03;Endereço 121 - Divinópolis - Minas Gerais - Brasil;34 km/h;Ligado;TRACKING;TATIANE FATIMA DA SILVA ;638
+SUP-17A17;CECOTI - LOG CLAUDIO;30/11/26 07:15:03;07:15:03;Endereço 122 - Divinópolis - Minas Gerais - Brasil;39 km/h;Ligado;TRACKING;RESTAURANTE LIBERDADE GOURMET;276
+SUP-17A17;CECOTI - LOG CLAUDIO;30/11/26 07:14:03;07:14:03;Endereço 123 - Divinópolis - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;VERDE E MEL;17
+SUP-17A17;CECOTI - LOG CLAUDIO;30/11/26 07:13:03;07:13:03;Endereço 124 - Divinópolis - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 03;28
+SUP-17A17;CECOTI - LOG CLAUDIO;30/11/26 07:12:03;07:12:03;Endereço 124 - Divinópolis - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 03;14
+SUP-17A17;CECOTI - LOG CLAUDIO;30/11/26 01:21:58;01:21:58;Endereço 124 - Divinópolis - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 03;9
+SUP-18A18;CECOTI - LOG CLAUDIO;30/11/26 07:02:29;07:02:29;Caldas - Minas Gerais - Brasil;65 km/h;Desligado;TRACKING IGN DESLIGADA;POSTO TREVO DE CALDAS;400
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:10:09;07:10:09;Endereço 125 - Pirapora - Minas Gerais - Brasil;24 km/h;Ligado;TRACKING;Residência Pessoa 11;31
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:09:19;07:09:19;Endereço 125 - Pirapora - Minas Gerais - Brasil;12 km/h;Ligado;TRACKING;BRETAS  LJ 622;179
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:08:29;07:08:29;Endereço 125 - Pirapora - Minas Gerais - Brasil;34 km/h;Ligado;TRACKING;PADARIA SÃO JOSÉ;414
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:07:39;07:07:39;Endereço 126 - Pirapora - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;PADARIA PÃO GOSTOSO;265
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:06:49;07:06:49;Endereço 127 - Pirapora - Minas Gerais - Brasil;37 km/h;Ligado;TRACKING;GUGAS BAR E PIZZARIA;302
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:05:59;07:05:59;Endereço 128 - Pirapora - Minas Gerais - Brasil;60 km/h;Ligado;TRACKING;ESPACO CLAREAR;324
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:05:09;07:05:09;Endereço 128 - Pirapora - Minas Gerais - Brasil;61 km/h;Ligado;TRACKING;HOTEL BARROSO, PIRAPORA;216
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:04:19;07:04:19;Endereço 129 - Pirapora - Minas Gerais - Brasil;61 km/h;Ligado;TRACKING;PANIFICADORA REIS ;302
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:03:29;07:03:29;Endereço 130 - Pirapora - Minas Gerais - Brasil;15 km/h;Ligado;TRACKING;SORVETERIA PIMPOLHO;399
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:02:39;07:02:39;Endereço 131 - Pirapora - Minas Gerais - Brasil;35 km/h;Ligado;TRACKING;SORVETERIA PIMPOLHO;130
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:01:49;07:01:49;Endereço 132 - Pirapora - Minas Gerais - Brasil;14 km/h;Ligado;TRACKING;ESTAÇÃO LANCHES;58
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:00:59;07:00:59;Endereço 133 - Pirapora - Minas Gerais - Brasil;45 km/h;Ligado;TRACKING;SORVETERIA PIMPOLHO;148
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 07:00:09;07:00:09;Endereço 134 - Pirapora - Minas Gerais - Brasil;54 km/h;Ligado;TRACKING;FARIA E TELES;393
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 06:59:19;06:59:19;Endereço 128 - Pirapora - Minas Gerais - Brasil;58 km/h;Ligado;TRACKING;VOVÓ FORMIGA;201
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 06:58:29;06:58:29;Endereço 128 - Pirapora - Minas Gerais - Brasil;53 km/h;Ligado;TRACKING;HOTEL BARROSO, PIRAPORA;421
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 06:57:39;06:57:39;Endereço 128 - Pirapora - Minas Gerais - Brasil;39 km/h;Ligado;TRACKING;GUGAS BAR E PIZZARIA;390
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 06:56:49;06:56:49;Endereço 127 - Pirapora - Minas Gerais - Brasil;50 km/h;Ligado;TRACKING;PADARIA PÃO GOSTOSO;154
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 06:55:59;06:55:59;Endereço 135 - Pirapora - Minas Gerais - Brasil;34 km/h;Ligado;TRACKING;PADARIA SÃO JOSÉ;414
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 06:55:09;06:55:09;Endereço 136 - Pirapora - Minas Gerais - Brasil;30 km/h;Ligado;TRACKING;BRETAS  LJ 622;165
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 06:54:19;06:54:19;Endereço 125 - Pirapora - Minas Gerais - Brasil;14 km/h;Ligado;TRACKING;Residência Pessoa 11;41
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 06:53:29;06:53:29;Endereço 137 - Pirapora - Minas Gerais - Brasil;0 km/h;Ligado;TRACKING;Residência Pessoa 11;24
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 06:22:13;06:22:13;Endereço 137 - Pirapora - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 11;16
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 05:22:13;05:22:13;Endereço 137 - Pirapora - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 11;13
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 04:22:13;04:22:13;Endereço 125 - Pirapora - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 11;6
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 03:22:13;03:22:13;Endereço 125 - Pirapora - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 11;9
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 02:22:13;02:22:13;Endereço 137 - Pirapora - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 11;15
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 01:22:13;01:22:13;Endereço 137 - Pirapora - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 11;20
+SUP-19A19;CECOTI - LOG CLAUDIO;30/11/26 00:22:13;00:22:13;Endereço 125 - Pirapora - Minas Gerais - Brasil;0 km/h;Desligado;TRACKING IGN DESLIGADA;Residência Pessoa 11;9

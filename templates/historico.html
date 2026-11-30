@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Histórico{% endblock %}
 {% block conteudo %}
-<div class="cabecalho"><div><div class="sub">Operação</div><h1>Histórico da Mensagem do dia</h1></div></div>
+<div class="cabecalho"><div><div class="sub">Operação</div><h1>Histórico</h1></div>
+  <nav class="abas" aria-label="Tipo de mensagem" style="display:flex; gap:4px; background:var(--soft); padding:4px; border-radius:12px">
+    <a href="/historico" style="padding:9px 14px; border-radius:9px; text-decoration:none; font-size:13px; {{ 'background:#fff; font-weight:700; color:var(--ink)' if tipo == 'carretas' else 'color:#475569' }}">Carretas</a>
+    <a href="/historico?tipo=supervisores" style="padding:9px 14px; border-radius:9px; text-decoration:none; font-size:13px; {{ 'background:#fff; font-weight:700; color:var(--ink)' if tipo == 'supervisores' else 'color:#475569' }}">Supervisores</a>
+  </nav></div>
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Mensagens salvas</h2><p>Cada envio de planilha da SS salva a mensagem do dia; as edições por placa também ficam registradas.</p></div></div>
   <div class="cartao-corpo tabela-box">
@@ -11,7 +15,7 @@
       <tr><td style="font-weight:700">{{ d.data.strftime('%d/%m/%Y') }}</td><td style="color:var(--muted)">{{ d.arquivo }}</td><td>{{ d.n_placas }}</td>
         <td>{% if d.n_editadas %}<span class="etiqueta roxa">{{ d.n_editadas }} editada{{ 's' if d.n_editadas > 1 }}</span>{% else %}<span class="etiqueta">nenhuma</span>{% endif %}</td>
         <td style="color:var(--muted)">{{ d.atualizado_em }}{% if d.usuario %} · {{ d.usuario }}{% endif %}</td>
-        <td style="text-align:right"><a class="btn btn-pequeno" href="/historico/{{ d.data.isoformat() }}">Abrir</a></td></tr>
+        <td style="text-align:right"><a class="btn btn-pequeno" href="/historico/{{ d.data.isoformat() }}{{ '?tipo=supervisores' if tipo == 'supervisores' }}">Abrir</a></td></tr>
     {% endfor %}
     </tbody></table>
     {% else %}<p class="vazio">Ainda não há mensagens salvas. Envie a planilha da SS na Análise de rastreio.</p>{% endif %}

@@ -39,6 +39,26 @@ No primeiro login a troca de senha é obrigatória. Em **Configurações**, perf
 autorizados podem cadastrar usuários, liberar a permissão de cadastro, desativar
 acessos e gerar senhas temporárias.
 
+## Mensagem dos supervisores
+
+1. Em **Cadastros → Supervisores**, cadastre cada supervisor e vincule a placa do carro dele
+   (dá para trocar o supervisor de uma placa a qualquer momento).
+2. Envie a planilha da SS dos supervisores na **Análise de rastreio** e abra a aba
+   **Relatório dos supervisores**.
+
+A mensagem (`*Horário de saída dos Supervisores DD/MM/AAAA*`) traz só as placas vinculadas, na ordem
+da planilha, com o nome do vínculo: "Saída da residência as HH:MM.", "Está na residência." ou, em
+hotel/pousada, "Saída do Hotel X em Cidade UF as HH:MM.". Placa vinculada sem registros na planilha:
+"Está na residência.". Quando a planilha não mostra a saída, a linha sai "Em trânsito." com o alerta
+**Sem registro da saída: confira** — clique na placa e edite. Edições, Word e Histórico (aba
+Supervisores) funcionam como na mensagem das carretas.
+
+## Painel da viagem
+
+Aba da Análise de rastreio (planilhas da SS): por frota e por placa — velocidade máxima com mapa,
+faixa amarela/vermelha, excessos (pico e duração), alertas, km rodados, tempo em movimento e aviso
+de **GPS sem atualizar**; gráfico de velocidade × hora com marcadores clicáveis e filtros.
+
 ## Histórico, backup e lista de locais
 
 - **Histórico** (menu Operação): cada planilha da SS enviada salva a mensagem do dia, e cada edição

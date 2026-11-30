@@ -99,7 +99,7 @@
     <a href="/?aba=linha{{ q }}" class="{{ 'ativa' if aba == 'linha' }}">Linha do tempo</a>
     <a href="/?aba=paradas{{ q }}" class="{{ 'ativa' if aba == 'paradas' }}">Paradas sem POI</a>
   </nav>
-  {% if aba in ('supervisores', 'relatorio', 'linha', 'paradas') %}
+  {% if aba in ('relatorio', 'linha', 'paradas') or (aba == 'supervisores' and not sup) %}
   <form class="filtros" method="get" action="/">
     <input type="hidden" name="aba" value="{{ aba }}">
     {% if aba not in ('paradas', 'supervisores') %}<label>Placa<select name="placa">{% for p in placas %}<option value="{{ p }}" {{ 'selected' if p == placa_escolhida }}>{{ p }}</option>{% endfor %}</select></label>{% endif %}
@@ -151,7 +151,48 @@
   <div class="cartao-corpo"><textarea readonly aria-label="Mensagem completa">{{ texto_completo }}</textarea></div>
 </section>
 
+{% elif aba == 'supervisores' and sup %}
+<section class="cartao">
+  <div class="cartao-topo">
+    <div><h2>Horário de saída dos Supervisores · {{ sup.data_mensagem.strftime('%d/%m/%Y') }}</h2><p>Placas e nomes de <a href="/supervisores">Cadastros → Supervisores</a>. Clique numa placa para ajustar a linha.</p></div>
+    {% if docx_available %}<a class="btn" href="/download_word?tipo=supervisores">Word</a>{% endif %}
+  </div>
+  <div class="linhas">
+    {% for placa, linha in sup.linhas.items() %}
+    {% set editada = placa in sup_edicoes %}
+    <details class="placa-linha" id="sup-{{ placa }}" {{ 'open' if placa in sup.alertas and not editada }}>
+      <summary>
+        <span class="placa">{{ placa }}</span><strong>{{ sup.nomes[placa] }}</strong>
+        {% if placa in sup.alertas and not editada %}<span class="etiqueta ambar">Sem registro da saída: confira</span>{% endif %}
+        {% if placa in sup.sem_registros %}<span class="etiqueta" title="A placa não aparece na planilha">sem registros</span>{% endif %}
+        <span class="texto">{{ sup_edicoes[placa] if editada else linha }}</span>
+        <span class="acoes-linha">
+          {% if editada %}<span class="etiqueta roxa">editada</span>{% endif %}
+          {% if posicoes and placa in posicoes %}<a class="mapa" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ posicoes[placa][0] }},{{ posicoes[placa][1] }}">mapa</a>{% endif %}
+          <span class="lapis" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
+        </span>
+      </summary>
+      <form class="editor" method="post" action="/mensagem/editar">{{ csrf_input() }}
+        <input type="hidden" name="placa" value="{{ placa }}"><input type="hidden" name="tipo" value="supervisores">
+        {% if placa in sup.alertas %}<p class="dica">{{ sup.alertas[placa] }}</p>{% endif %}
+        <label class="campo" for="sup-texto-{{ placa }}">Linha de {{ placa }} {{ sup.nomes[placa] }}</label>
+        <textarea id="sup-texto-{{ placa }}" name="texto">{{ sup_edicoes[placa] if editada else linha }}</textarea>
+        <div style="display:flex; flex-wrap:wrap; gap:8px">
+          <button class="btn btn-primario" type="submit" name="acao" value="salvar">Salvar</button>
+          {% if editada %}<button class="btn" type="submit" name="acao" value="restaurar" formnovalidate>Voltar ao original</button>{% endif %}
+        </div>
+      </form>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+<section class="cartao completa">
+  <div class="cartao-topo"><div><h2>Mensagem completa</h2><p>Já com as suas edições. Selecione o texto para colar no grupo.</p></div></div>
+  <div class="cartao-corpo"><textarea readonly aria-label="Mensagem completa dos supervisores">{{ sup_texto }}</textarea></div>
+</section>
+
 {% elif aba == 'supervisores' %}
+{% if resultado %}<div class="aviso aviso-warning">Nenhuma placa desta planilha está vinculada a um supervisor. Vincule em <a href="/supervisores">Cadastros → Supervisores</a> para gerar a mensagem dos supervisores.</div>{% endif %}
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Relatório dos supervisores</h2><p>Um parágrafo por placa. Os nomes vêm de <a href="/supervisores">Cadastros → Supervisores</a>.</p></div>
     {% if docx_available %}<a class="btn" href="/download_word?tipo=supervisores">Word</a>{% endif %}</div>
