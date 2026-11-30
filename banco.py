@@ -96,6 +96,7 @@ def init_db() -> None:
         conn.commit()
     finally:
         conn.close()
+    aplicar_pedido_de_redefinicao()
 
 
 def criar_admin_inicial_se_necessario(conn: sqlite3.Connection) -> None:
@@ -131,6 +132,68 @@ def criar_admin_inicial_se_necessario(conn: sqlite3.Connection) -> None:
             "\n  Troque a senha no primeiro acesso."
             "\n" + "=" * 60 + "\n"
         )
+
+
+ARQUIVOS_PEDIDO_REDEFINICAO = ("redefinir_senha.txt", "redefinir_senha.txt.txt")
+ARQUIVO_RESULTADO_REDEFINICAO = "redefinir_senha_resultado.txt"
+
+
+def _ler_texto_local(caminho: str) -> str:
+    dados = open(caminho, "rb").read()
+    for encoding in ("utf-8-sig", "cp1252"):
+        try:
+            return dados.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return ""
+
+
+def aplicar_pedido_de_redefinicao() -> None:
+    """Recuperação de acesso pelo computador onde o sistema roda: se existir
+    `redefinir_senha.txt` (com o nome do usuário) na pasta do programa, a senha
+    desse usuário vira uma senha temporária, exibida no console e salva em
+    `senha_inicial_admin.txt`; a troca é obrigatória no próximo login.
+    Só quem tem acesso à pasta do programa consegue usar (o mesmo acesso que já
+    permite mexer no banco)."""
+    pasta = data_dir()
+    pedido = next((os.path.join(pasta, n) for n in ARQUIVOS_PEDIDO_REDEFINICAO if os.path.exists(os.path.join(pasta, n))), None)
+    if pedido is None:
+        return
+    nome = next((linha.strip() for linha in _ler_texto_local(pedido).splitlines() if linha.strip()), "")
+    try:
+        os.unlink(pedido)
+    except OSError:
+        pass
+
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT id, nome FROM usuarios WHERE nome = ? COLLATE NOCASE", (nome,)).fetchone() if nome else None
+        if row is None:
+            with open(os.path.join(pasta, ARQUIVO_RESULTADO_REDEFINICAO), "w", encoding="utf-8") as fh:
+                fh.write(f"Usuário '{nome}' não encontrado. Nenhuma senha foi alterada.\n"
+                         "Escreva no arquivo redefinir_senha.txt o nome exatamente como é usado no login.\n")
+            print(f"[Recuperação de acesso] Usuário '{nome}' não encontrado; nada foi alterado.")
+            return
+        senha = seguranca.gerar_senha_temporaria()
+        conn.execute("UPDATE usuarios SET senha_hash = ?, deve_trocar_senha = 1, ativo = 1 WHERE id = ?",
+                     (generate_password_hash(senha), row["id"]))
+        conn.commit()
+    finally:
+        conn.close()
+
+    caminho = os.path.join(pasta, ARQUIVO_SENHA_INICIAL)
+    fd = os.open(caminho, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(f"Usuario: {row['nome']}\nSenha temporaria: {senha}\n")
+    resultado = os.path.join(pasta, ARQUIVO_RESULTADO_REDEFINICAO)
+    if os.path.exists(resultado):
+        os.unlink(resultado)
+    print("\n" + "=" * 60 +
+          f"\n  Senha de {row['nome']} redefinida."
+          f"\n  Senha temporária: {senha}"
+          f"\n  (também salva em {caminho})"
+          "\n  Troque a senha no próximo acesso."
+          "\n" + "=" * 60 + "\n")
 
 
 def forcar_troca_de_senha_padrao_legada(conn: sqlite3.Connection) -> None:

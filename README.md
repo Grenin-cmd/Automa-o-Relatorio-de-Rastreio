@@ -39,6 +39,20 @@ No primeiro login a troca de senha é obrigatória. Em **Configurações**, perf
 autorizados podem cadastrar usuários, liberar a permissão de cadastro, desativar
 acessos e gerar senhas temporárias.
 
+## Esqueci a senha
+
+No computador onde o sistema roda:
+
+1. Feche o programa.
+2. Na pasta do programa (onde fica o `poi_store.db`), crie um arquivo `redefinir_senha.txt`
+   contendo só o nome do usuário (ex.: `Victor`).
+3. Abra o programa. A senha temporária aparece na janela do console e fica salva em
+   `senha_inicial_admin.txt`. O arquivo do pedido é apagado sozinho.
+4. Entre com a senha temporária e defina a nova.
+
+Se o nome não existir, nada muda e o motivo fica em `redefinir_senha_resultado.txt`.
+Um administrador também pode usar **Usuários → Redefinir senha** para outra pessoa.
+
 ## Variáveis de ambiente
 
 | Variável | Para que serve |
