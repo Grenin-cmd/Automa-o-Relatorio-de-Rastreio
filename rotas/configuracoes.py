@@ -54,6 +54,51 @@ def enviar_locais():
     return redirect(url_for("configuracoes.pois"))
 
 
+@bp.route("/supervisores", methods=["GET", "POST"])
+@login_required
+def supervisores():
+    import banco
+    if request.method == "POST":
+        acao = request.form.get("acao")
+        try:
+            if acao == "novo_supervisor":
+                banco.salvar_supervisor(request.form.get("nome", ""))
+                flash("Supervisor cadastrado.", "success")
+            elif acao == "renomear":
+                banco.salvar_supervisor(request.form.get("nome", ""), request.form.get("supervisor_id"))
+                flash("Nome atualizado.", "success")
+            elif acao == "excluir_supervisor":
+                banco.excluir_supervisor(request.form.get("supervisor_id", ""))
+                flash("Supervisor excluído; os veículos dele ficaram sem supervisor.", "success")
+            elif acao == "vincular":
+                placa = request.form.get("placa", "")
+                banco.vincular_placa(placa, request.form.get("supervisor_id", ""))
+                flash(f"{placa.upper()} vinculada.", "success")
+            elif acao == "desvincular":
+                banco.desvincular_placa(request.form.get("placa", ""))
+                flash("Veículo desvinculado.", "success")
+        except ValueError as erro:
+            flash(str(erro), "danger")
+        return redirect(url_for("configuracoes.supervisores"))
+
+    lista = banco.listar_supervisores()
+    vinculadas = {p for s in lista for p in s["placas"]}
+    placas_planilha = []
+    from rotas.analise import arquivo_atual
+    caminho = arquivo_atual()
+    if caminho:
+        try:
+            from arquivos import carregar_arquivo
+            from utils import resolver_coluna
+            df = carregar_arquivo(caminho)
+            col = resolver_coluna(df, ["Placa", "placa", "plate"])
+            placas_planilha = sorted({" ".join(str(p).split()).upper() for p in df[col].dropna()})
+        except Exception:
+            placas_planilha = []
+    return render_template("supervisores.html", supervisores=lista, total_vinculos=len(vinculadas),
+                           placas_planilha=placas_planilha, sem_supervisor=[p for p in placas_planilha if p not in vinculadas])
+
+
 @bp.route("/regras")
 @login_required
 def regras():

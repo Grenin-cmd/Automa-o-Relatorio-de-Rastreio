@@ -95,6 +95,7 @@ def init_db() -> None:
 
         criar_admin_inicial_se_necessario(conn)
         forcar_troca_de_senha_padrao_legada(conn)
+        _criar_tabelas_supervisores(conn)
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS historico_mensagens (
@@ -410,3 +411,104 @@ def obter_historico(data_iso: str) -> dict[str, Any] | None:
     finally:
         conn.close()
     return _historico_de(row) if row else None
+
+
+# ---------------------------------------------------------------------------
+# Supervisores e vínculo supervisor ↔ veículo
+# ---------------------------------------------------------------------------
+def _criar_tabelas_supervisores(conn: sqlite3.Connection) -> None:
+    conn.execute("CREATE TABLE IF NOT EXISTS supervisores (id TEXT PRIMARY KEY, nome TEXT NOT NULL UNIQUE COLLATE NOCASE)")
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS vinculos_supervisor (placa TEXT PRIMARY KEY, "
+        "supervisor_id TEXT NOT NULL REFERENCES supervisores(id) ON DELETE CASCADE, atualizado_em TEXT NOT NULL)"
+    )
+
+
+def _placa(placa: str) -> str:
+    return " ".join(str(placa).split()).upper()
+
+
+def salvar_supervisor(nome: str, supervisor_id: str | None = None) -> str:
+    nome = " ".join(str(nome).split())
+    if not nome:
+        raise ValueError("Informe o nome do supervisor.")
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        try:
+            if supervisor_id:
+                conn.execute("UPDATE supervisores SET nome = ? WHERE id = ?", (nome, supervisor_id))
+            else:
+                supervisor_id = uuid.uuid4().hex
+                conn.execute("INSERT INTO supervisores (id, nome) VALUES (?, ?)", (supervisor_id, nome))
+        except sqlite3.IntegrityError:
+            raise ValueError(f"Já existe um supervisor chamado {nome}.") from None
+        conn.commit()
+    finally:
+        conn.close()
+    return supervisor_id
+
+
+def excluir_supervisor(supervisor_id: str) -> None:
+    conn = get_connection()
+    try:
+        conn.execute("DELETE FROM vinculos_supervisor WHERE supervisor_id = ?", (supervisor_id,))
+        conn.execute("DELETE FROM supervisores WHERE id = ?", (supervisor_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def vincular_placa(placa: str, supervisor_id: str) -> None:
+    """Liga a placa ao supervisor (substitui o vínculo anterior, se houver)."""
+    placa = _placa(placa)
+    if not placa:
+        raise ValueError("Informe a placa.")
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        if conn.execute("SELECT 1 FROM supervisores WHERE id = ?", (supervisor_id,)).fetchone() is None:
+            raise ValueError("Supervisor não encontrado.")
+        conn.execute(
+            "INSERT INTO vinculos_supervisor (placa, supervisor_id, atualizado_em) VALUES (?, ?, ?)"
+            " ON CONFLICT(placa) DO UPDATE SET supervisor_id = excluded.supervisor_id, atualizado_em = excluded.atualizado_em",
+            (placa, supervisor_id, datetime.now().strftime("%Y-%m-%d %H:%M")),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def desvincular_placa(placa: str) -> None:
+    conn = get_connection()
+    try:
+        conn.execute("DELETE FROM vinculos_supervisor WHERE placa = ?", (_placa(placa),))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def listar_supervisores() -> list[dict[str, Any]]:
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        sups = [dict(r) for r in conn.execute("SELECT id, nome FROM supervisores ORDER BY nome COLLATE NOCASE")]
+        vinc = conn.execute("SELECT placa, supervisor_id, atualizado_em FROM vinculos_supervisor ORDER BY placa").fetchall()
+    finally:
+        conn.close()
+    for s in sups:
+        s["placas"] = [v["placa"] for v in vinc if v["supervisor_id"] == s["id"]]
+        s["vinculos"] = [dict(v) for v in vinc if v["supervisor_id"] == s["id"]]
+    return sups
+
+
+def nomes_por_placa() -> dict[str, str]:
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        rows = conn.execute(
+            "SELECT v.placa, s.nome FROM vinculos_supervisor v JOIN supervisores s ON s.id = v.supervisor_id"
+        ).fetchall()
+    finally:
+        conn.close()
+    return {r["placa"]: r["nome"] for r in rows}

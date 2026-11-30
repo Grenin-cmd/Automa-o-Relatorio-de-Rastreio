@@ -1,0 +1,120 @@
+import io
+import uuid
+from pathlib import Path
+
+
+import banco
+from analise import formatar_linha_resumo
+from mensagem_saidas.leitura import ler_exportacao_ss
+from mensagem_saidas.painel import painel_frota, painel_placa, tipo_evento
+from tests.helpers_web import cliente_logado, token
+
+FIX = Path(__file__).parent / "fixtures" / "ss"
+D1, D2 = FIX / "historico_2026-11-26.csv", FIX / "historico_completo_2026-11-27.csv"
+
+
+# ------------------------------------------------------------ painel
+def test_tipo_evento():
+    assert tipo_evento("FAIXA AMARELA") == "amarela"
+    assert tipo_evento("FAIXA VERMELHA") == "vermelha"
+    assert tipo_evento("EXCESSO VELOCIDADE NO SECO") == "excesso_inicio"
+    assert tipo_evento("RETORNOU VELOCIDADE MÁXIMA NO SECO") == "excesso_fim"
+    assert tipo_evento("FURTO DE COMBUSTIVEL DETECTADO") == "alerta"
+    assert tipo_evento("TRACKING") is None
+
+
+def test_painel_frota_tem_uma_linha_por_placa_com_os_numeros():
+    df = ler_exportacao_ss(str(D2))
+    frota = painel_frota(df)
+    assert [l["placa"] for l in frota] == sorted(df.placa.unique())
+    hdi = next(l for l in frota if l["placa"] == "PLA-0A02")
+    assert hdi["vel_max"] == df[df.placa == "PLA-0A02"].velocidade_kmh.max()
+    assert hdi["n_amarela"] == int(((df.placa == "PLA-0A02") & (df.evento == "FAIXA AMARELA")).sum())
+    assert hdi["km"] > 100  # Cláudio → Uberlândia
+
+
+def test_painel_placa_pico_eventos_e_links():
+    df = ler_exportacao_ss(str(D2))
+    p = painel_placa(df, "PLA-0A02")
+    regs = df[df.placa == "PLA-0A02"]
+    assert p["pico"]["velocidade"] == regs.velocidade_kmh.max()
+    assert p["pico"]["link"].startswith("https://www.google.com/maps/search/?api=1&query=-")
+    assert len(p["serie"]) == len(regs)
+    tipos = {e["tipo"] for e in p["eventos"]}
+    assert "amarela" in tipos and "excesso" in tipos
+    excesso = next(e for e in p["eventos"] if e["tipo"] == "excesso")
+    assert excesso["velocidade"] >= 90 and excesso["duracao_s"] >= 0
+    assert p["contagens"]["amarela"] == int((regs.evento == "FAIXA AMARELA").sum())
+
+
+def test_painel_sem_coordenadas_usa_endereco_no_link():
+    df = ler_exportacao_ss(str(D1))
+    p = painel_placa(df, "PLA-0A02")
+    assert "query=" in p["pico"]["link"] and "Minas" in p["pico"]["link"].replace("+", " ").replace("%20", " ")
+    assert p["km"] is None
+
+
+def _enviar(c, arquivo):
+    return c.post("/", data={"csrf_token": token(c, "/"), "arquivo": (io.BytesIO(Path(arquivo).read_bytes()), Path(arquivo).name)},
+                  content_type="multipart/form-data")
+
+
+def test_aba_painel_responde_para_frota_e_placa():
+    c = cliente_logado()
+    _enviar(c, D2)
+    frota = c.get("/?aba=painel").get_data(as_text=True)
+    assert "Painel da viagem" in frota and "PLA-0A02" in frota
+    placa = c.get("/?aba=painel&placa=PLA-0A02").get_data(as_text=True)
+    assert "Velocidade máxima" in placa and "dadosPainel" in placa
+
+
+# ------------------------------------------------------------ supervisores
+def test_cadastro_e_troca_de_vinculo():
+    a = banco.salvar_supervisor(f"Leandro {uuid.uuid4().hex[:4]}")
+    b = banco.salvar_supervisor(f"Marcos {uuid.uuid4().hex[:4]}")
+    placa = f"T{uuid.uuid4().hex[:3].upper()}-1A11"
+    banco.vincular_placa(placa.lower(), a)
+    assert banco.nomes_por_placa()[placa].startswith("Leandro")
+    banco.vincular_placa(placa, b)                       # troca de supervisor
+    assert banco.nomes_por_placa()[placa].startswith("Marcos")
+    assert placa in next(s for s in banco.listar_supervisores() if s["id"] == b)["placas"]
+    banco.desvincular_placa(placa)
+    assert placa not in banco.nomes_por_placa()
+    banco.excluir_supervisor(a)
+    assert all(s["id"] != a for s in banco.listar_supervisores())
+
+
+def test_tela_de_supervisores():
+    c = cliente_logado()
+    nome = f"Supervisor {uuid.uuid4().hex[:4]}"
+    r = c.post("/supervisores", data={"csrf_token": token(c, "/supervisores"), "acao": "novo_supervisor", "nome": nome})
+    assert r.status_code == 302
+    sid = next(s["id"] for s in banco.listar_supervisores() if s["nome"] == nome)
+    c.post("/supervisores", data={"csrf_token": token(c, "/supervisores"), "acao": "vincular", "placa": "UJH-7898", "supervisor_id": sid})
+    html = c.get("/supervisores").get_data(as_text=True)
+    assert nome in html and "UJH-7898" in html and "Supervisores" in html
+
+
+# ------------------------------------------------------------ relatório dos supervisores
+def test_residencia_com_nome_do_vinculo():
+    assert formatar_linha_resumo("UJH-7898", "Está em Residência do Leandro em Cláudio MG desde 05:00.", "Leandro") == \
+        "UJH-7898 Leandro: Está na residência."
+    assert formatar_linha_resumo("UJH-7898", "Chegou no Residência do Leandro às 22:00 e saiu às 05:12.", "Leandro") == \
+        "UJH-7898 Leandro: Saída da residência as 05:12."
+
+
+def test_relatorio_dos_supervisores_aparece_para_planilha_da_ss_e_usa_vinculo():
+    sid = banco.salvar_supervisor("Fulano Vinculado")
+    banco.vincular_placa("PLA-0A01", sid)
+    c = cliente_logado()
+    _enviar(c, D2)
+    html = c.get("/?aba=supervisores").get_data(as_text=True)
+    assert "Relatório dos supervisores" in html and "PLA-0A01 Fulano Vinculado" in html
+    banco.desvincular_placa("PLA-0A01")
+
+
+def test_gps_travado_e_sinalizado():
+    df = ler_exportacao_ss(str(D2))
+    frota = {l["placa"]: l for l in painel_frota(df)}
+    assert frota["PLA-0A06"]["gps_sem_atualizar"] is True     # andou 37 min com a mesma coordenada
+    assert frota["PLA-0A02"]["gps_sem_atualizar"] is False

@@ -17,12 +17,13 @@ from mensagem_saidas import unidades
 from mensagem_saidas.leitura import ler_exportacao_ss
 from mensagem_saidas.regras import montar_mensagem, montar_texto
 from arquivos import carregar_arquivo, salvar_upload
-from banco import get_regras_ativas, get_saved_pois, salvar_historico, save_saved_pois
+from banco import get_regras_ativas, get_saved_pois, nomes_por_placa, salvar_historico, save_saved_pois
+from mensagem_saidas.painel import painel_frota, painel_placa
 from rotas.comum import agente_ia, cleanup_cached_file, login_required, usuario_atual
 from utils import resolver_coluna
 
 
-ABAS = ("mensagem", "resumo", "relatorio", "linha", "paradas")
+ABAS = ("mensagem", "supervisores", "painel", "relatorio", "linha", "paradas")
 _MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 
 
@@ -63,6 +64,16 @@ def _pois_ajustados(raio: float) -> list[dict]:
         copia["raio_metros"] = max(raio_orig, raio)
         ajustados.append(copia)
     return ajustados
+
+
+def _painel_json(p: dict) -> dict:
+    """Dados do gráfico interativo (só tipos simples, para ir no HTML)."""
+    return {
+        "serie": p["serie"],
+        "eventos": [{"tipo": e["tipo"], "t": e["hora"].strftime("%Y-%m-%dT%H:%M:%S"), "hora": e["hora"].strftime("%d/%m %H:%M"),
+                     "v": e["velocidade"], "local": e["local"], "link": e["link"], "duracao_s": e["duracao_s"]} for e in p["eventos"]],
+        "pico": {"t": p["pico"]["hora"].strftime("%Y-%m-%dT%H:%M:%S"), "v": p["pico"]["velocidade"]},
+    }
 
 
 def _data_extenso(d) -> str:
@@ -115,7 +126,9 @@ def index():
     if erro_locais:
         flash(erro_locais, "warning")
     aba = request.args.get("aba") or ("mensagem" if resultado else "relatorio")
-    if aba not in ABAS or (aba == "mensagem" and not resultado) or (aba == "resumo" and resultado):
+    if aba == "resumo":  # endereço antigo
+        aba = "supervisores"
+    if aba not in ABAS or (aba in ("mensagem", "painel") and not resultado):
         aba = "relatorio"
     try:
         raio = float(request.args.get("raio", 200) or 200)
@@ -131,7 +144,8 @@ def index():
         cleanup_cached_file()
         return redirect(url_for("analise.index"))
 
-    placa = request.args.get("placa") or (placas[0] if placas else "")
+    placa_pedida = request.args.get("placa", "")
+    placa = placa_pedida or (placas[0] if placas else "")
     contexto.update(aba=aba, resultado=resultado, placas=placas, placa_escolhida=placa, raio=raio)
     if resultado and resultado.data_mensagem:
         contexto["data_extenso"] = _data_extenso(resultado.data_mensagem)
@@ -141,11 +155,19 @@ def index():
             edicoes = session.get("mensagem_edicoes", {})
             contexto.update(edicoes=edicoes, texto_completo=texto_mensagem(resultado),
                             posicoes=obter_posicoes_placas(df_full))
-        elif aba == "resumo":
-            # Planilhas que não são da SS: o resumo geral antigo (com IA, mapa e Word) continua disponível.
+        elif aba == "painel":
+            df_ss = ler_exportacao_ss(caminho)
+            if placa_pedida and placa_pedida in set(df_ss["placa"]):
+                contexto["painel"] = painel_placa(df_ss, placa_pedida)
+                contexto["painel_json"] = _painel_json(contexto["painel"])
+            else:
+                contexto["frota"] = painel_frota(df_ss)
+        elif aba == "supervisores":
+            # Relatório dos supervisores (antigo Resumo geral): nomes vêm do vínculo supervisor ↔ veículo.
             regras = get_regras_ativas()
             refinar = (lambda texto: agente_ia.refinar_relatorio(texto, regras)) if agente_ia else None
-            resumo = gerar_resumo_geral_placas(df_full, _pois_ajustados(raio), raio_tolerancia_m=raio, refinar=refinar)
+            resumo = gerar_resumo_geral_placas(df_full, _pois_ajustados(raio), raio_tolerancia_m=raio, refinar=refinar,
+                                               nomes_por_placa=nomes_por_placa())
             session["word_summary"] = resumo
             contexto.update(resumo_linhas=[l for l in resumo.split("\n\n") if l.strip()], posicoes=obter_posicoes_placas(df_full))
         elif aba == "relatorio" and placa:
@@ -166,7 +188,7 @@ def index():
 @login_required
 def download_word():
     resultado = resultado_mensagem(arquivo_atual())
-    if resultado is not None and resultado.data_mensagem:
+    if request.args.get("tipo") != "supervisores" and resultado is not None and resultado.data_mensagem:
         texto, nome = texto_mensagem(resultado), f"mensagem_saidas_{resultado.data_mensagem:%d-%m-%Y}.docx"
     elif session.get("word_summary") and arquivo_atual():
         texto, nome = session["word_summary"], "resumo_geral_frotas.docx"

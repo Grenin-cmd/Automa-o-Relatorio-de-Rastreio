@@ -283,6 +283,7 @@ def gerar_resumo_geral_placas(
     pois: list[dict[str, object]],
     raio_tolerancia_m: float = 200.0,
     refinar: Callable[[str], str] | None = None,
+    nomes_por_placa: dict[str, str] | None = None,
 ) -> str:
     """Gera um parágrafo por placa. `refinar`, se informado, recebe o texto
     bruto e devolve a versão refinada (ex: pela IA com as regras ativas)."""
@@ -330,8 +331,8 @@ def gerar_resumo_geral_placas(
         if not report_body:
             report_body = "Nenhum evento relevante detectado."
 
-        nome = ""
-        if nome_col:
+        nome = (nomes_por_placa or {}).get(" ".join(str(placa).split()).upper(), "")
+        if not nome and nome_col:
             nomes = subset[nome_col].dropna().astype(str).str.strip()
             nomes = nomes[~nomes.str.lower().isin({"", "nan", "none", "null"})]
             if not nomes.empty:

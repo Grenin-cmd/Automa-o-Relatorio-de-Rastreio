@@ -90,15 +90,9 @@ def test_auditoria_no_novo_layout():
     assert "Meu perfil" in html and "Auditoria de roteiro" in html
 
 
-def test_planilha_generica_tem_resumo_geral_e_word():
+def test_planilha_generica_tem_relatorio_dos_supervisores_e_word():
     c = cliente_logado()
     _enviar(c, RAIZ / "test_rastreio.csv")
-    html = c.get("/?aba=resumo").get_data(as_text=True)
-    assert "Resumo geral" in html and "ABC1234" in html
-    assert c.get("/download_word").status_code == 200
-
-
-def test_planilha_da_ss_nao_mostra_resumo_geral():
-    c = cliente_logado()
-    _enviar(c, FIX / "historico_completo_2026-11-27.csv")
-    assert "aba=resumo" not in c.get("/?aba=mensagem").get_data(as_text=True)
+    html = c.get("/?aba=supervisores").get_data(as_text=True)
+    assert "Relatório dos supervisores" in html and "ABC1234" in html
+    assert c.get("/download_word?tipo=supervisores").status_code == 200
