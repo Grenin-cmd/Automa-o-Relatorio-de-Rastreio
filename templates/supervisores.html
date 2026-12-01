@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Supervisores{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><div><div class="sub">Cadastros</div><h1>Supervisores</h1></div>
+  <span class="etiqueta">{{ supervisores|length }} supervisor(es) · {{ total_vinculos }} veículo(s) vinculado(s)</span></div>
+<div class="grade" style="grid-template-columns: minmax(0, 1fr) minmax(0, 2fr)">
+ <div style="display:flex; flex-direction:column; gap:18px; min-width:0">
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Vincular veículo</h2><p>Se a placa já for de outro supervisor, ela passa para o escolhido.</p></div></div>
+    <form class="cartao-corpo" method="post" action="/supervisores" style="display:flex; flex-direction:column; gap:12px">{{ csrf_input() }}
+      <input type="hidden" name="acao" value="vincular">
+      <div><label class="campo" for="placa">Placa</label><input id="placa" type="text" name="placa" list="placas-planilha" placeholder="Ex.: UJH-7898" required></div>
+      <div><label class="campo" for="supervisor_id">Supervisor</label>
+        <select id="supervisor_id" name="supervisor_id" required>{% for s in supervisores %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></div>
+      <button class="btn btn-primario" type="submit" {{ 'disabled' if not supervisores }}>Vincular</button>
+      <datalist id="placas-planilha">{% for p in placas_planilha %}<option value="{{ p }}">{% endfor %}</datalist>
+    </form>
+  </section>
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Novo supervisor</h2></div></div>
+    <form class="cartao-corpo" method="post" action="/supervisores" style="display:flex; flex-direction:column; gap:12px">{{ csrf_input() }}
+      <input type="hidden" name="acao" value="novo_supervisor">
+      <div><label class="campo" for="nome">Nome (como aparece no relatório)</label><input id="nome" type="text" name="nome" required placeholder="Ex.: Leandro"></div>
+      <button class="btn btn-escuro" type="submit">Cadastrar supervisor</button>
+    </form>
+  </section>
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Importar de uma mensagem</h2><p>Cole uma mensagem dos supervisores já enviada no grupo: cada linha "PLACA Nome: ..." cadastra o supervisor e vincula a placa.</p></div></div>
+    <form class="cartao-corpo" method="post" action="/supervisores" style="display:flex; flex-direction:column; gap:12px">{{ csrf_input() }}
+      <input type="hidden" name="acao" value="importar_mensagem">
+      <label class="campo" for="mensagem">Mensagem</label>
+      <textarea id="mensagem" name="mensagem" rows="6" required placeholder="UJH-7898 Leandro: Saída da residência as 06:10."></textarea>
+      <button class="btn btn-escuro" type="submit">Importar</button>
+    </form>
+  </section>
+  {% if sem_supervisor %}
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Placas da planilha sem supervisor</h2><p>Da planilha carregada na Análise de rastreio.</p></div></div>
+    <div class="cartao-corpo" style="display:flex; flex-wrap:wrap; gap:6px">{% for p in sem_supervisor %}<span class="placa">{{ p }}</span>{% endfor %}</div>
+  </section>
+  {% endif %}
+ </div>
+ <div style="display:flex; flex-direction:column; gap:18px; min-width:0">
+  {% for s in supervisores %}
+  <section class="cartao">
+    <div class="cartao-topo">
+      <form method="post" action="/supervisores" style="display:flex; gap:8px; align-items:center; flex:1 1 260px">{{ csrf_input() }}
+        <input type="hidden" name="acao" value="renomear"><input type="hidden" name="supervisor_id" value="{{ s.id }}">
+        <span class="avatar" style="background:var(--accent)">{{ s.nome[:1]|upper }}</span>
+        <input type="text" name="nome" value="{{ s.nome }}" aria-label="Nome do supervisor" style="max-width:260px; font-weight:700">
+        <button class="btn btn-pequeno" type="submit">Renomear</button>
+      </form>
+      <form method="post" action="/supervisores" data-nome="{{ s.nome }}" onsubmit="return confirm('Excluir ' + this.dataset.nome + ' e desvincular os veículos dele?')">{{ csrf_input() }}
+        <input type="hidden" name="acao" value="excluir_supervisor"><input type="hidden" name="supervisor_id" value="{{ s.id }}">
+        <button class="btn btn-perigo btn-pequeno" type="submit">Excluir</button></form>
+    </div>
+    <div class="cartao-corpo tabela-box">
+      {% if s.vinculos %}
+      <table><thead><tr><th>Placa</th><th>Trocar de supervisor</th><th>Desde</th><th></th></tr></thead><tbody>
+      {% for v in s.vinculos %}
+        <tr><td><span class="placa">{{ v.placa }}</span></td>
+          <td><form method="post" action="/supervisores">{{ csrf_input() }}<input type="hidden" name="acao" value="vincular"><input type="hidden" name="placa" value="{{ v.placa }}">
+            <select name="supervisor_id" aria-label="Supervisor de {{ v.placa }}" onchange="this.form.submit()">{% for o in supervisores %}<option value="{{ o.id }}" {{ 'selected' if o.id == s.id }}>{{ o.nome }}</option>{% endfor %}</select>
+            <noscript><button class="btn btn-pequeno" type="submit">Trocar</button></noscript></form></td>
+          <td class="dica">{{ v.atualizado_em[8:10] }}/{{ v.atualizado_em[5:7] }}/{{ v.atualizado_em[0:4] }} {{ v.atualizado_em[11:16] }}</td>
+          <td style="text-align:right"><form method="post" action="/supervisores">{{ csrf_input() }}<input type="hidden" name="acao" value="desvincular"><input type="hidden" name="placa" value="{{ v.placa }}"><button class="btn btn-pequeno" type="submit">Desvincular</button></form></td></tr>
+      {% endfor %}
+      </tbody></table>
+      {% else %}<p class="vazio" style="padding:8px 0">Nenhum veículo vinculado.</p>{% endif %}
+    </div>
+  </section>
+  {% else %}
+  <section class="cartao"><p class="vazio">Cadastre o primeiro supervisor ao lado.</p></section>
+  {% endfor %}
+ </div>
+</div>
+{% endblock %}

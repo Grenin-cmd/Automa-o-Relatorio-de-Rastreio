@@ -1,0 +1,31 @@
+*Horário de saída dos Supervisores 30/11/2026*
+
+SUP-02A02 Supervisor 01: Saída da residência as 05:37.
+
+SUP-03A03 Supervisor 02: Saída da residência as 06:08.
+
+SUP-04A04 Supervisor 03: Saída da residência as 07:04.
+
+SUP-05A05 Supervisor 04: Saída da residência as 05:44.
+
+SUP-06A06 Supervisor 05: Saída do Hotel Real Palace em Santa Rita do Sapucaí MG as 06:54.
+
+SUP-07A07 Supervisor 07: Saída da residência as 06:49.
+
+SUP-08A08 Supervisor 08: Saída da residência as 07:01.
+
+SUP-10A10 Supervisor 09: Está na residência.
+
+SUP-12A12 Supervisor 10: Saída da residência as 07:02.
+
+SUP-13A13 Supervisor 11: Está na residência.
+
+SUP-14A14 Supervisor 12: Está na residência.
+
+SUP-15A15 Supervisor 13: Saída da residência as 07:08.
+
+SUP-16A16 Supervisor 14: Saída da residência as 06:44.
+
+SUP-17A17 Supervisor 15: Saída da residência as 07:14.
+
+SUP-19A19 Supervisor 16: Saída da residência as 06:54.

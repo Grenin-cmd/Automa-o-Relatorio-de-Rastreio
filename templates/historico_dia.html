@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Mensagem de {{ registro.data.strftime('%d/%m/%Y') }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div><div class="sub"><a href="/historico{{ '?tipo=supervisores' if tipo == 'supervisores' }}">Histórico{{ ' dos supervisores' if tipo == 'supervisores' }}</a> · {{ registro.arquivo }}</div><h1>Mensagem de {{ registro.data.strftime('%d/%m/%Y') }}</h1></div>
+  <span class="etiqueta">{{ registro.n_placas }} placas · {{ registro.n_editadas }} editada(s)</span>
+</div>
+{% if editadas %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>O que foi editado</h2><p>Gerado pelo sistema × como foi enviado. Ajuda a ver quais regras precisam de ajuste.</p></div></div>
+  <div class="cartao-corpo tabela-box">
+    <table><thead><tr><th>Placa</th><th>Gerado pelo sistema</th><th>Enviado</th></tr></thead><tbody>
+    {% for placa, original, editado in editadas %}
+      <tr><td><span class="placa">{{ placa }}</span></td><td style="color:var(--muted)">{{ original }}</td><td style="font-weight:600">{{ editado }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </div>
+</section>
+{% endif %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Mensagem enviada</h2></div></div>
+  <div class="cartao-corpo"><textarea readonly aria-label="Mensagem enviada" style="min-height:280px; background:var(--page)">{{ texto_final }}</textarea></div>
+</section>
+{% endblock %}

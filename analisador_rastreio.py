@@ -5,7 +5,6 @@ from datetime import datetime
 from typing import Any, Dict, List
 
 import math
-import os
 import re
 import unicodedata
 import numpy as np
@@ -21,6 +20,41 @@ _UFS_POR_NOME = {
     "rondonia": "RO", "roraima": "RR", "santa catarina": "SC", "sao paulo": "SP",
     "sergipe": "SE", "tocantins": "TO",
 }
+_TEMPO_MINIMO_PARADA_RELATORIO_SEG = 10 * 60
+
+
+def _parse_timestamp_series(values: pd.Series, dayfirst: bool = True) -> pd.Series:
+    if pd.api.types.is_datetime64_any_dtype(values) or pd.api.types.is_numeric_dtype(values):
+        return pd.to_datetime(values, dayfirst=dayfirst, errors="coerce")
+
+    parsed = pd.Series(pd.NaT, index=values.index, dtype="datetime64[ns]")
+    formatos = (
+        "%d/%m/%y %H:%M:%S",
+        "%d/%m/%Y %H:%M:%S",
+        "%d/%m/%y %H:%M",
+        "%d/%m/%Y %H:%M",
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d %H:%M",
+        "%Y-%m-%dT%H:%M:%S",
+        "%d/%m/%y",
+        "%d/%m/%Y",
+        "%Y-%m-%d",
+    )
+    for formato in formatos:
+        pendentes = parsed.isna() & values.notna()
+        if not pendentes.any():
+            break
+        parsed.loc[pendentes] = pd.to_datetime(values.loc[pendentes], format=formato, errors="coerce")
+
+    pendentes = parsed.isna() & values.notna()
+    if pendentes.any():
+        parsed.loc[pendentes] = pd.to_datetime(
+            values.loc[pendentes],
+            dayfirst=dayfirst,
+            format="mixed",
+            errors="coerce",
+        )
+    return parsed
 
 
 def _normalizar_texto_simples(texto: str) -> str:
@@ -121,18 +155,6 @@ class RastreamentoAnalyzer:
             self._pois_lat_rad = np.array([])
             self._pois_lon_rad = np.array([])
             self._pois_limite_m = np.array([])
-
-    def _distancia_metros(self, lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-        R = 6371000.0
-        phi1 = math.radians(lat1)
-        phi2 = math.radians(lat2)
-        dphi = math.radians(lat2 - lat1)
-        dlambda = math.radians(lon2 - lon1)
-        a = (
-            math.sin(dphi / 2) ** 2
-            + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
-        )
-        return 2 * R * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
     def _buscar_poi_por_coordenada(self, lat: float, lon: float) -> tuple[PontoInteresse | None, float]:
         if not self._pois_validos:
@@ -337,7 +359,7 @@ class RastreamentoAnalyzer:
         has_gps = "latitude" in df.columns and "longitude" in df.columns
 
         df = df.copy()
-        df[timestamp_col] = pd.to_datetime(df[timestamp_col], dayfirst=True, errors="coerce")
+        df[timestamp_col] = _parse_timestamp_series(df[timestamp_col])
         df[distance_col] = pd.to_numeric(df[distance_col], errors="coerce").fillna(9999)
         df[speed_col] = _parse_velocidade(df[speed_col]).fillna(0)
         df = df.dropna(subset=[timestamp_col]).sort_values(timestamp_col).reset_index(drop=True)
@@ -538,7 +560,7 @@ class RastreamentoAnalyzer:
             return []
 
         df = df.copy()
-        df[timestamp_col] = pd.to_datetime(df[timestamp_col], dayfirst=True, errors="coerce")
+        df[timestamp_col] = _parse_timestamp_series(df[timestamp_col])
         df[speed_col] = _parse_velocidade(df[speed_col]).fillna(0)
         df = df.dropna(subset=[timestamp_col]).sort_values(timestamp_col).reset_index(drop=True)
 
@@ -583,7 +605,7 @@ class RastreamentoAnalyzer:
             endereco_col = None
 
         df_norm = self._ensure_coordinates(df_norm)
-        df_norm[timestamp_col] = pd.to_datetime(df_norm[timestamp_col], dayfirst=True, errors="coerce")
+        df_norm[timestamp_col] = _parse_timestamp_series(df_norm[timestamp_col])
         df_norm[distance_col] = pd.to_numeric(df_norm[distance_col], errors="coerce").fillna(9999)
         df_norm[speed_col] = _parse_velocidade(df_norm[speed_col]).fillna(0)
         df_norm = df_norm.dropna(subset=[timestamp_col]).sort_values(timestamp_col).reset_index(drop=True)
@@ -626,7 +648,7 @@ class RastreamentoAnalyzer:
         velocidade_col: str = self._resolver_coluna(df, ["velocidade_kmh", "speed_kmh", "velocidade", "speed"])
 
         df = df.copy()
-        df[timestamp_col] = pd.to_datetime(df[timestamp_col], errors="coerce")
+        df[timestamp_col] = _parse_timestamp_series(df[timestamp_col], dayfirst=False)
         df[velocidade_col] = _parse_velocidade(df[velocidade_col]).fillna(0)
         df = df.dropna(subset=[timestamp_col]).sort_values(timestamp_col).reset_index(drop=True)
 
@@ -646,14 +668,10 @@ class RastreamentoAnalyzer:
         R = 6371000.0
         lat_rad_arr = np.radians(lat_arr)
         lon_rad_arr = np.radians(lon_arr)
+        closest_distances = np.full(len(timestamps), np.inf)
+        closest_poi_indices = np.full(len(timestamps), -1, dtype=int)
 
-        for poi in self.pois:
-            inside = False
-            entry_detected = False
-            entry_start_time: datetime | None = None
-            entry_end_time: datetime | None = None
-
-            # Distância haversine vetorizada do POI contra todas as linhas de uma vez.
+        for poi_index, poi in enumerate(self._pois_validos):
             poi_lat_rad = math.radians(poi.latitude)
             poi_lon_rad = math.radians(poi.longitude)
             dphi = lat_rad_arr - poi_lat_rad
@@ -662,63 +680,74 @@ class RastreamentoAnalyzer:
                 np.sin(dphi / 2.0) ** 2
                 + math.cos(poi_lat_rad) * np.cos(lat_rad_arr) * np.sin(dlambda / 2.0) ** 2
             )
-            dist_arr = 2 * R * np.arctan2(np.sqrt(a), np.sqrt(1.0 - a))
-            limite = max(poi.raio_metros, self.raio_tolerancia_m)
-            is_inside_arr = dist_arr <= limite
+            distances = 2 * R * np.arctan2(np.sqrt(a), np.sqrt(1.0 - a))
+            within_radius = distances <= max(poi.raio_metros, self.raio_tolerancia_m)
+            is_closer = within_radius & (distances < closest_distances)
+            closest_distances[is_closer] = distances[is_closer]
+            closest_poi_indices[is_closer] = poi_index
 
-            for idx in range(len(timestamps)):
-                velocidade = float(velocidade_arr[idx])
-                current_time = timestamps[idx]
-                is_inside = bool(is_inside_arr[idx])
+        active_poi: PontoInteresse | None = None
+        entry_start_time: datetime | None = None
+        entry_end_time: datetime | None = None
+        entry_event: Dict[str, Any] | None = None
+        entry_detected = False
 
-                if is_inside and velocidade <= poi.velocidade_maxima_kmh:
-                    if not inside:
-                        inside = True
-                        entry_start_time = current_time
-                        entry_end_time = current_time
-                    else:
-                        entry_end_time = current_time
-
-                    if entry_start_time is not None and (current_time - entry_start_time).total_seconds() >= poi.tempo_parado_seg and not entry_detected:
-                        eventos.append(
-                            {
-                                "tipo": "entrada",
-                                "poi": poi.nome,
-                                "tipo_poi": poi.tipo,
-                                "inicio": entry_start_time,
-                                "fim": entry_end_time,
-                                "duracao_seg": int((current_time - entry_start_time).total_seconds()),
-                            }
-                        )
-                        entry_detected = True
-                else:
-                    if inside and entry_detected and entry_end_time is not None:
-                        eventos.append(
-                            {
-                                "tipo": "saida",
-                                "poi": poi.nome,
-                                "tipo_poi": poi.tipo,
-                                "inicio": entry_end_time,
-                                "fim": current_time,
-                                "duracao_seg": 0,
-                            }
-                        )
-                    inside = False
-                    entry_detected = False
-                    entry_start_time = None
-                    entry_end_time = None
-
-            if inside and entry_detected and entry_start_time and entry_end_time:
+        def finish_stop(departure_time: datetime) -> None:
+            nonlocal active_poi, entry_start_time, entry_end_time, entry_event, entry_detected
+            if active_poi and entry_detected and entry_start_time and entry_end_time:
+                if entry_event is not None:
+                    entry_event["fim"] = entry_end_time
+                    entry_event["duracao_seg"] = int((entry_end_time - entry_start_time).total_seconds())
                 eventos.append(
                     {
-                        "tipo": "entrada",
-                        "poi": poi.nome,
-                        "tipo_poi": poi.tipo,
-                        "inicio": entry_start_time,
-                        "fim": entry_end_time,
-                        "duracao_seg": int((entry_end_time - entry_start_time).total_seconds()),
+                        "tipo": "saida",
+                        "poi": active_poi.nome,
+                        "tipo_poi": active_poi.tipo,
+                        "inicio": entry_end_time,
+                        "fim": departure_time,
+                        "duracao_seg": 0,
                     }
                 )
+            active_poi = None
+            entry_start_time = None
+            entry_end_time = None
+            entry_event = None
+            entry_detected = False
+
+        for idx, current_time in enumerate(timestamps):
+            poi_index = closest_poi_indices[idx]
+            poi = self._pois_validos[poi_index] if poi_index >= 0 else None
+
+            if poi is None or float(velocidade_arr[idx]) > poi.velocidade_maxima_kmh:
+                finish_stop(current_time)
+                continue
+
+            if active_poi is not poi:
+                finish_stop(current_time)
+                active_poi = poi
+                entry_start_time = current_time
+                entry_end_time = current_time
+            else:
+                entry_end_time = current_time
+                if entry_event is not None:
+                    entry_event["fim"] = current_time
+                    entry_event["duracao_seg"] = int((current_time - entry_start_time).total_seconds())
+
+            if (
+                not entry_detected
+                and entry_start_time is not None
+                and (current_time - entry_start_time).total_seconds() >= poi.tempo_parado_seg
+            ):
+                entry_event = {
+                    "tipo": "entrada",
+                    "poi": poi.nome,
+                    "tipo_poi": poi.tipo,
+                    "inicio": entry_start_time,
+                    "fim": entry_end_time,
+                    "duracao_seg": int((current_time - entry_start_time).total_seconds()),
+                }
+                eventos.append(entry_event)
+                entry_detected = True
 
         return eventos
 
@@ -730,27 +759,57 @@ class RastreamentoAnalyzer:
         if not eventos:
             return "Nenhum evento detectado."
 
-        linhas = ["Relatório de rastreamento", "========================", ""]
+        eventos.sort(key=lambda evento: evento["inicio"])
+        reference_date = max(evento["fim"] for evento in eventos).date()
+        entradas_pendentes: Dict[str, List[Dict[str, Any]]] = {}
+        paradas: List[Dict[str, Any]] = []
+        saidas_sem_entrada: List[Dict[str, Any]] = []
+
         for evento in eventos:
-            linhas.append(
-                f"- {evento['tipo'].upper()} | {evento['poi']} ({evento['tipo_poi']}) | "
-                f"{evento['inicio']} -> {evento['fim']} | duração: {evento['duracao_seg']} s"
+            poi = str(evento["poi"])
+            chave_poi = self._poi_key(poi)
+            if evento["tipo"] == "entrada":
+                parada = {
+                    "poi": poi,
+                    "inicio": evento["inicio"],
+                    "fim": evento["fim"],
+                    "saida": None,
+                }
+                paradas.append(parada)
+                entradas_pendentes.setdefault(chave_poi, []).append(parada)
+            elif evento["tipo"] == "saida":
+                pendentes = entradas_pendentes.get(chave_poi, [])
+                if pendentes:
+                    pendentes.pop(0)["saida"] = evento["fim"]
+                else:
+                    saidas_sem_entrada.append(evento)
+
+        paradas = [
+            parada for parada in paradas
+            if (
+                (parada["saida"] or parada["fim"]) - parada["inicio"]
+            ).total_seconds() >= _TEMPO_MINIMO_PARADA_RELATORIO_SEG
+        ]
+        if not paradas and not saidas_sem_entrada:
+            return "Nenhum evento relevante detectado."
+
+        linhas = ["Relatório de rastreamento", "========================", ""]
+        for parada in paradas:
+            label = self._label_com_localizacao(
+                self._poi_key(parada["poi"]), self._poi_label(parada["poi"])
             )
+            chegada = self._format_relative_time(parada["inicio"], reference_date)
+            if parada["saida"] is not None:
+                saida = self._format_relative_time(parada["saida"], reference_date)
+                linhas.append(f"- Chegou em {label} às {chegada} e saiu às {saida}.")
+            else:
+                linhas.append(f"- Está em {label} desde {chegada}.")
+
+        for evento in saidas_sem_entrada:
+            label = self._label_com_localizacao(
+                self._poi_key(str(evento["poi"])), self._poi_label(str(evento["poi"]))
+            )
+            saida = self._format_relative_time(evento["fim"], reference_date)
+            linhas.append(f"- Saiu de {label} às {saida}.")
+
         return "\n".join(linhas)
-
-
-def carregar_excel(caminho: str) -> pd.DataFrame:
-    if not os.path.exists(caminho):
-        raise FileNotFoundError(f"Arquivo não encontrado: {caminho}.")
-    return pd.read_excel(caminho)
-
-
-def carregar_planilha(caminho: str) -> pd.DataFrame:
-    if not os.path.exists(caminho):
-        raise FileNotFoundError(f"Arquivo não encontrado: {caminho}.")
-    extensao = os.path.splitext(caminho)[1].lower()
-    if extensao == ".csv":
-        return pd.read_csv(caminho)
-    if extensao in {".xlsx", ".xls"}:
-        return pd.read_excel(caminho)
-    raise ValueError("Formato de arquivo não suportado. Use CSV ou Excel.")

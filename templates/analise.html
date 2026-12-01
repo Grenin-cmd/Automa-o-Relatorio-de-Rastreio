@@ -1,0 +1,614 @@
+{% extends "base.html" %}
+{% block title %}Análise de rastreio{% endblock %}
+{% block estilo %}
+<style>
+  .topo-arquivo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .arquivo-atual { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 13px; line-height: 1.3; max-width: 360px; }
+  .arquivo-atual svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2; flex: 0 0 18px; }
+  .arquivo-atual small { color: var(--muted); display: block; }
+  .envio { display: flex; align-items: center; gap: 8px; }
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 900px) { .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .numero { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; }
+  .numero .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--soft); display: grid; place-items: center; flex: 0 0 40px; }
+  .numero .ico svg { width: 20px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 2; }
+  .numero .ico.roxo { background: var(--accent-soft); } .numero .ico.roxo svg { stroke: var(--accent); }
+  .numero .ico.ambar { background: var(--warn-soft); } .numero .ico.ambar svg { stroke: var(--warn); }
+  .numero .rot { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .numero .val { font-size: 22px; font-weight: 800; }
+  .barra-abas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .abas { display: flex; flex-wrap: wrap; gap: 4px; background: var(--soft); padding: 4px; border-radius: 12px; }
+  .abas a { padding: 9px 14px; border-radius: 9px; color: #475569; font-weight: 500; font-size: 13px; text-decoration: none; }
+  .abas a.ativa { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+  .filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+  .filtros label { font-size: 12px; font-weight: 600; color: #475569; display: flex; flex-direction: column; gap: 4px; }
+  .filtros select, .filtros input { width: auto; min-width: 120px; }
+  .linhas { display: flex; flex-direction: column; padding: 6px 10px 10px; }
+  details.placa-linha { border-radius: 12px; }
+  details.placa-linha > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 13px 12px; border-radius: 12px; cursor: pointer; }
+  details.placa-linha > summary::-webkit-details-marker { display: none; }
+  details.placa-linha > summary:hover { background: var(--page); }
+  details.placa-linha .texto { flex: 1 1 360px; color: var(--ink-2); line-height: 1.55; }
+  details.placa-linha .acoes-linha { display: flex; align-items: center; gap: 8px; }
+  details.placa-linha .lapis { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; color: var(--muted); }
+  details.placa-linha .lapis svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+  details.placa-linha[open] { background: var(--accent-soft); border: 1px solid var(--accent-line); margin: 2px 0; }
+  details.placa-linha[open] .placa { background: var(--accent); color: #fff; }
+  .editor { padding: 0 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .editor textarea { min-height: 70px; border-color: #c4b5fd; }
+  .mapa { font-size: 12px; font-weight: 600; text-decoration: none; }
+  .completa textarea { min-height: 260px; font: 13px/1.6 'Plus Jakarta Sans', sans-serif; background: var(--page); }
+  .relatorio-texto { margin: 0; white-space: pre-wrap; font: 13px/1.7 'JetBrains Mono', monospace; color: var(--ink-2); background: var(--page); border: 1px solid var(--line); border-radius: 12px; padding: 18px; max-height: 600px; overflow: auto; }
+  .boas-vindas { padding: 48px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .boas-vindas h2 { margin: 0; font-size: 20px; }
+  tr.clicavel { cursor: pointer; } tr.clicavel:hover td { background: var(--page); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-filtro { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: 600 12px 'Plus Jakarta Sans', sans-serif; color: var(--muted); cursor: pointer; }
+  .chip-filtro i { width: 9px; height: 9px; border-radius: 99px; opacity: .35; }
+  .chip-filtro.ativo { color: var(--ink); border-color: var(--ink-3); } .chip-filtro.ativo i { opacity: 1; }
+  .grafico { position: relative; width: 100%; height: 300px; }
+  .grafico svg { display: block; overflow: visible; }
+  .dica-grafico { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 8px; white-space: pre-line; max-width: 320px; transform: translate(-50%, calc(-100% - 10px)); }
+  tr.linha-evento.destaque td { background: var(--accent-soft); }
+  .grade-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 900px) { .grade-2 { grid-template-columns: 1fr; } }
+  .lista-atencao { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+  .barra-dist { display: grid; grid-template-columns: 130px 1fr 44px; align-items: center; gap: 12px; padding: 5px 0; font-size: 13px; }
+  .barra-dist .trilho { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+  .barra-dist .trilho i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .barra-dist .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .linha-pergunta { display: flex; gap: 8px; margin-top: 12px; }
+  .linha-pergunta input { flex: 1; }
+  .respostas { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .bolha { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 14px; white-space: pre-line; }
+  .bolha.pergunta { align-self: flex-end; background: var(--accent-soft); border: 1px solid var(--accent-line); }
+  .bolha.resposta { align-self: flex-start; background: var(--soft); }
+  .bolha.erro { background: var(--danger-soft); color: var(--danger); }
+  .bolha .origem { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .subabas { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); width: fit-content; max-width: 100%; }
+  .subabas button { border: 0; background: transparent; padding: 8px 14px; border-radius: 10px; font: 600 13px 'Plus Jakarta Sans', sans-serif; color: var(--muted); cursor: pointer; }
+  .subabas button:hover { color: var(--ink); background: var(--soft); }
+  .subabas button[aria-selected=true] { background: var(--accent-soft); color: var(--accent-2); }
+  .subabas .cont { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: var(--soft); font-size: 11px; color: var(--muted); }
+  .subabas button[aria-selected=true] .cont { background: #fff; color: var(--accent-2); }
+  .painel-sec { display: flex; flex-direction: column; gap: 18px; }
+  .painel-sec[hidden] { display: none; }
+  .nivel-alta { background: var(--danger-soft); color: var(--danger); }
+  .nivel-media { background: var(--warn-soft); color: var(--warn); }
+  .nivel-baixa { background: var(--ok-soft); color: var(--ok); }
+  .medidor { width: 160px; height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; align-self: center; }
+  .medidor i { display: block; height: 100%; border-radius: 99px; }
+  .medidor i.nivel-alta { background: var(--danger); } .medidor i.nivel-media { background: #d97706; } .medidor i.nivel-baixa { background: #16a34a; }
+  .porque { margin: 0 0 10px; font-size: 13px; }
+  .porque summary { cursor: pointer; color: var(--accent-2); font-weight: 600; }
+  .porque ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-3); display: grid; gap: 3px; }
+</style>
+{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div>
+    <div class="sub">Operação{% if data_extenso %} · {{ data_extenso }}{% endif %}</div>
+    <h1>Análise de rastreio</h1>
+  </div>
+  <div class="topo-arquivo">
+    {% if tem_arquivo %}
+    <div class="arquivo-atual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5"/></svg>
+      <div><strong>{{ arquivo_nome }}</strong>{% if resultado and resultado.data_mensagem %}<small>Mensagem de {{ resultado.data_mensagem.strftime('%d/%m/%Y') }}, a partir das 21:00 do dia anterior</small>{% endif %}</div></div>
+    {% endif %}
+    <form class="envio" method="post" action="/" enctype="multipart/form-data">{{ csrf_input() }}
+      <input id="arquivo" class="oculto" type="file" name="arquivo" accept=".csv,.xls,.xlsx" required onchange="if (this.files.length) this.form.submit()">
+      <label class="btn btn-escuro" for="arquivo" tabindex="0" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>{{ 'Nova planilha' if tem_arquivo else 'Enviar planilha' }}</label>
+      <noscript><button class="btn" type="submit">Enviar</button></noscript>
+    </form>
+  </div>
+</div>
+
+{% if not tem_arquivo %}
+<section class="cartao boas-vindas">
+  <h2>Envie a planilha da SS para começar</h2>
+  <p class="dica">Exporte o <strong>relatório histórico completo</strong> a partir das 21:00 do dia anterior e envie no botão acima.<br>Outras planilhas de rastreamento (CSV ou Excel) também funcionam no relatório por placa.</p>
+</section>
+{% else %}
+
+{% if resultado and resultado.aviso_periodo %}<div class="aviso aviso-warning">{{ resultado.aviso_periodo }}</div>{% endif %}
+
+{% if resultado %}
+<div class="numeros">
+  <div class="numero"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><div><div class="rot">Veículos</div><div class="val">{{ resultado.totais.veiculos }}</div></div></div>
+  <div class="numero"><span class="ico roxo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div><div class="rot">Já saíram</div><div class="val">{{ resultado.totais.sairam }}</div></div></div>
+  <div class="numero"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><div><div class="rot">Parados no local</div><div class="val">{{ resultado.totais.parados }}</div></div></div>
+  <div class="numero"><span class="ico ambar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/></svg></span><div><div class="rot">Pontos sem POI</div><div class="val" style="color:var(--warn)">{{ resultado.totais.sem_poi }}</div></div></div>
+</div>
+{% endif %}
+
+{% set q = '&placa=' ~ (placa_escolhida|urlencode) ~ '&raio=' ~ (raio|int) %}
+<div class="barra-abas">
+  <nav class="abas" aria-label="Abas da análise">
+    {% if resultado %}<a href="/?aba=mensagem{{ q }}" class="{{ 'ativa' if aba == 'mensagem' }}">Mensagem do dia</a>{% endif %}
+    <a href="/?aba=supervisores&raio={{ raio|int }}" class="{{ 'ativa' if aba == 'supervisores' }}">Relatório dos supervisores</a>
+    {% if resultado %}<a href="/?aba=painel" class="{{ 'ativa' if aba == 'painel' }}">Painel da viagem</a>{% endif %}
+    <a href="/?aba=relatorio{{ q }}" class="{{ 'ativa' if aba == 'relatorio' }}">Relatório por placa</a>
+    <a href="/?aba=linha{{ q }}" class="{{ 'ativa' if aba == 'linha' }}">Linha do tempo</a>
+    <a href="/?aba=paradas{{ q }}" class="{{ 'ativa' if aba == 'paradas' }}">Paradas sem POI</a>
+  </nav>
+  {% if aba in ('relatorio', 'linha', 'paradas') or (aba == 'supervisores' and not sup) %}
+  <form class="filtros" method="get" action="/">
+    <input type="hidden" name="aba" value="{{ aba }}">
+    {% if aba not in ('paradas', 'supervisores') %}<label>Placa<select name="placa">{% for p in placas %}<option value="{{ p }}" {{ 'selected' if p == placa_escolhida }}>{{ p }}</option>{% endfor %}</select></label>{% endif %}
+    <label>Raio de tolerância (m)<input type="number" name="raio" value="{{ raio|int }}" min="10" step="10"></label>
+    <button class="btn" type="submit">Atualizar</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if aba == 'mensagem' %}
+<section class="cartao">
+  <div class="cartao-topo">
+    <div><h2>Horário de saída das Carretas · {{ resultado.data_mensagem.strftime('%d/%m/%Y') }}</h2><p>Clique numa placa para ajustar a linha dela</p></div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px">
+      {% if docx_available %}<a class="btn" href="/download_word">Word</a>{% endif %}
+      <a class="btn" href="/mensagem/excel" title="Pontos sem POI com nome sugerido, coordenadas e link do mapa">Excel p/ cadastro na SS</a>
+    </div>
+  </div>
+  <div class="linhas">
+    {% for placa, linha in resultado.linhas.items() %}
+    {% set situacao = resultado.situacoes[placa] %}
+    {% set editada = placa in edicoes %}
+    <details class="placa-linha" id="placa-{{ placa }}">
+      <summary>
+        <span class="placa">{{ placa }}</span>
+        <span class="etiqueta {{ 'roxa' if situacao.startswith('Saiu') else ('ambar' if situacao == 'Parado' else '') }}">{{ situacao }}</span>
+        {% set conf = resultado.confianca.get(placa) if resultado.confianca else none %}
+        {% if conf and conf.confira and not editada %}<span class="etiqueta ambar" title="{{ conf.motivos|join('; ') }}">Confira</span>{% endif %}
+        <span class="texto">{{ edicoes[placa] if editada else linha }}</span>
+        <span class="acoes-linha">
+          {% if editada %}<span class="etiqueta roxa">editada</span>{% endif %}
+          {% if posicoes and placa in posicoes %}<a class="mapa" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ posicoes[placa][0] }},{{ posicoes[placa][1] }}">mapa</a>{% endif %}
+          <span class="lapis" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
+        </span>
+      </summary>
+      <form class="editor" method="post" action="/mensagem/editar">{{ csrf_input() }}
+        <input type="hidden" name="placa" value="{{ placa }}">
+        {% if conf and conf.confira %}<p class="dica" style="margin:0 0 8px">Confira: {{ conf.motivos|join('; ') }}.</p>{% endif %}
+        {% if resultado.explicacoes and resultado.explicacoes.get(placa) %}<details class="porque"><summary>Por que esta linha?</summary>
+          <ul>{% for t in resultado.explicacoes[placa] %}<li>{{ t }}</li>{% endfor %}</ul></details>{% endif %}
+        <label class="campo" for="texto-{{ placa }}">Linha de {{ placa }}</label>
+        <textarea id="texto-{{ placa }}" name="texto">{{ edicoes[placa] if editada else linha }}</textarea>
+        <div style="display:flex; flex-wrap:wrap; gap:8px">
+          <button class="btn btn-primario" type="submit" name="acao" value="salvar">Salvar</button>
+          {% if editada %}<button class="btn" type="submit" name="acao" value="restaurar" formnovalidate>Voltar ao original</button>{% endif %}
+        </div>
+      </form>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+<section class="cartao completa">
+  <div class="cartao-topo"><div><h2>Mensagem completa</h2><p>Já com as suas edições. Selecione o texto para colar no grupo.</p></div></div>
+  <div class="cartao-corpo"><textarea readonly aria-label="Mensagem completa">{{ texto_completo }}</textarea></div>
+</section>
+
+{% elif aba == 'supervisores' and sup %}
+<section class="cartao">
+  <div class="cartao-topo">
+    <div><h2>Horário de saída dos Supervisores · {{ sup.data_mensagem.strftime('%d/%m/%Y') }}</h2><p>Placas e nomes de <a href="/supervisores">Cadastros → Supervisores</a>. Clique numa placa para ajustar a linha.</p></div>
+    {% if docx_available %}<a class="btn" href="/download_word?tipo=supervisores">Word</a>{% endif %}
+  </div>
+  <div class="linhas">
+    {% for placa, linha in sup.linhas.items() %}
+    {% set editada = placa in sup_edicoes %}
+    <details class="placa-linha" id="sup-{{ placa }}" {{ 'open' if placa in sup.alertas and not editada }}>
+      <summary>
+        <span class="placa">{{ placa }}</span><strong>{{ sup.nomes[placa] }}</strong>
+        {% if placa in sup.alertas and not editada %}<span class="etiqueta ambar" title="{{ sup.alertas[placa] }}">Confira</span>{% endif %}
+        {% if placa in sup.sem_registros %}<span class="etiqueta" title="A placa não aparece na planilha">sem registros</span>{% endif %}
+        <span class="texto">{{ sup_edicoes[placa] if editada else linha }}</span>
+        <span class="acoes-linha">
+          {% if editada %}<span class="etiqueta roxa">editada</span>{% endif %}
+          {% if posicoes and placa in posicoes %}<a class="mapa" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ posicoes[placa][0] }},{{ posicoes[placa][1] }}">mapa</a>{% endif %}
+          <span class="lapis" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
+        </span>
+      </summary>
+      <form class="editor" method="post" action="/mensagem/editar">{{ csrf_input() }}
+        <input type="hidden" name="placa" value="{{ placa }}"><input type="hidden" name="tipo" value="supervisores">
+        {% if sup.explicacoes and sup.explicacoes.get(placa) %}<details class="porque"><summary>Por que esta linha?</summary>
+          <ul>{% for t in sup.explicacoes[placa] %}<li>{{ t }}</li>{% endfor %}</ul></details>{% endif %}
+        {% if placa in sup.alertas %}<p class="dica">{{ sup.alertas[placa] }}</p>{% endif %}
+        <label class="campo" for="sup-texto-{{ placa }}">Linha de {{ placa }} {{ sup.nomes[placa] }}</label>
+        <textarea id="sup-texto-{{ placa }}" name="texto">{{ sup_edicoes[placa] if editada else linha }}</textarea>
+        <div style="display:flex; flex-wrap:wrap; gap:8px">
+          <button class="btn btn-primario" type="submit" name="acao" value="salvar">Salvar</button>
+          {% if editada %}<button class="btn" type="submit" name="acao" value="restaurar" formnovalidate>Voltar ao original</button>{% endif %}
+        </div>
+      </form>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+<section class="cartao completa">
+  <div class="cartao-topo"><div><h2>Mensagem completa</h2><p>Já com as suas edições. Selecione o texto para colar no grupo.</p></div></div>
+  <div class="cartao-corpo"><textarea readonly aria-label="Mensagem completa dos supervisores">{{ sup_texto }}</textarea></div>
+</section>
+
+{% elif aba == 'supervisores' %}
+{% if resultado %}<div class="aviso aviso-warning">Nenhuma placa desta planilha está vinculada a um supervisor. Vincule em <a href="/supervisores">Cadastros → Supervisores</a> para gerar a mensagem dos supervisores.</div>{% endif %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Relatório dos supervisores</h2><p>Um parágrafo por placa. Os nomes vêm de <a href="/supervisores">Cadastros → Supervisores</a>.</p></div>
+    {% if docx_available %}<a class="btn" href="/download_word?tipo=supervisores">Word</a>{% endif %}</div>
+  <div class="linhas">
+    {% for linha in resumo_linhas %}{% set placa_l = linha.split(':', 1)[0].split(' ')[0] %}
+    <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; padding:13px 12px">
+      <span class="texto" style="flex:1 1 360px; color:var(--ink-2); line-height:1.55">{{ linha }}</span>
+      {% if posicoes and placa_l in posicoes %}<a class="mapa" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ posicoes[placa_l][0] }},{{ posicoes[placa_l][1] }}">mapa</a>{% endif %}
+    </div>
+    {% else %}<p class="vazio">Nenhuma placa encontrada.</p>{% endfor %}
+  </div>
+</section>
+
+{% elif aba == 'painel' %}
+{% if frota %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Painel da viagem · frota</h2><p>Clique numa placa para ver o gráfico de velocidade e as ocorrências.</p></div></div>
+  <div class="cartao-corpo tabela-box">
+    <table class="tabela-frota"><thead><tr><th>Placa</th><th title="Calculado por lógica fuzzy: pico, minutos em excesso, faixas e motor ligado parado">Atenção</th><th>Velocidade máxima</th><th>Faixa amarela</th><th>Faixa vermelha</th><th>Excessos</th><th>Alertas</th><th>Km rodados</th><th>Em movimento</th><th title="Tempo parado com a ignição ligada (motor ligado)">Parado c/ motor ligado</th></tr></thead><tbody>
+    {% for l in frota %}
+      <tr class="clicavel" onclick="location.href='/?aba=painel&placa={{ l.placa|urlencode }}'">
+        <td><a class="placa" href="/?aba=painel&placa={{ l.placa|urlencode }}" style="text-decoration:none; color:inherit">{{ l.placa }}</a></td>
+        <td><span class="etiqueta nivel-{{ l.atencao.classe }}" title="{{ l.atencao.motivos|join('; ') or 'dentro do normal' }}">{{ l.atencao.nivel|capitalize }}</span></td>
+        <td><strong>{{ l.vel_max|int }} km/h</strong> <span class="dica">{{ l.hora_max.strftime('%d/%m %H:%M') }}</span></td>
+        <td>{% if l.n_amarela %}<span class="etiqueta ambar">{{ l.n_amarela }}</span>{% else %}<span class="dica">0</span>{% endif %}</td>
+        <td>{% if l.n_vermelha %}<span class="etiqueta" style="background:var(--danger-soft); color:var(--danger)">{{ l.n_vermelha }}</span>{% else %}<span class="dica">0</span>{% endif %}</td>
+        <td>{% if l.n_excessos %}<span class="etiqueta roxa">{{ l.n_excessos }}</span>{% else %}<span class="dica">0</span>{% endif %}</td>
+        <td>{% if l.n_alertas %}<span class="etiqueta">{{ l.n_alertas }}</span>{% else %}<span class="dica">0</span>{% endif %}</td>
+        <td>{{ (l.km|string ~ ' km') if l.km is not none else '—' }}{% if l.gps_sem_atualizar %} <span class="etiqueta ambar" title="O veículo andou com a mesma coordenada por mais de 10 minutos">GPS sem atualizar</span>{% endif %}</td>
+        <td>{{ (l.mov_min // 60)|int }}h{{ '%02d'|format((l.mov_min % 60)|int) }}</td>
+        <td>{{ l.parado_ignicao or '—' }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </div>
+</section>
+{% elif painel %}
+<div class="cabecalho" style="margin-top:-4px">
+  <div><a href="/?aba=painel" class="dica" style="text-decoration:none">← Frota</a>
+    <h2 style="margin:4px 0 0; font-size:20px">Painel da viagem · <span class="placa">{{ painel.placa }}</span></h2>
+    <div class="dica">{{ painel.inicio.strftime('%d/%m %H:%M') }} → {{ painel.fim.strftime('%d/%m %H:%M') }}</div></div>
+  <form class="filtros" method="get" action="/"><input type="hidden" name="aba" value="painel">
+    <label>Placa<select name="placa" onchange="this.form.submit()">{% for p in placas %}<option value="{{ p }}" {{ 'selected' if p == painel.placa }}>{{ p }}</option>{% endfor %}</select></label></form>
+</div>
+<div class="numeros">
+  <div class="numero"><span class="ico roxo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14l4-4M4 18a8 8 0 1116 0"/></svg></span><div><div class="rot">Velocidade máxima</div><div class="val">{{ painel.pico.velocidade|int }} km/h</div>
+    <div class="dica">{{ painel.pico.hora.strftime('%d/%m %H:%M') }} · <a href="{{ painel.pico.link }}" target="_blank" rel="noopener">mapa</a></div></div></div>
+  <div class="numero"><span class="ico ambar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></span><div><div class="rot">Faixa amarela / vermelha</div><div class="val">{{ painel.contagens.amarela }} <span style="color:var(--danger)">/ {{ painel.contagens.vermelha }}</span></div></div></div>
+  <div class="numero"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg></span><div><div class="rot">Excessos de velocidade</div>{% set eps = painel.conducao.episodios if painel.conducao else none %}{% if eps %}<div class="val">{{ eps|length }} <span style="font-size:13px; font-weight:600; color:var(--muted)">episódio(s)</span></div><div class="dica">{{ painel.contagens.excesso }} registro(s){% if painel.contagens.alerta %} · {{ painel.contagens.alerta }} alerta(s){% endif %}</div>{% else %}<div class="val">{{ painel.contagens.excesso }}</div>{% if painel.contagens.alerta %}<div class="dica">{{ painel.contagens.alerta }} alerta(s)</div>{% endif %}{% endif %}</div></div>
+  <div class="numero"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg></span><div><div class="rot">Km rodados · em movimento</div><div class="val">{{ (painel.km|string ~ ' km') if painel.km is not none else '—' }}</div>
+    {% if painel.gps_sem_atualizar %}<div><span class="etiqueta ambar" title="O veículo andou com a mesma coordenada por mais de 10 minutos">GPS sem atualizar</span></div>{% endif %}
+    <div class="dica">{{ (painel.mov_min // 60)|int }}h{{ '%02d'|format((painel.mov_min % 60)|int) }} andando · {{ (painel.parado_min // 60)|int }}h{{ '%02d'|format((painel.parado_min % 60)|int) }} parado</div></div></div>
+</div>
+<script>window.dadosPainel = {{ painel_json|tojson }};</script>
+{% set c = painel.conducao %}
+<nav class="subabas" role="tablist" aria-label="Seções do painel">
+  <button type="button" role="tab" data-sec="geral" aria-selected="true">Visão geral</button>
+  <button type="button" role="tab" data-sec="ocorrencias" aria-selected="false">Ocorrências <span class="cont">{{ painel.eventos|length }}</span></button>
+  {% if c %}<button type="button" role="tab" data-sec="excessos" aria-selected="false">Excessos <span class="cont">{{ c.episodios|length }}</span></button>
+  <button type="button" role="tab" data-sec="pois" aria-selected="false">POIs <span class="cont">{{ c.visitas|length }}</span></button>
+  {% if c.distribuicao %}<button type="button" role="tab" data-sec="velocidade" aria-selected="false">Velocidade</button>{% endif %}{% endif %}
+  {% if paradas_placa %}<button type="button" role="tab" data-sec="paradas" aria-selected="false">Paradas <span class="cont">{{ paradas_placa|length }}</span></button>{% endif %}
+  <button type="button" role="tab" data-sec="perguntas" aria-selected="false">Perguntas</button>
+</nav>
+<div class="painel-sec" data-sec="geral" role="tabpanel">
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Velocidade ao longo da viagem</h2><p>Passe o mouse para ver hora e velocidade; clique numa marca abaixo para abrir o mapa.</p></div>
+    <div class="chips" role="group" aria-label="Mostrar ocorrências">
+      <button type="button" class="chip-filtro ativo" data-tipo="amarela"><i style="background:#d97706"></i>Faixa amarela</button>
+      <button type="button" class="chip-filtro ativo" data-tipo="vermelha"><i style="background:#b91c1c"></i>Faixa vermelha</button>
+      <button type="button" class="chip-filtro ativo" data-tipo="excesso"><i style="background:#7c3aed"></i>Excesso</button>
+      <button type="button" class="chip-filtro ativo" data-tipo="alerta"><i style="background:#0f172a"></i>Alertas</button>
+    </div></div>
+  <div class="cartao-corpo"><div id="grafico" class="grafico" role="img" aria-label="Gráfico de velocidade por hora"></div><div id="dica-grafico" class="dica-grafico" hidden></div></div>
+</section>
+{% set a = painel.atencao %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Nível de atenção <span class="etiqueta nivel-{{ a.classe }}" style="margin-left:6px; vertical-align:middle">{{ a.nivel|capitalize }}</span></h2>
+    <p>Calculado por lógica fuzzy com os números desta planilha (pico, minutos em excesso, faixas e motor ligado parado).</p></div>
+    <div class="medidor" role="img" aria-label="Atenção {{ (a.valor * 100)|round|int }} de 100"><i class="nivel-{{ a.classe }}" style="width: {{ (a.valor * 100)|round|int }}%"></i></div></div>
+  <div class="cartao-corpo">
+    {% if a.motivos %}<p style="margin:0 0 8px; font-weight:600">Por quê</p><ul class="lista-atencao">{% for t in a.motivos %}<li>{{ t|capitalize }}</li>{% endfor %}</ul>
+    {% else %}<p class="vazio" style="margin:0">Condução dentro do normal nesta planilha.</p>{% endif %}
+    {% if c and c.pontos_atencao %}<p style="margin:16px 0 8px; font-weight:600; color:var(--muted)">Outros números</p>
+    <ul class="lista-atencao" style="color:var(--muted)">{% for t in c.pontos_atencao %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+</section>
+</div>
+<div class="painel-sec" data-sec="ocorrencias" role="tabpanel" hidden>
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Ocorrências</h2><p id="contagem-ocorrencias"></p></div></div>
+  <div class="cartao-corpo tabela-box" style="max-height: 560px">
+    {% if painel.eventos %}
+    <table><thead><tr><th>Hora</th><th>Ocorrência</th><th>Velocidade</th><th>Duração</th><th>Local</th><th></th></tr></thead><tbody>
+    {% for e in painel.eventos %}
+      <tr class="linha-evento" data-tipo="{{ e.tipo }}" data-t="{{ e.hora.strftime('%Y-%m-%dT%H:%M:%S') }}">
+        <td class="mono" style="white-space:nowrap">{{ e.hora.strftime('%d/%m %H:%M:%S') }}</td>
+        <td>{% if e.tipo == 'amarela' %}<span class="etiqueta ambar">Faixa amarela</span>{% elif e.tipo == 'vermelha' %}<span class="etiqueta" style="background:var(--danger-soft); color:var(--danger)">Faixa vermelha</span>{% elif e.tipo == 'excesso' %}<span class="etiqueta roxa">Excesso de velocidade</span>{% else %}<span class="etiqueta">{{ e.descricao|capitalize }}</span>{% endif %}</td>
+        <td><strong>{{ e.velocidade|int if e.velocidade is not none else '—' }}</strong> km/h</td>
+        <td>{% if e.duracao_s is not none %}{{ (e.duracao_s // 60)|int }}min{{ '%02d'|format((e.duracao_s % 60)|int) }}s{% else %}—{% endif %}</td>
+        <td style="color:var(--muted)">{{ e.local }}</td>
+        <td><a class="mapa" href="{{ e.link }}" target="_blank" rel="noopener">mapa</a></td></tr>
+    {% endfor %}
+    </tbody></table>
+    {% else %}<p class="vazio">Nenhuma ocorrência neste período.</p>{% endif %}
+  </div>
+</section>
+</div>
+{% if c %}
+<div class="painel-sec" data-sec="excessos" role="tabpanel" hidden>
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Episódios de excesso</h2><p>Registros de excesso seguidos viram um episódio{% if c.episodios %} · {{ c.episodios|length }} episódio(s){% endif %}.</p></div></div>
+  <div class="cartao-corpo tabela-box" style="max-height: 640px">
+    {% if c.episodios %}
+    <table><thead><tr><th>Início</th><th>Duração</th><th>Pico</th><th>Local</th></tr></thead><tbody>
+    {% for ep in c.episodios %}
+      <tr><td class="mono" style="white-space:nowrap">{{ ep.inicio[:5] }} {{ ep.inicio[-5:] }}</td>
+        <td>{{ 'menos de 1min' if ep.duracao == '0min' else ep.duracao }}</td><td style="white-space:nowrap"><strong>{{ ep.pico|int if ep.pico is not none else '—' }}</strong> km/h</td>
+        <td style="color:var(--muted)">{{ ep.local_principal or '—' }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+    {% else %}<p class="vazio">Nenhum excesso registrado.</p>{% endif %}
+  </div>
+</section>
+</div>
+<div class="painel-sec" data-sec="pois" role="tabpanel" hidden>
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Passagens por POIs</h2><p>Entrada, saída e permanência em cada POI da SS (passagens rápidas ficam de fora).</p></div></div>
+  <div class="cartao-corpo tabela-box" style="max-height: 640px">
+    {% if c.visitas %}
+    <table><thead><tr><th>POI</th><th>Entrada</th><th>Saída</th><th>Permanência</th></tr></thead><tbody>
+    {% for v in c.visitas %}
+      <tr><td>{{ v.nome }}</td><td class="mono">{{ v.data[:5] }} {{ v.entrada }}</td><td class="mono">{{ (v.saida_data or v.data)[:5] }} {{ v.saida }}</td><td>{{ v.permanencia }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+    {% else %}<p class="vazio">Nenhuma passagem por POI.</p>{% endif %}
+  </div>
+</section>
+</div>
+<div class="painel-sec" data-sec="velocidade" role="tabpanel" hidden>
+{% if c.distribuicao %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Distribuição de velocidade</h2><p>Percentual dos registros da planilha em cada faixa{% if c.velocidade_media_movimento %} · média em movimento {{ c.velocidade_media_movimento|round|int }} km/h{% endif %}{% if c.parado_ignicao %} · parado com motor ligado {{ c.parado_ignicao }}{% endif %}.</p></div></div>
+  <div class="cartao-corpo">
+    {% for d in c.distribuicao %}
+    <div class="barra-dist"><span class="rot">{{ d.faixa }}</span><span class="trilho"><i style="width: {{ '%.1f'|format(d.percentual) }}%"></i></span><span class="pct">{{ '%.0f'|format(d.percentual) }}%</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+</div>
+{% endif %}
+{% if paradas_placa %}
+<div class="painel-sec" data-sec="paradas" role="tabpanel" hidden>
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Paradas e motivo provável</h2><p>Motivo estimado (Bayes) pelo nome do lugar, duração, hora e hábito da placa. "Habitual" = lugar onde esta placa já parou várias vezes.</p></div></div>
+  <div class="cartao-corpo tabela-box" style="max-height: 640px">
+    <table><thead><tr><th>Chegada</th><th>Saída</th><th>Duração</th><th>Lugar</th><th>Motivo provável</th><th>Hábito</th></tr></thead><tbody>
+    {% for p in paradas_placa %}
+      <tr><td class="mono" style="white-space:nowrap">{{ p.chegada.strftime('%d/%m %H:%M') }}</td>
+        <td class="mono" style="white-space:nowrap">{{ p.saida.strftime('%H:%M') if p.saida else '—' }}</td>
+        <td>{{ (p.duracao_min // 60)|int ~ 'h' ~ '%02d'|format((p.duracao_min % 60)|int) if p.duracao_min >= 60 else (p.duracao_min|round|int ~ ' min') }}</td>
+        <td>{{ p.nome }}<div class="dica">{{ p.cidade }}</div></td>
+        <td title="{% for m, v in p.motivo.hipoteses|dictsort(by='value', reverse=true) %}{{ m }} {{ '%.0f'|format(v * 100) }}%{{ ' · ' if not loop.last }}{% endfor %}">{{ p.motivo.texto }}</td>
+        <td><span class="etiqueta {{ 'roxa' if p.classe_habito == 'habitual' else ('' if p.classe_habito == 'conhecido' else 'ambar') }}">{{ p.habito }}</span></td></tr>
+    {% endfor %}</tbody></table>
+  </div>
+</section>
+</div>
+{% endif %}
+<div class="painel-sec" data-sec="perguntas" role="tabpanel" hidden>
+<section class="cartao" id="perguntas" data-placa="{{ painel.placa }}">
+  <div class="cartao-topo"><div><h2>Pergunte sobre a viagem</h2>
+    <p>Respostas calculadas com os números desta planilha.</p></div></div>
+  <div class="cartao-corpo">
+    <div class="chips" role="group" aria-label="Perguntas prontas">
+      {% for q in ['Qual foi a velocidade máxima?', 'Quantos excessos teve?', 'Por quais POIs passou?', 'Quanto tempo ficou parado?', 'Quantos km rodou?'] %}
+      <button type="button" class="chip-filtro pergunta-pronta">{{ q }}</button>{% endfor %}
+    </div>
+    <form id="form-pergunta" class="linha-pergunta">
+      <label class="sr-only" for="campo-pergunta">Pergunta</label>
+      <input id="campo-pergunta" maxlength="500" placeholder="Ex.: onde ele ficou parado com o motor ligado?" autocomplete="off">
+      <button type="submit" class="btn btn-primario">Perguntar</button>
+    </form>
+    <div id="respostas" class="respostas" aria-live="polite"></div>
+  </div>
+</section>
+</div>
+<script>
+(function () {
+  const botoes = document.querySelectorAll('.subabas [role=tab]');
+  function abrir(sec) {
+    if (!document.querySelector('.painel-sec[data-sec="' + sec + '"]')) sec = 'geral';
+    botoes.forEach(b => b.setAttribute('aria-selected', String(b.dataset.sec === sec)));
+    document.querySelectorAll('.painel-sec').forEach(d => { d.hidden = d.dataset.sec !== sec; });
+    try { sessionStorage.setItem('secaoPainel', sec); } catch (e) {}
+  }
+  botoes.forEach(b => b.addEventListener('click', () => abrir(b.dataset.sec)));
+  let inicial = 'geral'; try { inicial = sessionStorage.getItem('secaoPainel') || 'geral'; } catch (e) {}
+  abrir(inicial);
+})();
+</script>
+<script>
+(function () {
+  const caixa = document.getElementById('perguntas'); if (!caixa) return;
+  const placa = caixa.dataset.placa, lista = document.getElementById('respostas');
+  const csrf = {{ csrf_token()|tojson }};
+  function bolha(texto, classe, origem) {
+    const d = document.createElement('div'); d.className = 'bolha ' + classe; d.textContent = texto;
+    if (origem) { const s = document.createElement('span'); s.className = 'origem'; s.textContent = origem === 'ia' ? 'IA' : 'dados da planilha'; d.appendChild(s); }
+    lista.append(d); d.scrollIntoView({block: 'nearest'}); return d;
+  }
+  async function chamar(url, corpo) {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf}, body: JSON.stringify(corpo)});
+    const tipo = r.headers.get('content-type') || '';
+    if (!tipo.includes('json')) throw new Error('Sua sessão expirou. Recarregue a página e entre de novo.');
+    const j = await r.json(); if (!r.ok) throw new Error(j.erro || 'Não foi possível responder.'); return j;
+  }
+  async function perguntar(texto) {
+    texto = texto.trim(); if (!texto) return;
+    bolha(texto, 'pergunta'); const espera = bolha('…', 'resposta');
+    try { const j = await chamar('/painel/perguntar', {placa, pergunta: texto}); espera.remove(); bolha(j.resposta, 'resposta', j.origem); }
+    catch (e) { espera.remove(); bolha(e.message, 'resposta erro'); }
+  }
+  document.getElementById('form-pergunta').addEventListener('submit', (ev) => { ev.preventDefault(); const c = document.getElementById('campo-pergunta'); perguntar(c.value); c.value = ''; });
+  document.querySelectorAll('.pergunta-pronta').forEach(b => b.addEventListener('click', () => perguntar(b.textContent)));
+})();
+</script>
+{% endif %}
+
+{% elif aba == 'relatorio' %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Relatório de {{ placa_escolhida }}</h2><p>Entradas e saídas em POIs, com as regras de texto aplicadas.</p></div></div>
+  <div class="cartao-corpo">{% if relatorio %}<pre class="relatorio-texto">{{ relatorio }}</pre>{% else %}<p class="vazio">Nenhum evento para esta placa.</p>{% endif %}</div>
+</section>
+
+{% elif aba == 'linha' %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Linha do tempo de {{ placa_escolhida }}</h2><p>Paradas em POIs, excessos de velocidade e paradas suspeitas.</p></div></div>
+  <div class="cartao-corpo tabela-box">
+    {% if eventos %}
+    <table><thead><tr><th>Início</th><th>Fim</th><th>Evento</th></tr></thead><tbody>
+    {% for ev in eventos %}
+      <tr><td class="mono">{{ ev['inicio'] }}</td><td class="mono">{{ ev['fim'] or '—' }}</td>
+        <td>{% if ev['tipo'] == 'poi' %}Parada em <strong>{{ ev['local'] }}</strong>
+          {% elif ev['tipo'] == 'excesso_velocidade' %}<span class="etiqueta" style="background:var(--danger-soft); color:var(--danger)">Excesso: {{ ev['velocidade_maxima']|int }} km/h</span>
+          {% elif ev['tipo'] == 'parada_suspeita' %}<span class="etiqueta ambar">Parada fora de POI</span>
+          {% else %}{{ ev['tipo'] }}{% endif %}
+          {% if ev.get('em_andamento') %} <span class="etiqueta roxa">em andamento</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody></table>
+    {% else %}<p class="vazio">Nenhum evento para esta placa.</p>{% endif %}
+  </div>
+</section>
+
+{% elif aba == 'paradas' %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Paradas sem POI</h2><p>Paradas de 10 min ou mais longe de qualquer POI cadastrado (raio {{ raio|int }} m).</p></div></div>
+  <div class="cartao-corpo tabela-box">
+    {% if paradas %}
+    <table><thead><tr><th>Placa</th><th>Início</th><th>Fim</th><th>Duração</th><th>Registros</th></tr></thead><tbody>
+    {% for item in paradas %}<tr><td><span class="placa">{{ item['Placa'] }}</span></td><td class="mono">{{ item['Início'] }}</td><td class="mono">{{ item['Fim'] }}</td><td>{{ item['Duração'] }}</td><td>{{ item['Registros'] }}</td></tr>{% endfor %}
+    </tbody></table>
+    {% else %}<p class="vazio">Nenhuma parada fora dos POIs.</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const dados = window.dadosPainel; const caixa = document.getElementById('grafico');
+  if (!dados || !caixa) return;
+  const cores = { amarela: '#d97706', vermelha: '#b91c1c', excesso: '#7c3aed', alerta: '#334155' };
+  const nomes = { amarela: 'Faixa amarela', vermelha: 'Faixa vermelha', excesso: 'Excesso', alerta: 'Alerta' };
+  const faixas = ['excesso', 'vermelha', 'amarela', 'alerta'];
+  const bruta = dados.serie.filter(p => p.v !== null).map(p => ({ t: new Date(p.t).getTime(), v: p.v }));
+  if (!bruta.length) return;
+  // um ponto por minuto (o maior valor), para a linha não virar um borrão
+  const serie = []; bruta.forEach(p => { const k = Math.floor(p.t / 60000); const u = serie[serie.length - 1];
+    if (u && u.k === k) { if (p.v > u.v) u.v = p.v; } else serie.push({ k, t: p.t, v: p.v }); });
+  const eventos = dados.eventos.map(e => ({ ...e, ms: new Date(e.t).getTime() }));
+  const t0 = serie[0].t, t1 = Math.max(serie[serie.length - 1].t, t0 + 60000);
+  const vMax = Math.max(100, Math.ceil(Math.max(...serie.map(p => p.v)) / 20) * 20);
+  const ns = 'http://www.w3.org/2000/svg';
+  const dica = document.getElementById('dica-grafico'); caixa.appendChild(dica);
+  const hm = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  let marcadores = [];
+
+  function desenhar() {
+    const W = Math.max(320, caixa.clientWidth), alturaLinha = 14, faixaH = faixas.length * alturaLinha + 10;
+    const H = 300, m = { l: 58, r: 16, t: 14, b: 26 + faixaH };
+    const plotB = H - m.b;
+    const x = t => m.l + (W - m.l - m.r) * ((t - t0) / (t1 - t0));
+    const y = v => plotB - (plotB - m.t) * (v / vMax);
+    caixa.querySelectorAll('svg').forEach(n => n.remove());
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const el = (tag, at, pai) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); (pai || svg).appendChild(e); return e; };
+    const txt = (at, t) => { const e = el('text', { 'font-size': 11, fill: '#94a3b8', 'font-family': 'Plus Jakarta Sans, sans-serif', ...at }); e.textContent = t; return e; };
+    // grade
+    for (let v = 0; v <= vMax; v += 20) {
+      el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? '#f1f5f9' : '#e2e8f0' });
+      txt({ x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end' }, v);
+    }
+    // períodos de excesso sombreados
+    eventos.filter(e => e.tipo === 'excesso').forEach(e => {
+      const a = x(e.ms), b = x(e.ms + Math.max(60, e.duracao_s || 0) * 1000);
+      el('rect', { x: a, y: m.t, width: Math.max(2, b - a), height: plotB - m.t, fill: 'rgba(124,58,237,.05)', 'data-tipo': 'excesso', class: 'sombra' });
+    });
+    // horas cheias
+    const umaHora = 3600000, passo = (t1 - t0) > 12 * umaHora ? 3 * umaHora : (t1 - t0) > 6 * umaHora ? 2 * umaHora : umaHora;
+    for (let t = Math.ceil(t0 / umaHora) * umaHora; t <= t1; t += passo) {
+      el('line', { x1: x(t), x2: x(t), y1: m.t, y2: H - 24, stroke: '#f1f5f9' });
+      txt({ x: x(t), y: H - 8, 'text-anchor': 'middle' }, hm(t));
+    }
+    // linha e área
+    const gid = 'grad' + Math.random().toString(36).slice(2);
+    const defs = el('defs', {}); const g = el('linearGradient', { id: gid, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
+    el('stop', { offset: '0%', 'stop-color': '#7c3aed', 'stop-opacity': .18 }, g); el('stop', { offset: '100%', 'stop-color': '#7c3aed', 'stop-opacity': 0 }, g);
+    const caminho = serie.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ',' + y(p.v).toFixed(1)).join('');
+    el('path', { d: caminho + `L${x(serie[serie.length - 1].t)},${y(0)}L${x(t0)},${y(0)}Z`, fill: `url(#${gid})` });
+    el('path', { d: caminho, fill: 'none', stroke: '#7c3aed', 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+    // pico
+    const pt = new Date(dados.pico.t).getTime();
+    el('circle', { cx: x(pt), cy: y(dados.pico.v), r: 4, fill: '#b91c1c', stroke: '#fff', 'stroke-width': 2 });
+    const rot = txt({ x: x(pt), y: y(dados.pico.v) - 9, 'text-anchor': x(pt) > W - 80 ? 'end' : 'middle', fill: '#b91c1c', 'font-weight': 700 }, `${Math.round(dados.pico.v)} km/h`);
+    // faixa de ocorrências (uma linha por tipo)
+    const yF = tipo => plotB + 10 + faixas.indexOf(tipo) * alturaLinha;
+    const curtos = { excesso: 'Excesso', vermelha: 'Vermelha', amarela: 'Amarela', alerta: 'Alertas' };
+    faixas.forEach(tipo => {
+      txt({ x: m.l - 8, y: yF(tipo) + alturaLinha / 2 + 2, 'text-anchor': 'end', 'font-size': 10, fill: cores[tipo], 'font-weight': 600, 'data-tipo': tipo }, curtos[tipo]);
+      el('line', { x1: m.l, x2: W - m.r, y1: yF(tipo) + alturaLinha / 2 - 1, y2: yF(tipo) + alturaLinha / 2 - 1, stroke: '#f1f5f9', 'stroke-width': alturaLinha - 4, 'data-tipo': tipo, class: 'trilho' });
+    });
+    marcadores = eventos.map(e => {
+      const w = e.tipo === 'excesso' ? Math.max(3, x(e.ms + Math.max(60, e.duracao_s || 0) * 1000) - x(e.ms)) : 3;
+      const r = el('rect', { x: x(e.ms) - (w === 3 ? 1.5 : 0), y: yF(e.tipo) + 2, width: w, height: alturaLinha - 6, rx: 1.5, fill: cores[e.tipo] || '#334155', 'data-tipo': e.tipo, style: 'cursor:pointer' });
+      r.addEventListener('click', () => window.open(e.link, '_blank', 'noopener'));
+      r.addEventListener('mouseenter', () => { mostrarDica(x(e.ms), yF(e.tipo), `${nomes[e.tipo] || e.tipo} · ${e.hora} · ${Math.round(e.v || 0)} km/h\n${e.local}`); destacar(e.t, true); });
+      r.addEventListener('mouseleave', () => { esconderDica(); destacar(e.t, false); });
+      return r;
+    });
+    // guia ao passar o mouse
+    const guia = el('line', { y1: m.t, y2: plotB, stroke: '#94a3b8', 'stroke-dasharray': '3 3', visibility: 'hidden' });
+    const ponto = el('circle', { r: 4, fill: '#7c3aed', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' });
+    const area = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: plotB - m.t, fill: 'transparent' });
+    area.addEventListener('mousemove', ev => {
+      const r = svg.getBoundingClientRect(); const t = t0 + (ev.clientX - r.left - m.l) / (W - m.l - m.r) * (t1 - t0);
+      let lo = 0, hi = serie.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (serie[mid].t < t) lo = mid + 1; else hi = mid; }
+      const p = serie[lo]; if (!p) return;
+      guia.setAttribute('x1', x(p.t)); guia.setAttribute('x2', x(p.t)); guia.setAttribute('visibility', 'visible');
+      ponto.setAttribute('cx', x(p.t)); ponto.setAttribute('cy', y(p.v)); ponto.setAttribute('visibility', 'visible');
+      mostrarDica(x(p.t), y(p.v), `${hm(p.t)} · ${Math.round(p.v)} km/h`);
+    });
+    area.addEventListener('mouseleave', () => { guia.setAttribute('visibility', 'hidden'); ponto.setAttribute('visibility', 'hidden'); esconderDica(); });
+    caixa.insertBefore(svg, dica);
+    aplicarFiltro();
+  }
+  function mostrarDica(px, py, texto) { dica.hidden = false; dica.textContent = texto; dica.style.left = px + 'px'; dica.style.top = py + 'px'; }
+  function esconderDica() { dica.hidden = true; }
+  const linhas = [...document.querySelectorAll('tr.linha-evento')];
+  function destacar(t, sim) { linhas.forEach(l => l.classList.toggle('destaque', sim && l.dataset.t === t)); }
+  linhas.forEach((l, i) => {
+    l.addEventListener('mouseenter', () => marcadores[i] && marcadores[i].setAttribute('stroke', '#0f172a'));
+    l.addEventListener('mouseleave', () => marcadores[i] && marcadores[i].removeAttribute('stroke'));
+  });
+  const contagem = document.getElementById('contagem-ocorrencias');
+  function aplicarFiltro() {
+    const ativos = new Set([...document.querySelectorAll('.chip-filtro.ativo')].map(b => b.dataset.tipo));
+    caixa.querySelectorAll('[data-tipo]').forEach(n => n.setAttribute('visibility', ativos.has(n.dataset.tipo) ? 'visible' : 'hidden'));
+    let n = 0; linhas.forEach(l => { const ok = ativos.has(l.dataset.tipo); l.hidden = !ok; n += ok; });
+    if (contagem) contagem.textContent = `${n} ocorrência(s) com os filtros atuais`;
+  }
+  document.querySelectorAll('.chip-filtro').forEach(b => b.addEventListener('click', () => { b.classList.toggle('ativo'); b.setAttribute('aria-pressed', b.classList.contains('ativo')); aplicarFiltro(); }));
+  let espera; window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(desenhar, 150); });
+  document.querySelectorAll('.subabas [role=tab]').forEach(b => b.addEventListener('click', () => setTimeout(desenhar, 0)));
+  desenhar();
+})();
+</script>
+{% endblock %}
