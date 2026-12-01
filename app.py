@@ -24,6 +24,7 @@ from urllib.parse import urlsplit
 from flask import Flask, flash, redirect, request, session, url_for
 
 import banco
+import registro
 import seguranca
 import sincronizacao
 from banco import get_regras_ativas, get_saved_pois
@@ -101,6 +102,19 @@ def _verificar_csrf():
 def _arquivo_grande(_erro):
     flash("Arquivo grande demais (limite de 100 MB).", "danger")
     return redirect(url_for("analise.index"), 303)
+
+
+@app.errorhandler(Exception)
+def _erro_inesperado(exc):
+    from werkzeug.exceptions import HTTPException
+    if isinstance(exc, HTTPException):
+        return exc
+    registro.erro(f"Erro inesperado em {request.method} {request.path}", exc)
+    flash("Algo deu errado nesta tela. O erro foi registrado em erros.log "
+          "(Cadastros → Sincronização → Baixar erros.log); mande esse arquivo para quem mantém o sistema.", "danger")
+    if request.path in ("/", "/sincronizacao") or request.method != "GET" and request.path.startswith("/api/"):
+        return ("Erro inesperado. Detalhes em erros.log, na pasta de dados do sistema.", 500)
+    return redirect("/", 303)
 
 
 def _caminho_local(url: str | None) -> str | None:

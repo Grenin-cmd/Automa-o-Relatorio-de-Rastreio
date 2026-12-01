@@ -537,7 +537,7 @@ PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 05:04:35";05:04:35;"Via Expressa de Co
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 05:03:35";05:03:35;"Via Expressa de Contagem, Petrolândia 2ª Seção - Contagem - Minas Gerais - Brasil";"40 km/h";Ligado;TRACKING;"SUPERMERCADO MAGNUS";808
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 05:02:35";05:02:35;"Via Expressa de Contagem, Petrolândia 2ª Seção - Contagem - Minas Gerais - Brasil";"53 km/h";Ligado;TRACKING;"PADARIA NOVA CANAA";699
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 05:01:35";05:01:35;"Via Expressa de Contagem, Petrolândia 2ª Seção - Contagem - Minas Gerais - Brasil";"66 km/h";Ligado;TRACKING;"DEPOSITO DE PAES NOSSA SRA DA GUIA";296
-PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 05:00:36";05:00:36;"Via Expressa de Contagem, Petrolândia 2ª Seção - Contagem - Minas Gerais - Brasil";"44 km/h";Ligado;TRACKING;"RESIDENCIA ALEXANDRE DOS SANTOS MOTORISTA CONTAGEM";380
+PLA-0A04;CECOTI - LOG CLAUDIO;26/11/26 05:00:36;05:00:36;Endereço 901 - Contagem - Minas Gerais - Brasil;44 km/h;Ligado;TRACKING;RESIDENCIA PESSOA 91;380
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 04:59:36";04:59:36;"Via Expressa de Betim, Vila Andorinha - Betim - Minas Gerais - Brasil";"65 km/h";Ligado;TRACKING;"COMERCIAL SONHO NOSSO";584
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 04:58:36";04:58:36;"Via Expressa de Betim, Vila Andorinha - Betim - Minas Gerais - Brasil";"82 km/h";Ligado;TRACKING;"CANTINA DOS SABORES";330
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 04:57:37";04:57:37;"Via Expressa de Betim, Vila Andorinha - Betim - Minas Gerais - Brasil";"60 km/h";Ligado;TRACKING;"CANTINA DOS SABORES";593
@@ -749,12 +749,12 @@ PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:28:09";03:28:09;"Cláudio - Minas Ge
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:28:02";03:28:02;"Cláudio - Minas Gerais - Brasil";"89 km/h";Ligado;TRACKING;;
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:27:02";03:27:02;"Cláudio - Minas Gerais - Brasil";"48 km/h";Ligado;TRACKING;;
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:26:02";03:26:02;"Cláudio - Minas Gerais - Brasil";"41 km/h";Ligado;TRACKING;;
-PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:25:03";03:25:03;"Cláudio - Minas Gerais - Brasil";"10 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";1843
-PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:24:03";03:24:03;"Cláudio - Minas Gerais - Brasil";"31 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";1527
-PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:23:03";03:23:03;"Cláudio - Minas Gerais - Brasil";"31 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";1085
-PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:22:03";03:22:03;"Cláudio - Minas Gerais - Brasil";"26 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";955
-PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:21:04";03:21:04;"Cláudio - Minas Gerais - Brasil";"8 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";811
-PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:20:04";03:20:04;"Cláudio - Minas Gerais - Brasil";"69 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";995
+PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:25:03";03:25:03;"Cláudio - Minas Gerais - Brasil";"10 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";1843
+PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:24:03";03:24:03;"Cláudio - Minas Gerais - Brasil";"31 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";1527
+PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:23:03";03:23:03;"Cláudio - Minas Gerais - Brasil";"31 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";1085
+PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:22:03";03:22:03;"Cláudio - Minas Gerais - Brasil";"26 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";955
+PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:21:04";03:21:04;"Cláudio - Minas Gerais - Brasil";"8 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";811
+PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:20:04";03:20:04;"Cláudio - Minas Gerais - Brasil";"69 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";995
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:19:04";03:19:04;"Cláudio - Minas Gerais - Brasil";"39 km/h";Ligado;TRACKING;"IRMÃOS MELO RESTAURANTE";351
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:18:04";03:18:04;"Cláudio - Minas Gerais - Brasil";"30 km/h";Ligado;TRACKING;"PATRÍCIA CANAAN SALGADOS";246
 PLA-0A04;"CECOTI - LOG CLAUDIO";"26/11/26 03:17:04";03:17:04;"Cláudio - Minas Gerais - Brasil";"17 km/h";Ligado;TRACKING;"PATRÍCIA CANAAN SALGADOS";193
@@ -823,7 +823,7 @@ PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 06:33:54";06:33:54;"Oliveira - Minas G
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 06:31:54";06:31:54;"Oliveira - Minas Gerais - Brasil";"81 km/h";Ligado;TRACKING;"LO SABORES";1971
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 06:29:54";06:29:54;"Oliveira - Minas Gerais - Brasil";"66 km/h";Ligado;TRACKING;"LO SABORES";615
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 06:27:54";06:27:54;"Oliveira - Minas Gerais - Brasil";"37 km/h";Ligado;TRACKING;"TAÍS CONCEIÇÃO GONÇALVES CARVALHO";472
-PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 06:25:54";06:25:54;"Avenida Miguel Resende - Oliveira - Minas Gerais - Brasil";"33 km/h";Ligado;TRACKING;"RESIDENCIA ROINE GLEIBE MT OLIVEIRA";146
+PLA-0A05;CECOTI - LOG CLAUDIO;26/11/26 06:25:54;06:25:54;Endereço 902 - Oliveira - Minas Gerais - Brasil;33 km/h;Ligado;TRACKING;RESIDENCIA PESSOA 93;146
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 06:23:56";06:23:56;"Avenida Miguel Resende - Oliveira - Minas Gerais - Brasil";"26 km/h";Ligado;TRACKING;"ANTONIO EVANGELISTA DO CARMO";50
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 06:21:56";06:21:56;"Avenida Maracanã - Oliveira - Minas Gerais - Brasil";"18 km/h";Ligado;TRACKING;"SORVETERIA GELO BOM";12
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 06:19:56";06:19:56;"Avenida Maracanã - Oliveira - Minas Gerais - Brasil";"13 km/h";Ligado;TRACKING;"SUPERMERCADO RENA ";91
@@ -906,7 +906,7 @@ PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 03:52:00";03:52:00;"Avenida Coronel Be
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 03:50:01";03:50:01;"Avenida Maracanã - Oliveira - Minas Gerais - Brasil";"27 km/h";Ligado;TRACKING;"SUPERMERCADO RENA ";147
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 03:48:02";03:48:02;"Avenida Maracanã - Oliveira - Minas Gerais - Brasil";"17 km/h";Ligado;TRACKING;"SORVETERIA GELO BOM";89
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 03:46:02";03:46:02;"Avenida Miguel Resende - Oliveira - Minas Gerais - Brasil";"32 km/h";Ligado;TRACKING;"ANTONIO EVANGELISTA DO CARMO";189
-PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 03:44:03";03:44:03;"Avenida Miguel Resende - Oliveira - Minas Gerais - Brasil";"34 km/h";Ligado;TRACKING;"RESIDENCIA ROINE GLEIBE MT OLIVEIRA";543
+PLA-0A05;CECOTI - LOG CLAUDIO;26/11/26 03:44:03;03:44:03;Endereço 902 - Oliveira - Minas Gerais - Brasil;34 km/h;Ligado;TRACKING;RESIDENCIA PESSOA 93;543
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 03:42:03";03:42:03;"Oliveira - Minas Gerais - Brasil";"67 km/h";Ligado;TRACKING;"LO SABORES";576
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 03:40:03";03:40:03;"Oliveira - Minas Gerais - Brasil";"83 km/h";Ligado;TRACKING;"POSTO HALIM BR-381 EM OLIVEIRA";1989
 PLA-0A05;"CECOTI - LOG CLAUDIO";"26/11/26 03:38:03";03:38:03;"Oliveira - Minas Gerais - Brasil";"72 km/h";Ligado;TRACKING;"POSTO HALIM BR-381 EM OLIVEIRA";351
@@ -1446,7 +1446,7 @@ PLA-0A06;"CECOTI - LOG CLAUDIO";"26/11/26 01:13:52";01:13:52;"Avenida Campos de 
 PLA-0A06;"CECOTI - LOG CLAUDIO";"26/11/26 01:12:52";01:12:52;"Via Expressa, Jardim das Alterosas 1ª Seção - Betim - Minas Gerais - Brasil";"73 km/h";Ligado;TRACKING;"SUPERMERCADO ALTEROSA";888
 PLA-0A06;"CECOTI - LOG CLAUDIO";"26/11/26 01:11:53";01:11:53;"Via Expressa de Betim, Fazenda do Estreito - Betim - Minas Gerais - Brasil";"73 km/h";Ligado;TRACKING;"CANTINA DOS SABORES";236
 PLA-0A06;"CECOTI - LOG CLAUDIO";"26/11/26 01:10:53";01:10:53;"Via Expressa de Betim, Fazenda do Estreito - Betim - Minas Gerais - Brasil";"72 km/h";Ligado;TRACKING;"COMERCIAL SONHO NOSSO";430
-PLA-0A06;"CECOTI - LOG CLAUDIO";"26/11/26 01:09:54";01:09:54;"Via Expressa de Contagem, Bernardo Monteiro 2ª Seção - Contagem - Minas Gerais - Brasil";"84 km/h";Ligado;TRACKING;"RESIDENCIA ALEXANDRE DOS SANTOS MOTORISTA CONTAGEM";389
+PLA-0A06;CECOTI - LOG CLAUDIO;26/11/26 01:09:54;01:09:54;Endereço 903 - Contagem - Minas Gerais - Brasil;84 km/h;Ligado;TRACKING;RESIDENCIA PESSOA 91;389
 PLA-0A06;"CECOTI - LOG CLAUDIO";"26/11/26 01:08:54";01:08:54;"Via Expressa de Contagem, Bernardo Monteiro 2ª Seção - Contagem - Minas Gerais - Brasil";"85 km/h";Ligado;TRACKING;"DEPOSITO DE PAES NOSSA SRA DA GUIA";334
 PLA-0A06;"CECOTI - LOG CLAUDIO";"26/11/26 01:07:55";01:07:55;"Via Expressa de Contagem, Bernardo Monteiro 2ª Seção - Contagem - Minas Gerais - Brasil";"72 km/h";Ligado;TRACKING;"SUPERMERCADO MAGNUS";931
 PLA-0A06;"CECOTI - LOG CLAUDIO";"26/11/26 01:06:55";01:06:55;"Via Expressa de Contagem, Bernardo Monteiro 2ª Seção - Contagem - Minas Gerais - Brasil";"56 km/h";Ligado;TRACKING;"BISCOITO SABOROSO";732
@@ -1529,8 +1529,8 @@ PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 05:50:45";05:50:45;"Via Expressa de Co
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 05:50:43";05:50:43;"Via Expressa de Contagem, Petrolândia 2ª Seção - Contagem - Minas Gerais - Brasil";"39 km/h";Ligado;TRACKING;"PADARIA NOVA CANAA";988
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 05:49:43";05:49:43;"Via Expressa de Contagem, Petrolândia 2ª Seção - Contagem - Minas Gerais - Brasil";"0 km/h";Ligado;TRACKING;"PADARIA NOVA CANAA";709
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 05:48:44";05:48:44;"Via Expressa de Contagem, Petrolândia 2ª Seção - Contagem - Minas Gerais - Brasil";"59 km/h";Ligado;TRACKING;"PADARIA NOVA CANAA";387
-PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 05:47:44";05:47:44;"Via Expressa de Contagem, Bernardo Monteiro 2ª Seção - Contagem - Minas Gerais - Brasil";"41 km/h";Ligado;TRACKING;"RESIDENCIA ALEXANDRE DOS SANTOS MOTORISTA CONTAGEM";377
-PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 05:46:45";05:46:45;"Via Expressa de Contagem, Bernardo Monteiro 2ª Seção - Contagem - Minas Gerais - Brasil";"79 km/h";Ligado;TRACKING;"RESIDENCIA ALEXANDRE DOS SANTOS MOTORISTA CONTAGEM";590
+PLA-0A08;CECOTI - LOG CLAUDIO;26/11/26 05:47:44;05:47:44;Endereço 903 - Contagem - Minas Gerais - Brasil;41 km/h;Ligado;TRACKING;RESIDENCIA PESSOA 91;377
+PLA-0A08;CECOTI - LOG CLAUDIO;26/11/26 05:46:45;05:46:45;Endereço 903 - Contagem - Minas Gerais - Brasil;79 km/h;Ligado;TRACKING;RESIDENCIA PESSOA 91;590
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 05:45:45";05:45:45;"Via Expressa de Betim, Fazenda do Estreito - Betim - Minas Gerais - Brasil";"73 km/h";Ligado;TRACKING;"COMERCIAL SONHO NOSSO";337
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 05:44:45";05:44:45;"Via Expressa de Betim, Vila Andorinha - Betim - Minas Gerais - Brasil";"52 km/h";Ligado;TRACKING;"CANTINA DOS SABORES";251
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 05:43:45";05:43:45;"Via Expressa, Jardim das Alterosas 1ª Seção - Betim - Minas Gerais - Brasil";"73 km/h";Ligado;TRACKING;"SUPERMERCADO ALTEROSA";916
@@ -1724,11 +1724,11 @@ PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:11:06";04:11:06;"Cláudio - Minas Ge
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:10:37";04:10:37;"Cláudio - Minas Gerais - Brasil";"96 km/h";Ligado;"EXCESSO VELOCIDADE NO SECO";;
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:10:07";04:10:07;"Cláudio - Minas Gerais - Brasil";"52 km/h";Ligado;TRACKING;;
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:09:07";04:09:07;"Cláudio - Minas Gerais - Brasil";"53 km/h";Ligado;TRACKING;;
-PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:08:07";04:08:07;"Cláudio - Minas Gerais - Brasil";"22 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";1964
-PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:07:07";04:07:07;"Cláudio - Minas Gerais - Brasil";"15 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";1646
-PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:06:08";04:06:08;"Cláudio - Minas Gerais - Brasil";"43 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";1114
-PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:05:08";04:05:08;"Cláudio - Minas Gerais - Brasil";"15 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";920
-PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:04:08";04:04:08;"Cláudio - Minas Gerais - Brasil";"47 km/h";Ligado;TRACKING;"Residência Vitor Augusto ";929
+PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:08:07";04:08:07;"Cláudio - Minas Gerais - Brasil";"22 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";1964
+PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:07:07";04:07:07;"Cláudio - Minas Gerais - Brasil";"15 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";1646
+PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:06:08";04:06:08;"Cláudio - Minas Gerais - Brasil";"43 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";1114
+PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:05:08";04:05:08;"Cláudio - Minas Gerais - Brasil";"15 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";920
+PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:04:08";04:04:08;"Cláudio - Minas Gerais - Brasil";"47 km/h";Ligado;TRACKING;"Residência Pessoa 92 ";929
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:03:08";04:03:08;"Cláudio - Minas Gerais - Brasil";"30 km/h";Ligado;TRACKING;"IRMÃOS MELO RESTAURANTE";561
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:02:29";04:02:29;"Cláudio - Minas Gerais - Brasil";"39 km/h";Ligado;"FAIXA AMARELA";"IRMÃOS MELO RESTAURANTE";275
 PLA-0A08;"CECOTI - LOG CLAUDIO";"26/11/26 04:02:08";04:02:08;"Cláudio - Minas Gerais - Brasil";"18 km/h";Ligado;TRACKING;"DITO - CENTRO";285

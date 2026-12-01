@@ -42,8 +42,10 @@ TABELAS = {
     "vinculos_supervisor": ("placa",),
     "residencias_placa": ("placa",),
     "hoteis_placa": ("placa", "cidade"),
+    "habitos_locais": ("placa", "celula"),
 }
-ORDEM_APLICAR = ("supervisores", "vinculos_supervisor", "pois", "regras_refinamento", "residencias_placa", "hoteis_placa")
+ORDEM_APLICAR = ("supervisores", "vinculos_supervisor", "pois", "regras_refinamento", "residencias_placa", "hoteis_placa",
+                 "habitos_locais")
 ARQUIVO_LOCAIS = "locais.csv"
 
 _LOCK = threading.Lock()
@@ -253,6 +255,8 @@ def sincronizar() -> dict:
         except Exception as erro:  # sincronizar nunca derruba o sistema
             _ESTADO.update(erro=str(erro))
             print(f"[Sincronização] {erro}")
+            import registro
+            registro.aviso(f"Sincronização: {erro}")
             return {"ok": False, "erro": str(erro)}
         finally:
             if trava:

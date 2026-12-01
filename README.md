@@ -104,6 +104,22 @@ excessos, POIs, tempo parado, km, alertas...), respondidas com os números da pl
   separados por `|`), Nome na mensagem, Artigo (do/da), Tipo (Matriz, CD, Posto, Restaurante,
   Cliente, Outro), Raio (m), Latitude, Longitude.
 
+## IA local (sem internet)
+
+Nada usa IA generativa por API. A "inteligência" é local e determinística:
+
+- **Nível de atenção** e **confiança das linhas** (`fuzzy.py`, lógica fuzzy Mamdani): veja o painel da viagem e
+  a etiqueta **Confira** nas mensagens.
+- **Por que esta linha?**: ao abrir uma linha da mensagem, o passo a passo de como ela foi montada (onde passou a
+  noite, horário de saída, paradas que entraram ou ficaram de fora e por quê).
+- **Aprendendo com as suas correções** (Histórico): compara o que foi gerado com o que foi enviado; uma troca
+  repetida em 2 dias ou mais vira sugestão de regra. **Criar regra** adiciona em Regras de texto (categoria
+  Mensagem do dia) e a troca passa a ser feita sozinha nas mensagens.
+- **Hábitos por placa** e **motivo provável da parada** (painel da placa → Paradas): cada planilha conta as
+  paradas de 10 min ou mais por placa e lugar (esquecendo 3 % por dia); o motivo (abastecimento, refeição,
+  pernoite, carga/descarga, residência) é estimado por Bayes com o nome do lugar, a duração, a hora e o hábito.
+- **erros.log** (pasta de dados; baixe em Cadastros → Sincronização): registro dos erros, para diagnóstico.
+
 ## Vários computadores e atualizações
 
 **Pasta de dados:** no executável, o banco (`poi_store.db`), o `locais.csv`, os backups e a configuração

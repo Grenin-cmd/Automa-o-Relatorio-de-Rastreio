@@ -6,6 +6,34 @@
     <a href="/historico" style="padding:9px 14px; border-radius:9px; text-decoration:none; font-size:13px; {{ 'background:#fff; font-weight:700; color:var(--ink)' if tipo == 'carretas' else 'color:#475569' }}">Carretas</a>
     <a href="/historico?tipo=supervisores" style="padding:9px 14px; border-radius:9px; text-decoration:none; font-size:13px; {{ 'background:#fff; font-weight:700; color:var(--ink)' if tipo == 'supervisores' else 'color:#475569' }}">Supervisores</a>
   </nav></div>
+{% set ap = aprendizado %}
+{% if ap and ap.linhas_total %}
+<section class="cartao" style="margin-bottom:18px">
+  <div class="cartao-topo"><div><h2>Aprendendo com as suas correções</h2>
+    <p>O que foi gerado × o que foi enviado, em todos os dias salvos (carretas e supervisores).</p></div>
+    <span class="etiqueta {{ 'roxa' if ap.linhas_editadas else '' }}">{{ ap.linhas_total - ap.linhas_editadas }} de {{ ap.linhas_total }} linhas enviadas sem correção</span></div>
+  <div class="cartao-corpo" style="display:flex; flex-direction:column; gap:14px">
+    {% if ap.tipos %}
+    <div><p style="margin:0 0 6px; font-weight:600">O que você mais corrige</p>
+      <div style="display:flex; flex-wrap:wrap; gap:6px">{% for nome, n in ap.tipos|dictsort(by='value', reverse=true) %}<span class="etiqueta">{{ nome|capitalize }}: {{ n }}</span>{% endfor %}</div></div>
+    {% endif %}
+    {% if ap.sugestoes %}
+    <div><p style="margin:0 0 6px; font-weight:600">Sugestões de regra</p>
+      <div class="tabela-box"><table><thead><tr><th>O sistema escreve</th><th>Você troca por</th><th>Dias</th><th>Exemplos</th><th></th></tr></thead><tbody>
+      {% for s in ap.sugestoes %}
+        <tr><td>{{ s.antes }}</td><td><strong>{{ s.depois }}</strong></td><td>{{ s.dias|length }}</td>
+          <td class="dica">{% for d, t, p in s.exemplos %}{{ p }} {{ d.strftime('%d/%m') }}{{ ', ' if not loop.last }}{% endfor %}</td>
+          <td style="white-space:nowrap; text-align:right">
+            <form method="post" action="/historico/aprendizado" style="display:inline">{{ csrf_input() }}<input type="hidden" name="chave" value="{{ s.chave }}"><button class="btn btn-pequeno btn-primario" name="acao" value="aceitar">Criar regra</button>
+            <button class="btn btn-pequeno" name="acao" value="ignorar">Ignorar</button></form></td></tr>
+      {% endfor %}</tbody></table></div>
+      <p class="dica" style="margin:8px 0 0">"Criar regra" adiciona em Regras de texto (categoria Mensagem do dia) e a troca passa a ser feita sozinha.</p></div>
+    {% elif ap.linhas_editadas %}
+    <p class="dica" style="margin:0">Nenhuma troca se repetiu em 2 dias ou mais ainda. Quando você corrigir a mesma coisa em dias diferentes, a sugestão aparece aqui.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Mensagens salvas</h2><p>Cada envio de planilha da SS salva a mensagem do dia; as edições por placa também ficam registradas.</p></div></div>
   <div class="cartao-corpo tabela-box">

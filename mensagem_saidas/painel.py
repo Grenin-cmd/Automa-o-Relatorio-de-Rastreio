@@ -138,6 +138,8 @@ def _conducao(regs: pd.DataFrame) -> dict:
         r = analisar_conducao(regs)
     except Exception as erro:  # o painel continua funcionando sem estes indicadores
         print(f"[Painel] Análise de condução indisponível: {erro}")
+        import registro
+        registro.erro("Painel: análise de condução indisponível", erro)
         return {}
     limiar = r.get("limiar_poi_curta_segundos") or 0
     visitas = [v for v in r.get("visitas_poi") or [] if (v.get("permanencia_segundos") or 0) >= limiar]

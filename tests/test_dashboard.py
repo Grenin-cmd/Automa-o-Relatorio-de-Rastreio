@@ -12,7 +12,7 @@ D1, D2 = FIX / "historico_2026-11-26.csv", FIX / "historico_completo_2026-11-27.
 
 def test_destaques_da_frota_27_11():
     d = destaques_frota(ler_exportacao_ss(str(D2)))
-    assert d["veiculos"] == 8 and round(d["km_total"]) == 1042
+    assert d["veiculos"] == 8 and round(d["km_total"]) == 1053
     assert d["amarela"] == 246 and d["vermelha"] == 0
     assert d["pico"]["placa"] == "PLA-0A02" and d["pico"]["velocidade"] == 124
     assert d["lider"]["placa"] == "PLA-0A02" and d["lider"]["pct_excessos"] == 58

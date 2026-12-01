@@ -13,7 +13,7 @@ from mensagem_saidas.confianca import Confianca, confianca_linha
 from mensagem_saidas.constantes import VEL_PARADO_KMH
 from mensagem_saidas.locais import Local, normalizar_nome_poi
 from mensagem_saidas.paradas import Parada, detectar_paradas
-from mensagem_saidas.regras import HORA_CORTE, _hora
+from mensagem_saidas.regras import HORA_CORTE, _descricao, _hora
 from mensagem_saidas.unidades import formatar_nome_ss
 
 ORIGEM_EM_MOVIMENTO_MIN = 20   # carro já andando no início: origem = 1ª parada com pelo menos isto
@@ -80,6 +80,7 @@ class ResultadoSupervisores:
     alertas: dict[str, str] = field(default_factory=dict)
     residencias: dict[str, dict] = field(default_factory=dict)   # aprendidas nesta planilha
     confianca: dict[str, Confianca] = field(default_factory=dict)  # placa -> confiança da linha (fuzzy)
+    explicacoes: dict[str, list[str]] = field(default_factory=dict)  # placa -> "por que esta linha"
     sem_registros: list[str] = field(default_factory=list)
     aviso_periodo: str | None = None
 
@@ -230,6 +231,21 @@ def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], loc
         elif fora:
             onde = f" (a residência fica em {casa['cidade']})" if casa.get("cidade") else ""
             res.alertas[placa] = (f"Fora da residência{onde}. Se estiver em hotel, edite a linha com o nome dele.")
+        porque = [f"Passou a noite em: {_descricao(origem)}."]
+        if lembrado:
+            porque.append(f"Fora da residência e com hotel lembrado nesta cidade: {lembrado}.")
+        elif hotel:
+            porque.append("O nome do POI é de hotel/pousada.")
+        elif fora:
+            porque.append(f"Longe da residência conhecida ({casa.get('cidade') or 'outra cidade'}): mostra a cidade.")
+        else:
+            porque.append("Tratado como residência" + (" (POI de residência)." if normalizar_nome_poi(origem.poi_ss or "").startswith("RESIDENCIA")
+                                                       else " (sem residência conhecida longe dali)."))
+        porque.append(f"Saída às {origem.saida:%H:%M:%S}: primeiro registro acima de 3 km/h." if origem.saida
+                      else "Não voltou a andar até o fim da planilha.")
+        for s0 in saltos:
+            porque.append(f"Ignorado: registro único às {s0['data_hora']:%H:%M} em outro lugar, sem movimento (salto de GPS).")
+        res.explicacoes[placa] = porque
         conf = confianca_linha(regs_originais, origem.saida, df["data_hora"].max())
         res.confianca[placa] = conf
         if conf.confira and placa not in res.alertas:

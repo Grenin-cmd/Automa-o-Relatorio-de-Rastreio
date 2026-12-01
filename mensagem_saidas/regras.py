@@ -24,6 +24,7 @@ class ResultadoMensagem:
     aviso_periodo: str | None = None
     totais: dict[str, int] = field(default_factory=dict)
     confianca: dict[str, Confianca] = field(default_factory=dict)   # placa -> confiança da linha (fuzzy)
+    explicacoes: dict[str, list[str]] = field(default_factory=dict)  # placa -> "por que esta linha"
 
     @property
     def texto(self) -> str:
@@ -60,6 +61,48 @@ def _entra_na_mensagem(p: Parada, local: Local) -> bool:
     if local.tipo in ("POSTO", "RESTAURANTE"):
         return p.duracao_min >= MIN_POSTO_MIN
     return False
+
+
+_NOME_TIPO = {"MATRIZ": "Matriz", "CD": "CD", "POSTO": "posto", "RESTAURANTE": "restaurante", "CLIENTE": "cliente", "OUTRO": "outro"}
+
+
+def _descricao(p: Parada) -> str:
+    if p.local is not None:
+        return f"{p.local.nome_exibicao} ({_NOME_TIPO.get(p.local.tipo, p.local.tipo.lower())}, da lista de locais)"
+    if p.poi_ss:
+        return f"POI da SS \"{p.poi_ss}\" (fora da lista de locais)"
+    return f"sem POI, em {p.cidade} {p.uf}".strip()
+
+
+def _motivo_fora(p: Parada) -> str:
+    if p.local is None:
+        return "só entram Matriz, CDs e postos/restaurantes da lista de locais"
+    if p.local.tipo == "CD":
+        return f"CD com só {p.duracao_min:.0f} min (mínimo {MIN_CD_MIN} min)"
+    if p.local.tipo in ("POSTO", "RESTAURANTE"):
+        return f"{_NOME_TIPO[p.local.tipo]} com só {p.duracao_min:.0f} min (mínimo {MIN_POSTO_MIN} min)"
+    return f"tipo {_NOME_TIPO.get(p.local.tipo, p.local.tipo)} não entra na mensagem"
+
+
+def explicar(paradas: list[Parada]) -> list[str]:
+    """Como a linha foi montada, passo a passo (para o "Por que esta linha?")."""
+    if not paradas:
+        return ["Nenhuma parada encontrada: o veículo andou o tempo todo na planilha (por isso \"Em trânsito\")."]
+    o = paradas[0]
+    itens = [f"Passou a noite em: {_descricao(o)}, parado desde {o.chegada:%d/%m %H:%M}."]
+    if o.saida is None:
+        itens.append("Não voltou a andar até o fim da planilha (por isso \"Está ...\").")
+    else:
+        itens.append(f"Saída às {o.saida:%H:%M:%S}: primeiro registro acima de 3 km/h depois da parada.")
+    for p in paradas[1:]:
+        quando = f"{p.chegada:%H:%M}" + (f"–{p.saida:%H:%M}" if p.saida else " (ainda lá)")
+        if p.local is not None and _entra_na_mensagem(p, p.local):
+            itens.append(f"Entrou: {_descricao(p)}, {quando}, {p.duracao_min:.0f} min.")
+        else:
+            itens.append(f"Ficou de fora: {_descricao(p)}, {quando}, {p.duracao_min:.0f} min: {_motivo_fora(p)}.")
+    if o.em_andamento_no_inicio:
+        itens[0] = itens[0].replace("parado desde", "parado desde pelo menos").rstrip(".") + " (a planilha começa com ele já aí)."
+    return itens
 
 
 _ROTULO_TIPO = {"MATRIZ": "Na Matriz", "CD": "No CD", "POSTO": "No posto", "RESTAURANTE": "No restaurante"}
@@ -116,6 +159,7 @@ def montar_mensagem(df: pd.DataFrame, locais: list[Local]) -> ResultadoMensagem:
         regs = df[df["placa"] == placa]
         linha, situacao, sem_poi, saiu, saida = _placa(regs, locais, data_msg)
         res.confianca[placa] = confianca_linha(regs, saida, df["data_hora"].max())
+        res.explicacoes[placa] = explicar(detectar_paradas(regs, locais))
         res.linhas[placa] = linha
         res.situacoes[placa] = situacao
         res.pontos_sem_poi.extend(sem_poi)

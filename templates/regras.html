@@ -5,9 +5,9 @@
   <span class="etiqueta roxa">{{ regras_salvas|length }} regra(s) ativa(s)</span></div>
 <div class="grade" style="grid-template-columns: minmax(0, 1fr) minmax(0, 2fr)">
   <section class="cartao">
-    <div class="cartao-topo"><div><h2>Nova regra</h2><p>Instruções aplicadas ao refinamento do relatório por placa.</p></div></div>
+    <div class="cartao-topo"><div><h2>Nova regra</h2><p>Aplicadas ao relatório por placa; na categoria Mensagem do dia, às mensagens das carretas e dos supervisores.</p></div></div>
     <form class="cartao-corpo" method="post" action="/adicionar_regra_feedback" style="display:flex; flex-direction:column; gap:12px">{{ csrf_input() }}
-      <div><label class="campo" for="categoria">Categoria</label><select id="categoria" name="categoria"><option value="NOMENCLATURA">Nomenclatura</option><option value="GERAL" selected>Geral</option><option value="FORMATACAO">Formatação</option></select></div>
+      <div><label class="campo" for="categoria">Categoria</label><select id="categoria" name="categoria"><option value="NOMENCLATURA">Nomenclatura</option><option value="GERAL" selected>Geral</option><option value="FORMATACAO">Formatação</option><option value="MENSAGEM">Mensagem do dia (carretas e supervisores)</option></select></div>
       <div><label class="campo" for="descricao_regra">Instrução</label><textarea id="descricao_regra" name="descricao_regra" rows="4" required placeholder="Ex.: Substitua 'CECOTI MATRIZ' por 'Matriz'"></textarea></div>
       <button class="btn btn-primario" type="submit">Adicionar regra</button>
     </form>

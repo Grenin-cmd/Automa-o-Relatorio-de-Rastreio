@@ -271,7 +271,7 @@ def adicionar_regra_feedback():
         flash("A descrição da regra não pode estar vazia.", "warning")
     else:
         adicionar_regra(descricao, categoria, poi_id)
-        flash("Instrução de IA salva com sucesso!", "success")
+        flash("Regra salva.", "success")
 
     return redirect(url_for("configuracoes.regras"))
 
@@ -299,3 +299,13 @@ def sincronizacao():
             flash(str(erro), "danger")
         return redirect(url_for("configuracoes.sincronizacao"))
     return render_template("sincronizacao.html", sinc=sinc.estado())
+
+
+@bp.route("/erros.log")
+@login_required
+def baixar_erros():
+    import registro
+    from flask import Response
+    texto = registro.ultimas_linhas(2000) or "Nenhum erro registrado.\n"
+    return Response(texto, mimetype="text/plain; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=erros.log"})

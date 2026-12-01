@@ -13,11 +13,36 @@ from rotas.comum import login_required
 bp = Blueprint("historico", __name__)
 
 
+def _aprendizado():
+    from banco import sugestoes_ignoradas
+    from mensagem_saidas.aprendizado import analisar
+    historicos = [(t, r) for t in ("carretas", "supervisores") for r in listar_historico(t)]
+    return analisar(historicos, sugestoes_ignoradas())
+
+
 @bp.route("/historico")
 @login_required
 def lista():
     tipo = "supervisores" if request.args.get("tipo") == "supervisores" else "carretas"
-    return render_template("historico.html", dias=listar_historico(tipo), tipo=tipo)
+    return render_template("historico.html", dias=listar_historico(tipo), tipo=tipo, aprendizado=_aprendizado())
+
+
+@bp.route("/historico/aprendizado", methods=["POST"])
+@login_required
+def aprendizado():
+    from banco import CATEGORIA_MENSAGEM, adicionar_regra, ignorar_sugestao
+    chave = request.form.get("chave", "")
+    sugestao = next((s for s in _aprendizado().sugestoes if s.chave == chave), None)
+    if sugestao is None:
+        flash("Essa sugestão não está mais disponível.", "warning")
+    elif request.form.get("acao") == "aceitar":
+        adicionar_regra(sugestao.regra, CATEGORIA_MENSAGEM)
+        ignorar_sugestao(chave)
+        flash(f"Regra criada: {sugestao.regra}. Ela já vale nas próximas mensagens.", "success")
+    else:
+        ignorar_sugestao(chave)
+        flash("Sugestão ignorada.", "success")
+    return redirect(url_for("historico.lista"))
 
 
 @bp.route("/historico/<data_iso>")

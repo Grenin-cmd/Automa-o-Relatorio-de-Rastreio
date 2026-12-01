@@ -80,6 +80,9 @@
   .medidor { width: 160px; height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; align-self: center; }
   .medidor i { display: block; height: 100%; border-radius: 99px; }
   .medidor i.nivel-alta { background: var(--danger); } .medidor i.nivel-media { background: #d97706; } .medidor i.nivel-baixa { background: #16a34a; }
+  .porque { margin: 0 0 10px; font-size: 13px; }
+  .porque summary { cursor: pointer; color: var(--accent-2); font-weight: 600; }
+  .porque ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-3); display: grid; gap: 3px; }
 </style>
 {% endblock %}
 {% block conteudo %}
@@ -168,6 +171,8 @@
       <form class="editor" method="post" action="/mensagem/editar">{{ csrf_input() }}
         <input type="hidden" name="placa" value="{{ placa }}">
         {% if conf and conf.confira %}<p class="dica" style="margin:0 0 8px">Confira: {{ conf.motivos|join('; ') }}.</p>{% endif %}
+        {% if resultado.explicacoes and resultado.explicacoes.get(placa) %}<details class="porque"><summary>Por que esta linha?</summary>
+          <ul>{% for t in resultado.explicacoes[placa] %}<li>{{ t }}</li>{% endfor %}</ul></details>{% endif %}
         <label class="campo" for="texto-{{ placa }}">Linha de {{ placa }}</label>
         <textarea id="texto-{{ placa }}" name="texto">{{ edicoes[placa] if editada else linha }}</textarea>
         <div style="display:flex; flex-wrap:wrap; gap:8px">
@@ -207,6 +212,8 @@
       </summary>
       <form class="editor" method="post" action="/mensagem/editar">{{ csrf_input() }}
         <input type="hidden" name="placa" value="{{ placa }}"><input type="hidden" name="tipo" value="supervisores">
+        {% if sup.explicacoes and sup.explicacoes.get(placa) %}<details class="porque"><summary>Por que esta linha?</summary>
+          <ul>{% for t in sup.explicacoes[placa] %}<li>{{ t }}</li>{% endfor %}</ul></details>{% endif %}
         {% if placa in sup.alertas %}<p class="dica">{{ sup.alertas[placa] }}</p>{% endif %}
         <label class="campo" for="sup-texto-{{ placa }}">Linha de {{ placa }} {{ sup.nomes[placa] }}</label>
         <textarea id="sup-texto-{{ placa }}" name="texto">{{ sup_edicoes[placa] if editada else linha }}</textarea>
@@ -286,6 +293,7 @@
   {% if c %}<button type="button" role="tab" data-sec="excessos" aria-selected="false">Excessos <span class="cont">{{ c.episodios|length }}</span></button>
   <button type="button" role="tab" data-sec="pois" aria-selected="false">POIs <span class="cont">{{ c.visitas|length }}</span></button>
   {% if c.distribuicao %}<button type="button" role="tab" data-sec="velocidade" aria-selected="false">Velocidade</button>{% endif %}{% endif %}
+  {% if paradas_placa %}<button type="button" role="tab" data-sec="paradas" aria-selected="false">Paradas <span class="cont">{{ paradas_placa|length }}</span></button>{% endif %}
   <button type="button" role="tab" data-sec="perguntas" aria-selected="false">Perguntas</button>
 </nav>
 <div class="painel-sec" data-sec="geral" role="tabpanel">
@@ -374,6 +382,24 @@
   </div>
 </section>
 {% endif %}
+</div>
+{% endif %}
+{% if paradas_placa %}
+<div class="painel-sec" data-sec="paradas" role="tabpanel" hidden>
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Paradas e motivo provável</h2><p>Motivo estimado (Bayes) pelo nome do lugar, duração, hora e hábito da placa. "Habitual" = lugar onde esta placa já parou várias vezes.</p></div></div>
+  <div class="cartao-corpo tabela-box" style="max-height: 640px">
+    <table><thead><tr><th>Chegada</th><th>Saída</th><th>Duração</th><th>Lugar</th><th>Motivo provável</th><th>Hábito</th></tr></thead><tbody>
+    {% for p in paradas_placa %}
+      <tr><td class="mono" style="white-space:nowrap">{{ p.chegada.strftime('%d/%m %H:%M') }}</td>
+        <td class="mono" style="white-space:nowrap">{{ p.saida.strftime('%H:%M') if p.saida else '—' }}</td>
+        <td>{{ (p.duracao_min // 60)|int ~ 'h' ~ '%02d'|format((p.duracao_min % 60)|int) if p.duracao_min >= 60 else (p.duracao_min|round|int ~ ' min') }}</td>
+        <td>{{ p.nome }}<div class="dica">{{ p.cidade }}</div></td>
+        <td title="{% for m, v in p.motivo.hipoteses|dictsort(by='value', reverse=true) %}{{ m }} {{ '%.0f'|format(v * 100) }}%{{ ' · ' if not loop.last }}{% endfor %}">{{ p.motivo.texto }}</td>
+        <td><span class="etiqueta {{ 'roxa' if p.classe_habito == 'habitual' else ('' if p.classe_habito == 'conhecido' else 'ambar') }}">{{ p.habito }}</span></td></tr>
+    {% endfor %}</tbody></table>
+  </div>
+</section>
 </div>
 {% endif %}
 <div class="painel-sec" data-sec="perguntas" role="tabpanel" hidden>

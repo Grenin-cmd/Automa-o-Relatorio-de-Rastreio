@@ -280,6 +280,36 @@ def get_regras_ativas() -> list[dict[str, Any]]:
     return list(regras)
 
 
+CATEGORIA_MENSAGEM = "MENSAGEM"   # regras aplicadas às mensagens do dia (carretas e supervisores)
+
+
+def regras_do_relatorio() -> list[dict[str, Any]]:
+    return [r for r in get_regras_ativas() if r.get("categoria") != CATEGORIA_MENSAGEM]
+
+
+def regras_da_mensagem() -> list[dict[str, Any]]:
+    return [r for r in get_regras_ativas() if r.get("categoria") == CATEGORIA_MENSAGEM]
+
+
+def sugestoes_ignoradas() -> set[str]:
+    conn = get_connection()
+    try:
+        conn.execute("CREATE TABLE IF NOT EXISTS sugestoes_ignoradas (chave TEXT PRIMARY KEY, em TEXT NOT NULL)")
+        return {r["chave"] for r in conn.execute("SELECT chave FROM sugestoes_ignoradas").fetchall()}
+    finally:
+        conn.close()
+
+
+def ignorar_sugestao(chave: str) -> None:
+    conn = get_connection()
+    try:
+        conn.execute("CREATE TABLE IF NOT EXISTS sugestoes_ignoradas (chave TEXT PRIMARY KEY, em TEXT NOT NULL)")
+        conn.execute("INSERT OR REPLACE INTO sugestoes_ignoradas (chave, em) VALUES (?, ?)", (chave, datetime.now().isoformat(timespec="seconds")))
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def invalidar_cache_regras() -> None:
     global _REGRAS_CACHE
     with _CACHE_LOCK:
@@ -445,6 +475,8 @@ def _criar_tabelas_supervisores(conn: sqlite3.Connection) -> None:
     )
     conn.execute("CREATE TABLE IF NOT EXISTS residencias_placa (placa TEXT PRIMARY KEY, lat REAL, lon REAL, "
                  "cidade TEXT, uf TEXT, atualizado_em TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS habitos_locais (placa TEXT NOT NULL, celula TEXT NOT NULL, nome TEXT, "
+                 "cidade TEXT, uf TEXT, visitas INTEGER NOT NULL DEFAULT 0, ultima TEXT, PRIMARY KEY (placa, celula))")
     conn.execute("CREATE TABLE IF NOT EXISTS hoteis_placa (placa TEXT NOT NULL, cidade TEXT NOT NULL, nome TEXT NOT NULL, "
                  "atualizado_em TEXT NOT NULL, PRIMARY KEY (placa, cidade))")
 
@@ -619,3 +651,39 @@ def importar_vinculos_de_mensagem(texto: str) -> tuple[int, int]:
             novos += 1
         vincular_placa(placa, sid)
     return novos, len(pares)
+
+
+# ---------------------------------------------------------------------------
+# Hábitos por placa (lugares onde cada placa costuma parar)
+# ---------------------------------------------------------------------------
+def registrar_habitos(visitas: list[dict], dia: date) -> int:
+    """visitas: [{placa, celula, nome, cidade, uf}] de UMA planilha. Conta no máximo uma
+    visita por placa/lugar/dia (reenviar a mesma planilha não infla os números)."""
+    conn = get_connection()
+    novos = 0
+    try:
+        _criar_tabelas_supervisores(conn)
+        for v in {(v["placa"], v["celula"]): v for v in visitas}.values():
+            row = conn.execute("SELECT visitas, ultima FROM habitos_locais WHERE placa = ? AND celula = ?",
+                               (v["placa"], v["celula"])).fetchone()
+            if row is None:
+                conn.execute("INSERT INTO habitos_locais (placa, celula, nome, cidade, uf, visitas, ultima) VALUES (?, ?, ?, ?, ?, 1, ?)",
+                             (v["placa"], v["celula"], v.get("nome"), v.get("cidade"), v.get("uf"), dia.isoformat()))
+                novos += 1
+            elif (row["ultima"] or "")[:10] != dia.isoformat():
+                conn.execute("UPDATE habitos_locais SET visitas = visitas + 1, ultima = ?, nome = COALESCE(?, nome) WHERE placa = ? AND celula = ?",
+                             (max(dia.isoformat(), row["ultima"] or ""), v.get("nome"), v["placa"], v["celula"]))
+        conn.commit()
+    finally:
+        conn.close()
+    return novos
+
+
+def habitos_da_placa(placa: str) -> dict[str, dict]:
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        rows = conn.execute("SELECT * FROM habitos_locais WHERE placa = ?", (placa,)).fetchall()
+    finally:
+        conn.close()
+    return {r["celula"]: dict(r) for r in rows}

@@ -14,10 +14,11 @@ from leitor_universal import ler_rastreamento
 bp = Blueprint("analise", __name__)
 from analise import DOCX_DISPONIVEL, find_suspicious_stops, gerar_resumo_geral_placas, gerar_timeline_viagem, gerar_word_bytes, obter_posicoes_placas, parse_poi_dataframe
 from mensagem_saidas import unidades
-from mensagem_saidas.leitura import ler_exportacao_ss
+import registro
+from mensagem_saidas.leitura import FormatoSSDesconhecido, ler_exportacao_ss
 from mensagem_saidas.regras import montar_mensagem, montar_texto
 from arquivos import carregar_arquivo, salvar_upload
-from banco import (get_regras_ativas, get_saved_pois, hoteis_conhecidos, nomes_por_placa, residencias_conhecidas,
+from banco import (habitos_da_placa, registrar_habitos, regras_da_mensagem, regras_do_relatorio, get_saved_pois, hoteis_conhecidos, nomes_por_placa, residencias_conhecidas,
                    salvar_historico, salvar_residencias, save_saved_pois)
 from mensagem_saidas import perguntas
 from mensagem_saidas.painel import painel_frota, painel_placa
@@ -40,9 +41,26 @@ def resultado_mensagem(caminho: str | None):
     if not caminho:
         return None
     try:
-        return montar_mensagem(ler_exportacao_ss(caminho), unidades.locais_atuais()[0])
-    except Exception:
+        return aplicar_regras_mensagem(montar_mensagem(ler_exportacao_ss(caminho), unidades.locais_atuais()[0]))
+    except FormatoSSDesconhecido:
+        return None   # planilha de outro fornecedor: as outras abas continuam
+    except Exception as exc:
+        registro.erro(f"Mensagem do dia: falha ao montar a partir de {os.path.basename(caminho)}", exc)
         return None
+
+
+def aplicar_regras_mensagem(res):
+    """Regras de texto da categoria "Mensagem do dia" (inclusive as aprendidas com as correções)."""
+    regras = regras_da_mensagem()
+    if not regras or res is None or not agente_ia:
+        return res
+    for placa, linha in list(res.linhas.items()):
+        nova = agente_ia.aplicar_regras_locais(linha, regras)
+        if nova and nova != linha:
+            res.linhas[placa] = nova
+            if getattr(res, "explicacoes", None) is not None:
+                res.explicacoes.setdefault(placa, []).append("Ajustada pelas Regras de texto (Mensagem do dia).")
+    return res
 
 
 def salvar_historico_atual(resultado) -> None:
@@ -60,9 +78,12 @@ def resultado_supervisores(caminho: str | None):
     if not vinculos:
         return None
     try:
-        return montar_mensagem_supervisores(ler_exportacao_ss(caminho), vinculos, unidades.locais_atuais()[0],
-                                            residencias_conhecidas(), hoteis_conhecidos())
-    except Exception:
+        return aplicar_regras_mensagem(montar_mensagem_supervisores(ler_exportacao_ss(caminho), vinculos, unidades.locais_atuais()[0],
+                                            residencias_conhecidas(), hoteis_conhecidos()))
+    except FormatoSSDesconhecido:
+        return None
+    except Exception as exc:
+        registro.erro("Mensagem dos supervisores: falha ao montar", exc)
         return None
 
 
@@ -145,10 +166,14 @@ def index():
         sup = resultado_supervisores(novo)
         if sup and sup.data_mensagem and sup.linhas:
             salvar_historico_supervisores(sup)
-        try:  # aprende onde fica a residência de cada placa (POI "Residência ..." da SS)
-            salvar_residencias(residencias_da_planilha(ler_exportacao_ss(novo)))
+        try:  # aprende onde fica a residência de cada placa (POI "Residência ...") e os lugares habituais
+            df_novo = ler_exportacao_ss(novo)
+            salvar_residencias(residencias_da_planilha(df_novo))
+            from mensagem_saidas.habitos import visitas_da_planilha
+            registrar_habitos(visitas_da_planilha(df_novo, unidades.locais_atuais()[0]), df_novo["data_hora"].max().date())
         except Exception as erro:
-            print(f"[Supervisores] Não foi possível salvar as residências: {erro}")
+            if not isinstance(erro, FormatoSSDesconhecido):
+                registro.erro("Aprendizado da planilha (residências/hábitos)", erro)
         aba = "mensagem" if resultado else "relatorio"
         if sup and sup.linhas:
             try:  # planilha dos supervisores (maioria das placas vinculadas): abre direto na aba deles
@@ -203,6 +228,13 @@ def index():
             if placa_pedida and placa_pedida in set(df_ss["placa"]):
                 contexto["painel"] = painel_placa(df_ss, placa_pedida)
                 contexto["painel_json"] = _painel_json(contexto["painel"])
+                try:
+                    from mensagem_saidas.habitos import paradas_com_motivo
+                    regs_placa = df_ss[df_ss["placa"] == placa_pedida].sort_values("data_hora")
+                    contexto["paradas_placa"] = paradas_com_motivo(regs_placa, unidades.locais_atuais()[0],
+                                                                   habitos_da_placa(placa_pedida), df_ss["data_hora"].max().date())
+                except Exception as exc:
+                    registro.erro("Painel: paradas com motivo", exc)
             else:
                 contexto["frota"] = painel_frota(df_ss)
         elif aba == "supervisores" and resultado and resultado_supervisores(caminho):
@@ -211,7 +243,7 @@ def index():
                             posicoes=obter_posicoes_placas(df_full))
         elif aba == "supervisores":
             # Relatório dos supervisores (antigo Resumo geral): nomes vêm do vínculo supervisor ↔ veículo.
-            regras = get_regras_ativas()
+            regras = regras_do_relatorio()
             refinar = (lambda texto: agente_ia.refinar_relatorio(texto, regras)) if agente_ia else None
             resumo = gerar_resumo_geral_placas(df_full, _pois_ajustados(raio), raio_tolerancia_m=raio, refinar=refinar,
                                                nomes_por_placa=nomes_por_placa())
@@ -220,7 +252,7 @@ def index():
         elif aba == "relatorio" and placa:
             df_placa = df_full[df_full[placa_col].astype(str) == placa]
             bruto = RastreamentoAnalyzer(pois=_pois_ajustados(raio), raio_tolerancia_m=raio).gerar_relatorio(df_placa)
-            contexto["relatorio"] = agente_ia.refinar_relatorio(bruto, get_regras_ativas()) if agente_ia else bruto
+            contexto["relatorio"] = agente_ia.refinar_relatorio(bruto, regras_do_relatorio()) if agente_ia else bruto
         elif aba == "linha" and placa:
             contexto["eventos"] = gerar_timeline_viagem(df_full, placa, _pois_ajustados(raio), 110.0, raio)
         elif aba == "paradas":
