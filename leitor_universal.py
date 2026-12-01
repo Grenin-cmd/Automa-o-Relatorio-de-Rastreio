@@ -29,7 +29,7 @@ class DetectorColuna:
         nome = str(nome).strip().lower()
         nome = unicodedata.normalize("NFKD", nome)
         nome = "".join(ch for ch in nome if not unicodedata.combining(ch))
-        nome = re.sub(r"[^a-z0-9_]", "", nome)
+        nome = re.sub(r"[^a-z0-9]", "", nome)
         return nome
     
     @staticmethod
@@ -210,44 +210,83 @@ class LeitorRastreamento:
         # Se não temos configuração específica, tenta auto-detectar
         if self.config.nome_fonte == "GENERICA":
             self.config = self._detectar_configuracao(df)
-        
+
+        aliases_colunas = self.config.aliases_colunas or {}
+
         # Encontra as colunas críticas
         col_placa = self.detector.encontrar_coluna(
-            df, self.config.aliases_colunas.get("placa", ["placa"]), obrigatorio=True
+            df, aliases_colunas.get("placa", ["placa", "prefixo", "identificador"]), obrigatorio=False
         )
+        if not col_placa:
+            for nome in ["prefixo", "identificador", "identificacao", "veiculo", "vehicle"]:
+                col_placa = self.detector.encontrar_coluna(df, [nome])
+                if col_placa:
+                    break
+        if not col_placa:
+            raise ValueError(
+                "Coluna de identificação do veículo não encontrada."
+                " Esperava placa, prefixo ou identificador."
+            )
+
         col_data_hora = self.detector.encontrar_coluna(
-            df, self.config.aliases_colunas.get("data_hora", ["data_hora"]), obrigatorio=True
+            df, aliases_colunas.get("data_hora", ["data_hora", "timestamp", "datetime", "date_time"]), obrigatorio=False
         )
+        col_data = self.detector.encontrar_coluna(
+            df, ["data", "date", "dt", "dia", "data_gps", "data_posicao"], obrigatorio=False
+        )
+        col_hora = self.detector.encontrar_coluna(
+            df, ["hora", "time", "horario", "hora_gps", "time_gps"], obrigatorio=False
+        )
+        if col_data_hora is not None and col_hora is not None:
+            nome_campo_data = DetectorColuna.normalizar_nome(col_data_hora)
+            if "hora" not in nome_campo_data and "time" not in nome_campo_data and "timestamp" not in nome_campo_data and "datetime" not in nome_campo_data:
+                if col_data is None:
+                    col_data = col_data_hora
+                col_data_hora = None
+
+        if col_data_hora is None and (col_data is None or col_hora is None):
+            raise ValueError(
+                "Coluna de data/hora não encontrada. Esperava uma coluna única (timestamp/data_hora) "
+                "ou uma combinação de data + hora."
+            )
         col_velocidade = self.detector.encontrar_coluna(
-            df, self.config.aliases_colunas.get("velocidade_kmh", ["velocidade"]), obrigatorio=True
+            df, aliases_colunas.get("velocidade_kmh", ["velocidade", "speed_kmh", "vel_kmh", "speed"]), obrigatorio=True
         )
+        if col_velocidade is None:
+            raise ValueError("Coluna de velocidade não encontrada.")
         
         # Encontra colunas opcionais
         col_endereco = self.detector.encontrar_coluna(
-            df, self.config.aliases_colunas.get("endereco", [])
+            df, aliases_colunas.get("endereco", [])
         )
         col_latitude = self.detector.encontrar_coluna(
-            df, self.config.aliases_colunas.get("latitude", [])
+            df, aliases_colunas.get("latitude", [])
         )
         col_longitude = self.detector.encontrar_coluna(
-            df, self.config.aliases_colunas.get("longitude", [])
+            df, aliases_colunas.get("longitude", [])
         )
         
         eventos = []
         erros = []
         
-        for idx, row in df.iterrows():
+        for numero_linha, (_, row) in enumerate(df.iterrows(), start=2):
             try:
                 evento = self._converter_linha(
                     row,
-                    col_placa, col_data_hora, col_velocidade,
-                    col_endereco, col_latitude, col_longitude,
-                    nome_fonte
+                    col_placa,
+                    col_data_hora,
+                    col_velocidade,
+                    col_endereco,
+                    col_latitude,
+                    col_longitude,
+                    nome_fonte,
+                    col_data=col_data,
+                    col_hora=col_hora,
                 )
                 if evento:
                     eventos.append(evento)
             except Exception as e:
-                erros.append(f"Linha {idx + 2}: {str(e)}")
+                erros.append(f"Linha {numero_linha}: {str(e)}")
         
         if erros:
             print(f"[AVISO] {len(erros)} linhas não puderam ser convertidas:")
@@ -263,12 +302,14 @@ class LeitorRastreamento:
         self,
         row: pd.Series,
         col_placa: str,
-        col_data_hora: str,
+        col_data_hora: Optional[str],
         col_velocidade: str,
         col_endereco: Optional[str],
         col_latitude: Optional[str],
         col_longitude: Optional[str],
-        nome_fonte: str
+        nome_fonte: str,
+        col_data: Optional[str] = None,
+        col_hora: Optional[str] = None,
     ) -> Optional[EventoRastreamento]:
         """Converte uma linha do DataFrame para EventoRastreamento"""
         
@@ -276,10 +317,22 @@ class LeitorRastreamento:
         placa = self.transformador.normalizar_placa(row[col_placa])
         if not placa:
             raise ValueError(f"Placa inválida: {row[col_placa]}")
-        
-        data_hora = self.transformador.converter_data_hora(row[col_data_hora])
-        if not data_hora:
-            raise ValueError(f"Data/Hora inválida: {row[col_data_hora]}")
+
+        if col_data_hora is not None:
+            valor_data_hora = row[col_data_hora]
+            data_hora = self.transformador.converter_data_hora(valor_data_hora)
+            if not data_hora:
+                raise ValueError(f"Data/Hora inválida: {valor_data_hora}")
+        elif col_data and col_hora:
+            valor_data = row[col_data]
+            valor_hora = row[col_hora]
+            if pd.isna(valor_data) or pd.isna(valor_hora):
+                raise ValueError(f"Data/Hora inválida: {valor_data} {valor_hora}")
+            data_hora = self.transformador.converter_data_hora(f"{valor_data} {valor_hora}")
+            if not data_hora:
+                raise ValueError(f"Data/Hora inválida: {valor_data} {valor_hora}")
+        else:
+            raise ValueError("Data/Hora não encontrada na planilha.")
         
         velocidade = self.transformador.converter_velocidade(row[col_velocidade])
         if velocidade is None:
@@ -308,7 +361,7 @@ class LeitorRastreamento:
             latitude=latitude,
             longitude=longitude,
             fonte=nome_fonte,
-            metadata=row.to_dict()
+            metadata={str(chave): valor for chave, valor in row.to_dict().items()}
         )
         
         return evento
@@ -330,6 +383,10 @@ class LeitorRastreamento:
         # Se encontrar padrão TIM
         if any(alias in colunas_norm for alias in ["tim", "connect", "tim_connect"]):
             return obter_configuracao("TIM")
+
+        # Se encontrar padrão Ianda
+        if any(alias in colunas_norm for alias in ["ianda", "rastreador_ianda"]):
+            return obter_configuracao("IANDA")
         
         # Padrão genérico (mais comum)
         return CONFIG_GENERICA

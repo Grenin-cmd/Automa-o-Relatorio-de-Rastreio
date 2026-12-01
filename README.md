@@ -106,7 +106,8 @@ Um administrador também pode usar **Usuários → Redefinir senha** para outra 
 | `API_TOKEN` | Token das rotas `/api/*` (`Authorization: Bearer <token>` ou `X-API-Key`). Sem ele, as APIs exigem usuário logado. |
 | `RASTREIO_DATA_DIR` | Pasta do banco `poi_store.db` e da chave secreta (padrão: pasta do programa). |
 | `OPENROUTER_API_KEY` / `GEMINI_API_KEY` | Chaves dos provedores de IA (opcionais). Sem elas o sistema tenta o Ollama local e, por fim, aplica as regras sem IA. |
-| `GEMINI_TIMEOUT_MS` | Tempo máximo de cada chamada de IA (padrão 15000). |
+| `AI_ENABLED` | Liga a IA (`true`). Desligada por padrão: as regras são aplicadas sem IA. |
+| `GEMINI_TIMEOUT_MS` | Tempo máximo de cada chamada de IA (padrão 8000). |
 
 ## Formato das planilhas
 
@@ -157,6 +158,7 @@ Paradas sem POI) também aceitam outras planilhas de rastreamento.
 | `auditoria_roteiro.py` | Auditoria planejado × executado |
 | `leitor_universal.py` | Leitura de arquivos de diferentes fornecedores de rastreio |
 | `agente_refinamento.py` | Refinamento de textos por IA (com regras aplicadas sem IA como reserva) |
+| `analise_conducao.py` | Análise de condução: episódios de excesso, visitas a POIs e comparativo entre placas |
 | `mensagem_saidas/` | Mensagem do dia: leitura da SS, paradas, lista fixa de locais, regras, sugestão de nomes e Excel |
 | `rotas/` | Blueprints: `auth`, `analise`, `configuracoes`, `auditoria`, `api`, `mensagem` |
 

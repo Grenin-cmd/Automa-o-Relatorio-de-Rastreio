@@ -137,3 +137,26 @@ def format_duration(seconds: int) -> str:
 def normalizar_busca(texto: Any) -> str:
     texto = unicodedata.normalize("NFKD", str(texto or "").lower())
     return "".join(ch for ch in texto if not unicodedata.combining(ch)).strip()
+
+
+def resolver_placa_coluna(df: pd.DataFrame) -> tuple[pd.DataFrame, str]:
+    """Coluna do veículo: Placa, Identificador, Prefixo… (formato Ianda incluído), a primeira preenchida."""
+    def preenchida(col) -> bool:
+        valores = df[col].astype(str).str.strip().str.lower()
+        return bool((df[col].notna() & valores.ne("") & ~valores.isin({"nan", "none", "null"})).any())
+
+    for alias in ["Placa", "placa", "plate", "Identificador", "identificador", "Identificacao", "identificacao",
+                  "Vehicle", "vehicle", "veiculo", "id_veiculo", "Prefixo", "prefixo"]:
+        try:
+            coluna = resolver_coluna(df, [alias])
+        except ValueError:
+            continue
+        if preenchida(coluna):
+            return df, coluna
+    for coluna in df.columns:
+        if any(t in normalize_column_name(coluna) for t in ("prefixo", "identificador", "identificacao", "veiculo", "vehicle")):
+            if preenchida(coluna):
+                return df, str(coluna)
+    df = df.copy()
+    df["_placa_sintetica"] = "VEICULO_UNICO"   # planilha de um veículo só, sem coluna de placa
+    return df, "_placa_sintetica"
