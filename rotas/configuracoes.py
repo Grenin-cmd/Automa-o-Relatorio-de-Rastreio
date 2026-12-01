@@ -298,7 +298,7 @@ def sincronizacao():
         except ValueError as erro:
             flash(str(erro), "danger")
         return redirect(url_for("configuracoes.sincronizacao"))
-    return render_template("sincronizacao.html", sinc=sinc.estado())
+    return render_template("sincronizacao.html", sinc=sinc.estado(), comp=sinc.comparativo())
 
 
 @bp.route("/erros.log")

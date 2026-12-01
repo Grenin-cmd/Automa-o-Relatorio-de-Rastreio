@@ -26,6 +26,14 @@
         · recebidos agora: {{ r.recebidos.novos }} novo(s), {{ r.recebidos.alterados }} alterado(s), {{ r.recebidos.apagados }} apagado(s)
         {% if r.conflitos %}· <span style="color:var(--warn)">{{ r.conflitos }} alterado(s) nos dois computadores (ficou a versão deste)</span>{% endif %}</div>
       {% endif %}
+      {% if comp and comp.linhas %}
+      <div class="tabela-box"><table><thead><tr><th>Cadastro</th><th style="text-align:right">Neste computador</th><th style="text-align:right">Na pasta</th></tr></thead><tbody>
+        {% for l in comp.linhas %}<tr><td>{{ l.nome }}</td><td style="text-align:right">{{ l.aqui }}</td>
+          <td style="text-align:right">{{ '—' if l.pasta is none else l.pasta }}{% if l.pasta is not none and l.pasta != l.aqui %} <span class="etiqueta ambar">diferente</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <div class="dica">{% if comp.arquivo_existe %}Arquivo da pasta atualizado em {{ comp.atualizado_em|replace('T', ' ') }}.{% elif sinc.pasta %}O arquivo ainda não existe na pasta.{% endif %}
+        Se "Neste computador" estiver tudo zero, os cadastros não estão no banco que o programa está usando (veja a pasta de dados abaixo).</div>
+      {% elif comp and comp.erro %}<div class="aviso">{{ comp.erro }}</div>{% endif %}
       <div class="dica"><strong>O que é compartilhado:</strong> Base de POIs, Regras de texto, Supervisores e vínculos, Lista de locais (locais.csv), residências aprendidas e hotéis lembrados.</div>
       <div class="dica"><strong>Fica só neste computador:</strong> usuários e senhas, Histórico das mensagens e backups.</div>
       {% if sinc.arquivo %}<div class="dica">Arquivo na pasta: <span class="mono">{{ sinc.arquivo }}</span></div>{% endif %}

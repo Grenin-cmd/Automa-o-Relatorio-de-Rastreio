@@ -95,6 +95,28 @@ def definir_pasta(pasta: str) -> None:
     _gravar_json_atomico(caminho, config)
 
 
+NOMES_TABELAS = {"pois": "Base de POIs", "regras_refinamento": "Regras de texto", "supervisores": "Supervisores",
+                 "vinculos_supervisor": "Vínculos placa × supervisor", "residencias_placa": "Residências aprendidas",
+                 "hoteis_placa": "Hotéis lembrados", "habitos_locais": "Hábitos por placa"}
+
+
+def comparativo() -> dict:
+    """Quantos cadastros de cada tipo existem aqui e no arquivo da pasta (para conferir a sincronização)."""
+    try:
+        local = fotografia_local()
+    except Exception as erro:
+        return {"erro": f"não foi possível ler o banco deste computador: {erro}"}
+    pasta = pasta_compartilhada()
+    remoto_doc = _ler_json(os.path.join(pasta, ARQUIVO_REMOTO), None) if pasta else None
+    remoto = (remoto_doc or {}).get("dados", {})
+    linhas = [{"nome": NOMES_TABELAS.get(t, t), "aqui": len(local.get(t, {})),
+               "pasta": len(remoto.get(t, {})) if remoto_doc is not None else None} for t in TABELAS]
+    linhas.append({"nome": "Lista de locais (locais.csv)", "aqui": 1 if local.get("_locais_csv") else 0,
+                   "pasta": (1 if remoto.get("_locais_csv") else 0) if remoto_doc is not None else None})
+    return {"linhas": linhas, "arquivo_existe": remoto_doc is not None,
+            "atualizado_em": (remoto_doc or {}).get("atualizado_em")}
+
+
 def estado() -> dict:
     return dict(_ESTADO, pasta=pasta_compartilhada(), arquivo=os.path.join(pasta_compartilhada(), ARQUIVO_REMOTO)
                 if pasta_compartilhada() else None, pasta_dados=data_dir())

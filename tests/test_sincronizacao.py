@@ -118,3 +118,20 @@ def test_migracao_da_pasta_do_programa(tmp_path):
     (programa / "poi_store.db").write_bytes(b"outro")
     assert config.migrar_dados(str(programa), str(dados)) == []          # nunca sobrescreve o que já está lá
     assert (dados / "poi_store.db").read_bytes() == b"banco"
+
+
+def test_migracao_substitui_banco_vazio_criado_antes(tmp_path):
+    import sqlite3
+    programa, dados = tmp_path / "programa", tmp_path / "dados"
+    programa.mkdir(); dados.mkdir()
+    cheio = sqlite3.connect(programa / "poi_store.db")
+    cheio.execute("CREATE TABLE supervisores (id TEXT, nome TEXT)"); cheio.execute("INSERT INTO supervisores VALUES ('1', 'Fulano')")
+    cheio.commit(); cheio.close()
+    vazio = sqlite3.connect(dados / "poi_store.db")
+    vazio.execute("CREATE TABLE supervisores (id TEXT, nome TEXT)"); vazio.commit(); vazio.close()
+    (dados / "config_local.json").write_text('{"pasta_compartilhada": "x"}')
+    assert "poi_store.db" in config.migrar_dados(str(programa), str(dados))
+    assert config.conteudo_do_banco(str(dados / "poi_store.db")) == 1
+    assert list(dados.glob("poi_store_vazio_*.db"))                         # o vazio foi guardado, não apagado
+    assert "pasta_compartilhada" in (dados / "config_local.json").read_text()  # configuração deste PC mantida
+    assert config.migrar_dados(str(programa), str(dados)) == []             # com conteúdo, nunca mais substitui

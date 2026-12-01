@@ -44,19 +44,52 @@ def _pasta_dados_executavel() -> str:
     return os.path.join(raiz, PASTA_DADOS_PADRAO)
 
 
+_TABELAS_CONTEUDO = ("pois", "supervisores", "vinculos_supervisor", "regras_refinamento",
+                     "historico_mensagens", "historico_supervisores")
+
+
+def conteudo_do_banco(caminho: str) -> int:
+    """Quantos registros de conteúdo (cadastros + histórico) o banco tem; -1 se não abrir."""
+    import sqlite3
+    try:
+        conn = sqlite3.connect(f"file:{caminho}?mode=ro", uri=True)
+    except sqlite3.Error:
+        return -1
+    total = 0
+    try:
+        for tabela in _TABELAS_CONTEUDO:
+            try:
+                total += conn.execute(f"SELECT COUNT(*) FROM {tabela}").fetchone()[0]  # noqa: S608 (nomes fixos)
+            except sqlite3.Error:
+                pass
+    finally:
+        conn.close()
+    return total
+
+
 def migrar_dados(origem: str, destino: str) -> list[str]:
-    """Copia o banco e os demais dados da pasta do programa para a pasta de dados,
-    só se o destino ainda não tiver banco. Retorna o que foi copiado."""
+    """Copia o banco e os demais dados da pasta do programa para a pasta de dados.
+
+    Copia quando a pasta de dados ainda não tem banco OU quando o banco dela está vazio
+    (criado ao abrir o programa antes de colocar o poi_store.db ao lado dele) e o da
+    pasta do programa tem conteúdo. O banco vazio é guardado com outro nome, nunca apagado."""
     import shutil
+    from datetime import datetime
     copiados: list[str] = []
-    if os.path.abspath(origem) == os.path.abspath(destino):
+    banco_origem, banco_destino = os.path.join(origem, "poi_store.db"), os.path.join(destino, "poi_store.db")
+    if os.path.abspath(origem) == os.path.abspath(destino) or not os.path.exists(banco_origem):
         return copiados
-    if os.path.exists(os.path.join(destino, "poi_store.db")) or not os.path.exists(os.path.join(origem, "poi_store.db")):
-        return copiados
+    substituir = False
+    if os.path.exists(banco_destino):
+        if conteudo_do_banco(banco_destino) != 0 or conteudo_do_banco(banco_origem) <= 0:
+            return copiados
+        substituir = True
+        os.replace(banco_destino, os.path.join(destino, f"poi_store_vazio_{datetime.now():%Y%m%d_%H%M%S}.db"))
     os.makedirs(destino, exist_ok=True)
     for nome in ARQUIVOS_DE_DADOS:
-        if os.path.exists(os.path.join(origem, nome)):
-            shutil.copy2(os.path.join(origem, nome), os.path.join(destino, nome))
+        alvo = os.path.join(destino, nome)
+        if os.path.exists(os.path.join(origem, nome)) and (nome == "poi_store.db" or not (substituir and os.path.exists(alvo))):
+            shutil.copy2(os.path.join(origem, nome), alvo)
             copiados.append(nome)
     for nome in PASTAS_DE_DADOS:
         if os.path.isdir(os.path.join(origem, nome)) and not os.path.exists(os.path.join(destino, nome)):
