@@ -60,6 +60,9 @@ mostra a saída, a linha sai "Em trânsito." com aviso — clique na placa e edi
   guardado para aquela placa e cidade e é sugerido nas próximas vezes (com aviso para conferir).
 - **Planilha que começa tarde:** se a planilha da placa só começa poucos minutos antes da saída, aparece aviso
   de que a saída pode ter sido antes.
+- **Salto de GPS:** um único registro parado em outro lugar, sem movimento antes nem confirmação depois, não
+  conta como saída: a linha continua "Está na residência." com aviso. Dois registros seguidos no lugar novo
+  contam como saída.
 - **Importar de uma mensagem** (em Cadastros → Supervisores): cole uma mensagem já enviada e cada linha
   "PLACA Nome: ..." cadastra o supervisor e vincula a placa.
 - Quando a maioria das placas da planilha é de supervisores, ela abre direto na aba **Relatório dos supervisores**. Edições, Word e Histórico (aba

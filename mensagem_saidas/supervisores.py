@@ -93,6 +93,32 @@ def montar_texto_supervisores(data: date, linhas: dict[str, str], nomes: dict[st
     return f"*Horário de saída dos Supervisores {data:%d/%m/%Y}*\n\n{corpo}"
 
 
+def _mesmo_lugar(a: dict, b: dict) -> bool:
+    return (normalizar_nome_poi(a.get("poi_ss")) == normalizar_nome_poi(b.get("poi_ss"))
+            or normalizar_nome_poi(a.get("endereco")) == normalizar_nome_poi(b.get("endereco")))
+
+
+def _parado(r: dict) -> bool:
+    return r["velocidade_kmh"] <= VEL_PARADO_KMH
+
+
+def remover_saltos_isolados(regs: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
+    """Um único registro parado em outro lugar, sem movimento antes nem confirmação depois
+    (o seguinte volta ao lugar anterior ou não existe), é tratado como salto de GPS: sai do
+    cálculo e vira aviso. Dois registros seguidos no lugar novo continuam contando como saída."""
+    linhas = regs.sort_values("data_hora").to_dict("records")
+    manter, saltos = [], []
+    for i, atual in enumerate(linhas):
+        anterior = manter[-1] if manter else None
+        seguinte = linhas[i + 1] if i + 1 < len(linhas) else None
+        if (anterior is not None and _parado(anterior) and _parado(atual) and not _mesmo_lugar(anterior, atual)
+                and (seguinte is None or (_parado(seguinte) and _mesmo_lugar(seguinte, anterior)))):
+            saltos.append(atual)
+            continue
+        manter.append(atual)
+    return pd.DataFrame(manter, columns=regs.columns), saltos
+
+
 def _separar_mudancas_de_lugar(regs: pd.DataFrame) -> pd.DataFrame:
     """Planilhas esparsas (carro desligado): dois registros parados seguidos em POI e
     endereço diferentes significam que o carro saiu sem registro de movimento.
@@ -158,6 +184,7 @@ def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], loc
             res.sem_registros.append(placa)
             res.alertas[placa] = "Sem registros nesta planilha: confira a última posição na plataforma."
             continue
+        regs, saltos = remover_saltos_isolados(regs)
         origem = _origem(regs, locais)
         if origem is None:
             res.linhas[placa] = "Em trânsito."
@@ -190,6 +217,11 @@ def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], loc
             if (origem.saida - primeiro) <= timedelta(minutes=INICIO_TARDIO_MIN) and (primeiro - inicio_planilha) > timedelta(hours=1):
                 res.alertas[placa] = (f"A planilha desta placa só começa às {primeiro:%H:%M}: a saída pode ter sido antes. "
                                       "Confira na plataforma.")
+        if saltos and placa not in res.alertas:
+            s0 = saltos[-1]
+            onde = formatar_nome_ss(s0["poi_ss"]) if isinstance(s0.get("poi_ss"), str) and s0["poi_ss"] else "outro lugar"
+            res.alertas[placa] = (f"Às {s0['data_hora']:%H:%M} apareceu uma única vez em {onde}, sem registro de movimento "
+                                  "(pode ser falha do GPS). Se o carro saiu, edite a linha.")
         if lembrado:
             res.alertas[placa] = "Fora da residência: hotel lembrado de uma edição anterior nesta cidade. Confira."
         elif fora:

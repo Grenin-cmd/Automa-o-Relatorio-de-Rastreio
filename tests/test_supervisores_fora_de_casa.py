@@ -32,6 +32,12 @@ def test_linhas_que_batem_com_a_mensagem_enviada():
     assert linhas["SPV-10B10"] == linhas["SPV-12B12"] == "Está na residência."
 
 
+def test_registro_unico_em_outro_lugar_e_salto_de_gps():
+    res = _res()
+    assert res.linhas["SPV-06B06"] == "Está na residência."          # 06:14 único registro no atacarejo
+    assert "06:14" in res.alertas["SPV-06B06"] and "GPS" in res.alertas["SPV-06B06"]
+
+
 def test_longe_da_residencia_diz_a_cidade_e_avisa():
     res = _res()
     assert res.linhas["SPV-11B11"] == "Está em Iturama MG."
