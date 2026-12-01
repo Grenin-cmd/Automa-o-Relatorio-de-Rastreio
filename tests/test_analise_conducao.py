@@ -1,10 +1,8 @@
 import unittest
-from unittest.mock import patch
 
 import pandas as pd
 
 from analise_conducao import analisar_conducao, pergunta_relacionada, responder_com_dados
-from agente_refinamento import AgenteRefinamento
 
 
 class AnaliseConducaoTests(unittest.TestCase):
@@ -159,25 +157,6 @@ class AnaliseConducaoTests(unittest.TestCase):
         self.assertIn("média registrada foi 30.0 km/h", responder_com_dados("Qual a velocidade média?", metricas))
         self.assertFalse(pergunta_relacionada("Me conte uma receita de bolo"))
         self.assertTrue(pergunta_relacionada("Quais faixas foram usadas?"))
-
-    def test_chat_ignora_assuntos_fora_de_conducao_sem_chamar_ia(self):
-        agente = AgenteRefinamento()
-        with patch.object(agente, "_chamar_ia_com_fallback") as chamar_ia:
-            resposta = agente.responder_chat_conducao("Qual a previsão do tempo?", {})
-
-        chamar_ia.assert_not_called()
-        self.assertIn("apenas sobre os dados de condução", resposta)
-
-    def test_recomendacoes_ia_faz_fallback_deterministico(self):
-        agente = AgenteRefinamento()
-        metricas = {
-            "recomendacoes": ["Planejar mudanças de faixa."],
-            "registros": 4,
-        }
-        with patch.object(agente, "_chamar_ia_com_fallback", return_value=None):
-            resposta = agente.gerar_recomendacoes_conducao(metricas)
-
-        self.assertEqual(resposta, ["Planejar mudanças de faixa."])
 
 
 if __name__ == "__main__":

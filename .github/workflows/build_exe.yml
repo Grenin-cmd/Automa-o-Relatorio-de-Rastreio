@@ -28,7 +28,7 @@ jobs:
 
       - name: Gerar Executavel Windows (.exe)
         run: |
-          pyinstaller --noconfirm --onedir --add-data "templates;templates" --collect-all openai --collect-all dotenv --collect-all docx --hidden-import=dotenv --hidden-import=pandas --hidden-import=openpyxl --hidden-import=python_calamine --name "Automacao_Relatorio_Rastreio" app.py
+          pyinstaller --noconfirm --onedir --add-data "templates;templates" --collect-all dotenv --collect-all docx --hidden-import=dotenv --hidden-import=pandas --hidden-import=openpyxl --hidden-import=python_calamine --name "Automacao_Relatorio_Rastreio" app.py
 
       - name: Disponibilizar arquivo para Download
         uses: actions/upload-artifact@v4

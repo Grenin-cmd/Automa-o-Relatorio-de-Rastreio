@@ -364,8 +364,7 @@
 <div class="painel-sec" data-sec="perguntas" role="tabpanel" hidden>
 <section class="cartao" id="perguntas" data-placa="{{ painel.placa }}">
   <div class="cartao-topo"><div><h2>Pergunte sobre a viagem</h2>
-    <p>{% if ia_ativa %}Respostas com IA, usando só os números desta planilha.{% else %}Respostas calculadas a partir da planilha (IA desligada).{% endif %}</p></div>
-    {% if ia_ativa %}<button type="button" class="btn" id="btn-sugestoes">Sugestões da IA</button>{% endif %}</div>
+    <p>Respostas calculadas com os números desta planilha.</p></div></div>
   <div class="cartao-corpo">
     <div class="chips" role="group" aria-label="Perguntas prontas">
       {% for q in ['Qual foi a velocidade máxima?', 'Quantos excessos teve?', 'Por quais POIs passou?', 'Quanto tempo ficou parado?', 'Quantos km rodou?'] %}
@@ -418,20 +417,13 @@
   }
   document.getElementById('form-pergunta').addEventListener('submit', (ev) => { ev.preventDefault(); const c = document.getElementById('campo-pergunta'); perguntar(c.value); c.value = ''; });
   document.querySelectorAll('.pergunta-pronta').forEach(b => b.addEventListener('click', () => perguntar(b.textContent)));
-  const bs = document.getElementById('btn-sugestoes');
-  if (bs) bs.addEventListener('click', async () => {
-    bs.disabled = true; const espera = bolha('Consultando a IA…', 'resposta');
-    try { const j = await chamar('/painel/sugestoes_ia', {placa}); espera.remove(); bolha(j.sugestoes.map(t => '• ' + t).join('\n'), 'resposta', 'ia'); }
-    catch (e) { espera.remove(); bolha(e.message, 'resposta erro'); }
-    bs.disabled = false;
-  });
 })();
 </script>
 {% endif %}
 
 {% elif aba == 'relatorio' %}
 <section class="cartao">
-  <div class="cartao-topo"><div><h2>Relatório de {{ placa_escolhida }}</h2><p>Entradas e saídas em POIs, refinadas pelas regras de IA.</p></div></div>
+  <div class="cartao-topo"><div><h2>Relatório de {{ placa_escolhida }}</h2><p>Entradas e saídas em POIs, com as regras de texto aplicadas.</p></div></div>
   <div class="cartao-corpo">{% if relatorio %}<pre class="relatorio-texto">{{ relatorio }}</pre>{% else %}<p class="vazio">Nenhum evento para esta placa.</p>{% endif %}</div>
 </section>
 

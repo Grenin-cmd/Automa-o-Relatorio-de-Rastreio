@@ -147,14 +147,13 @@ def test_perguntas_respondem_com_os_dados_sem_ia():
     assert perguntas.responder("qual a capital da França?", p, regs)["resposta"] == perguntas.FORA_DO_ESCOPO
 
 
-def test_rota_perguntar_e_sugestoes_com_ia_desligada():
+def test_rota_perguntar():
     c = cliente_logado()
     _enviar(c, D2)
     html = c.get("/?aba=painel&placa=PLA-0A02").get_data(as_text=True)
-    assert "Pergunte sobre a viagem" in html and "Sugestões da IA</button>" not in html
+    assert "Pergunte sobre a viagem" in html and "Sugestões da IA" not in html
     cab = {"X-CSRF-Token": token(c, "/")}
     r = c.post("/painel/perguntar", json={"placa": "PLA-0A02", "pergunta": "Quantos km rodou?"}, headers=cab)
     assert r.status_code == 200 and "km" in r.get_json()["resposta"]
     assert c.post("/painel/perguntar", json={"placa": "XXX-0000", "pergunta": "km?"}, headers=cab).status_code == 400
-    assert c.post("/painel/sugestoes_ia", json={"placa": "PLA-0A02"}, headers=cab).status_code == 503
     assert c.post("/painel/perguntar", json={"placa": "PLA-0A02", "pergunta": "km?"}).status_code == 303  # sem CSRF

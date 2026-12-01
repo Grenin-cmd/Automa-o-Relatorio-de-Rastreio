@@ -7,7 +7,6 @@ from werkzeug.datastructures import FileStorage
 
 
 from analise_conducao import analisar_conducao, comparar_placas
-from agente_refinamento import AgenteRefinamento
 import arquivos
 from arquivos import carregar_arquivo
 
@@ -101,15 +100,9 @@ class SStelematicaTests(unittest.TestCase):
         )
 
         metricas = analisar_conducao(df)
-        contexto = AgenteRefinamento._contexto_conducao(
-            {**metricas, "excessos": {**metricas["excessos"], "locais": ["local privado"]}}
-        )
-
         self.assertEqual(len(metricas["viagens"]), 2)
         self.assertIsNone(metricas["limite_velocidade"])
         self.assertEqual(metricas["excessos"]["quantidade"], 1)
-        self.assertNotIn("locais", contexto["excessos"])
-        self.assertNotIn("local privado", str(contexto))
 
     def test_identifica_eventos_de_faixa_amarela_e_tolerancia(self):
         metricas = analisar_conducao(

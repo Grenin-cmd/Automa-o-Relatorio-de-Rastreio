@@ -91,16 +91,9 @@ def auditoria_roteiro_view():
                     df_carregamento, df_rastreio, placa_escolhida, pois_cadastrados, tolerancia_m
                 )
 
-                # Plano B: tenta gerar o resumo executivo via IA com um payload
-                # minúsculo (apenas estatísticas agregadas). Se a IA falhar,
-                # atingir rate limit ou estiver indisponível, resumo_ia fica
-                # None e a auditoria continua sendo exibida normalmente.
-                if agente_ia:
-                    resumo_ia = agente_ia.gerar_resumo_auditoria(resultado_auditoria["estatisticas"])
-                    ia_indisponivel = resumo_ia is None
-                else:
-                    resumo_ia = None
-                    ia_indisponivel = True
+                # Resumo executivo montado com os números da auditoria (sem IA generativa).
+                resumo_ia = agente_ia.gerar_resumo_auditoria(resultado_auditoria["estatisticas"]) if agente_ia else None
+                ia_indisponivel = False
             except Exception as error:
                 flash(f"Erro ao executar a auditoria: {error}", "danger")
 

@@ -40,7 +40,7 @@
     {% if resultado_auditoria %}
       {% set stats = resultado_auditoria.estatisticas %}
       {% if resumo_ia %}
-        <div class="aviso" style="background:var(--accent-soft); border-color:var(--accent-line); color:var(--ink-2)"><strong style="color:var(--accent-2)">Resumo executivo (IA)</strong><br>{{ resumo_ia }}</div>
+        <div class="aviso" style="background:var(--accent-soft); border-color:var(--accent-line); color:var(--ink-2)"><strong style="color:var(--accent-2)">Resumo executivo</strong><br>{{ resumo_ia }}</div>
       {% elif ia_indisponivel %}
         <div class="aviso">Resumo por IA indisponível no momento. Os dados consolidados estão abaixo.</div>
       {% endif %}

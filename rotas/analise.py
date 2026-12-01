@@ -203,7 +203,6 @@ def index():
             if placa_pedida and placa_pedida in set(df_ss["placa"]):
                 contexto["painel"] = painel_placa(df_ss, placa_pedida)
                 contexto["painel_json"] = _painel_json(contexto["painel"])
-                contexto["ia_ativa"] = ia_ativa()
             else:
                 contexto["frota"] = painel_frota(df_ss)
         elif aba == "supervisores" and resultado and resultado_supervisores(caminho):
@@ -302,10 +301,6 @@ def upload_rastreamento():
     return redirect("/")
 
 
-def ia_ativa() -> bool:
-    return bool(agente_ia and agente_ia.enabled and agente_ia.configured)
-
-
 def _painel_da_requisicao():
     """(painel, registros) da placa pedida no JSON, ou (None, resposta de erro)."""
     dados = request.get_json(silent=True) or {}
@@ -329,19 +324,4 @@ def painel_perguntar():
     if erro:
         return erro
     painel, regs, _ = ok
-    return jsonify(perguntas.responder(pergunta, painel, regs, agente_ia))
-
-
-@bp.route("/painel/sugestoes_ia", methods=["POST"])
-@login_required
-def painel_sugestoes_ia():
-    if not ia_ativa():
-        return jsonify({"erro": "A IA está desligada. Os pontos de atenção acima são calculados sem IA."}), 503
-    ok, erro = _painel_da_requisicao()
-    if erro:
-        return erro
-    painel, regs, _ = ok
-    sugestoes = perguntas.recomendacoes_ia(painel, regs, agente_ia)
-    if not sugestoes:
-        return jsonify({"erro": "A IA não respondeu agora. Tente de novo em instantes."}), 502
-    return jsonify({"sugestoes": sugestoes})
+    return jsonify(perguntas.responder(pergunta, painel, regs))

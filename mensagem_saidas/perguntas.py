@@ -1,9 +1,5 @@
-"""Perguntas sobre a viagem de uma placa, respondidas com os dados do painel.
-
-Sem IA as respostas saem direto dos números calculados; com a IA ligada
-(AI_ENABLED e chave configurada) a pergunta vai junto com os indicadores
-agregados e, se a IA falhar, volta a resposta local.
-"""
+"""Perguntas sobre a viagem de uma placa, respondidas com os números do painel
+(intenção por palavras-chave; sem IA generativa)."""
 from __future__ import annotations
 
 import unicodedata
@@ -86,35 +82,14 @@ def _relacionada(pergunta: str) -> bool:
                                                    "cd", "matriz", "onde", "rodou", "andou", "parou", "furto")
 
 
-def responder(pergunta: str, painel: dict, regs, agente=None) -> dict:
-    """Retorna {"resposta": str, "origem": "dados"|"ia"}."""
+def responder(pergunta: str, painel: dict, regs) -> dict:
+    """Retorna {"resposta": str, "origem": "dados"}."""
     if not _relacionada(pergunta):
         return {"resposta": FORA_DO_ESCOPO, "origem": "dados"}
     local = resposta_local(pergunta, painel)
-    if agente is not None and getattr(agente, "enabled", False) and getattr(agente, "configured", False):
-        try:
-            metricas = analisar_conducao(regs)
-            texto = agente.responder_chat_conducao(pergunta, metricas)
-            if texto and not texto.startswith("IA indisponível"):
-                return {"resposta": texto, "origem": "ia"}
-        except Exception as erro:
-            print(f"[Perguntas] IA indisponível: {erro}")
     if local:
         return {"resposta": local, "origem": "dados"}
     try:
         return {"resposta": responder_com_dados(pergunta, analisar_conducao(regs)), "origem": "dados"}
     except Exception:
         return {"resposta": "Não há dados suficientes na planilha para responder a isso.", "origem": "dados"}
-
-
-def recomendacoes_ia(painel: dict, regs, agente) -> list[str] | None:
-    """Sugestões da IA (até 4). None quando a IA está desligada ou falhou."""
-    if agente is None or not getattr(agente, "enabled", False) or not getattr(agente, "configured", False):
-        return None
-    try:
-        agente.reset_request_state()
-        sugestoes = agente.gerar_recomendacoes_conducao(analisar_conducao(regs))
-        return None if agente.last_error else sugestoes
-    except Exception as erro:
-        print(f"[Perguntas] Recomendações da IA indisponíveis: {erro}")
-        return None

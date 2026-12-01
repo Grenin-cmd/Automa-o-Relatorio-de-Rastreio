@@ -1,4 +1,4 @@
-"""Cadastros: Base de POIs, Regras de IA e Usuários."""
+"""Cadastros: Base de POIs, Regras de texto e Usuários."""
 from __future__ import annotations
 
 import sqlite3

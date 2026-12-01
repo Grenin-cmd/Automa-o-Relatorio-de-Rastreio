@@ -4,7 +4,7 @@ Aplicação web em Python (Flask) para analisar o rastreamento de veículos a pa
 de planilhas CSV/Excel e gerar relatórios de entradas e saídas em POIs (clientes,
 postos, matriz etc.), paradas não cadastradas, linha do tempo da viagem,
 resumo geral por placa (com exportação para Word) e auditoria de roteiro
-(planejado × executado por GPS). Opcionalmente, os textos são refinados por IA.
+(planejado × executado por GPS). Não usa IA generativa por API: tudo é calculado no próprio computador.
 
 ## Instalação
 
@@ -89,9 +89,7 @@ duração e local), passagens por POIs da SS (entrada, saída e permanência; pa
 ficam de fora), distribuição de velocidade e tempo parado com motor ligado (também na tabela da frota).
 
 **Pergunte sobre a viagem** (no painel da placa): perguntas prontas ou livres (velocidade máxima,
-excessos, POIs, tempo parado, km, alertas...). Com a IA desligada (padrão), a resposta sai dos números da
-planilha. Com `AI_ENABLED=true` e uma chave de IA, as respostas usam a IA (só com os números agregados,
-sem trajeto) e aparece o botão **Sugestões da IA**; se a IA falhar, volta a resposta calculada.
+excessos, POIs, tempo parado, km, alertas...), respondidas com os números da planilha.
 
 ## Histórico, backup e lista de locais
 
@@ -129,9 +127,6 @@ Um administrador também pode usar **Usuários → Redefinir senha** para outra 
 | `HOST` / `PORT` | Endereço e porta do servidor (padrão `127.0.0.1:5000`). |
 | `API_TOKEN` | Token das rotas `/api/*` (`Authorization: Bearer <token>` ou `X-API-Key`). Sem ele, as APIs exigem usuário logado. |
 | `RASTREIO_DATA_DIR` | Pasta do banco `poi_store.db` e da chave secreta (padrão: pasta do programa). |
-| `OPENROUTER_API_KEY` / `GEMINI_API_KEY` | Chaves dos provedores de IA (opcionais). Sem elas o sistema tenta o Ollama local e, por fim, aplica as regras sem IA. |
-| `AI_ENABLED` | Liga a IA (`true`). Desligada por padrão: as regras são aplicadas sem IA. |
-| `GEMINI_TIMEOUT_MS` | Tempo máximo de cada chamada de IA (padrão 8000). |
 
 ## Formato das planilhas
 
@@ -147,7 +142,7 @@ com nomes como `timestamp`/`data_hora`/`data`, `velocidade_kmh`/`velocidade`,
 ## Telas
 
 Barra lateral com **Operação** (Análise de rastreio, Auditoria de roteiro) e **Cadastros**
-(Base de POIs, Regras de IA, Usuários). No rodapé, **Meu perfil** (troca de senha) e Sair.
+(Base de POIs, Regras de texto, Usuários). No rodapé, **Meu perfil** (troca de senha) e Sair.
 
 ## Mensagem do dia (WhatsApp)
 
@@ -181,8 +176,8 @@ Paradas sem POI) também aceitam outras planilhas de rastreamento.
 | `analisador_rastreio.py` | Motor de detecção de entradas/saídas em POIs |
 | `auditoria_roteiro.py` | Auditoria planejado × executado |
 | `leitor_universal.py` | Leitura de arquivos de diferentes fornecedores de rastreio |
-| `agente_refinamento.py` | Refinamento de textos por IA (com regras aplicadas sem IA como reserva) |
-| `mensagem_saidas/perguntas.py` | Perguntas sobre a viagem (respostas locais e IA opcional) |
+| `agente_refinamento.py` | Regras de texto (substitua/remova/inclua) e resumo da auditoria, sem IA |
+| `mensagem_saidas/perguntas.py` | Perguntas sobre a viagem (respostas a partir dos números) |
 | `analise_conducao.py` | Análise de condução: episódios de excesso, visitas a POIs e comparativo entre placas |
 | `mensagem_saidas/` | Mensagem do dia: leitura da SS, paradas, lista fixa de locais, regras, sugestão de nomes e Excel |
 | `rotas/` | Blueprints: `auth`, `analise`, `configuracoes`, `auditoria`, `api`, `mensagem` |
