@@ -66,6 +66,14 @@
   .bolha.erro { background: var(--danger-soft); color: var(--danger); }
   .bolha .origem { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .subabas { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); width: fit-content; max-width: 100%; }
+  .subabas button { border: 0; background: transparent; padding: 8px 14px; border-radius: 10px; font: 600 13px 'Plus Jakarta Sans', sans-serif; color: var(--muted); cursor: pointer; }
+  .subabas button:hover { color: var(--ink); background: var(--soft); }
+  .subabas button[aria-selected=true] { background: var(--accent-soft); color: var(--accent-2); }
+  .subabas .cont { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: var(--soft); font-size: 11px; color: var(--muted); }
+  .subabas button[aria-selected=true] .cont { background: #fff; color: var(--accent-2); }
+  .painel-sec { display: flex; flex-direction: column; gap: 18px; }
+  .painel-sec[hidden] { display: none; }
 </style>
 {% endblock %}
 {% block conteudo %}
@@ -260,6 +268,17 @@
     {% if painel.gps_sem_atualizar %}<div><span class="etiqueta ambar" title="O veículo andou com a mesma coordenada por mais de 10 minutos">GPS sem atualizar</span></div>{% endif %}
     <div class="dica">{{ (painel.mov_min // 60)|int }}h{{ '%02d'|format((painel.mov_min % 60)|int) }} andando · {{ (painel.parado_min // 60)|int }}h{{ '%02d'|format((painel.parado_min % 60)|int) }} parado</div></div></div>
 </div>
+<script>window.dadosPainel = {{ painel_json|tojson }};</script>
+{% set c = painel.conducao %}
+<nav class="subabas" role="tablist" aria-label="Seções do painel">
+  <button type="button" role="tab" data-sec="geral" aria-selected="true">Visão geral</button>
+  <button type="button" role="tab" data-sec="ocorrencias" aria-selected="false">Ocorrências <span class="cont">{{ painel.eventos|length }}</span></button>
+  {% if c %}<button type="button" role="tab" data-sec="excessos" aria-selected="false">Excessos <span class="cont">{{ c.episodios|length }}</span></button>
+  <button type="button" role="tab" data-sec="pois" aria-selected="false">POIs <span class="cont">{{ c.visitas|length }}</span></button>
+  {% if c.distribuicao %}<button type="button" role="tab" data-sec="velocidade" aria-selected="false">Velocidade</button>{% endif %}{% endif %}
+  <button type="button" role="tab" data-sec="perguntas" aria-selected="false">Perguntas</button>
+</nav>
+<div class="painel-sec" data-sec="geral" role="tabpanel">
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Velocidade ao longo da viagem</h2><p>Passe o mouse no gráfico para ver hora e velocidade; clique num marcador para abrir o local no mapa.</p></div>
     <div class="chips" role="group" aria-label="Mostrar ocorrências">
@@ -270,6 +289,15 @@
     </div></div>
   <div class="cartao-corpo"><div id="grafico" class="grafico" role="img" aria-label="Gráfico de velocidade por hora"></div><div id="dica-grafico" class="dica-grafico" hidden></div></div>
 </section>
+{% if c and c.pontos_atencao %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Pontos de atenção</h2><p>Calculados a partir da planilha, sem IA.</p></div></div>
+  <div class="cartao-corpo"><ul class="lista-atencao">{% for t in c.pontos_atencao %}<li>{{ t }}</li>{% endfor %}</ul></div>
+</section>
+
+{% endif %}
+</div>
+<div class="painel-sec" data-sec="ocorrencias" role="tabpanel" hidden>
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Ocorrências</h2><p id="contagem-ocorrencias"></p></div></div>
   <div class="cartao-corpo tabela-box" style="max-height: 560px">
@@ -288,19 +316,12 @@
     {% else %}<p class="vazio">Nenhuma ocorrência neste período.</p>{% endif %}
   </div>
 </section>
-<script>window.dadosPainel = {{ painel_json|tojson }};</script>
-{% set c = painel.conducao %}
+</div>
 {% if c %}
-{% if c.pontos_atencao %}
-<section class="cartao">
-  <div class="cartao-topo"><div><h2>Pontos de atenção</h2><p>Calculados a partir da planilha, sem IA.</p></div></div>
-  <div class="cartao-corpo"><ul class="lista-atencao">{% for t in c.pontos_atencao %}<li>{{ t }}</li>{% endfor %}</ul></div>
-</section>
-{% endif %}
-<div class="grade-2">
+<div class="painel-sec" data-sec="excessos" role="tabpanel" hidden>
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Episódios de excesso</h2><p>Registros de excesso seguidos viram um episódio{% if c.episodios %} · {{ c.episodios|length }} episódio(s){% endif %}.</p></div></div>
-  <div class="cartao-corpo tabela-box" style="max-height: 420px">
+  <div class="cartao-corpo tabela-box" style="max-height: 640px">
     {% if c.episodios %}
     <table><thead><tr><th>Início</th><th>Duração</th><th>Pico</th><th>Local</th></tr></thead><tbody>
     {% for ep in c.episodios %}
@@ -312,9 +333,11 @@
     {% else %}<p class="vazio">Nenhum excesso registrado.</p>{% endif %}
   </div>
 </section>
+</div>
+<div class="painel-sec" data-sec="pois" role="tabpanel" hidden>
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Passagens por POIs</h2><p>Entrada, saída e permanência em cada POI da SS (passagens rápidas ficam de fora).</p></div></div>
-  <div class="cartao-corpo tabela-box" style="max-height: 420px">
+  <div class="cartao-corpo tabela-box" style="max-height: 640px">
     {% if c.visitas %}
     <table><thead><tr><th>POI</th><th>Entrada</th><th>Saída</th><th>Permanência</th></tr></thead><tbody>
     {% for v in c.visitas %}
@@ -325,6 +348,7 @@
   </div>
 </section>
 </div>
+<div class="painel-sec" data-sec="velocidade" role="tabpanel" hidden>
 {% if c.distribuicao %}
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Distribuição de velocidade</h2><p>Percentual dos registros da planilha em cada faixa{% if c.velocidade_media_movimento %} · média em movimento {{ c.velocidade_media_movimento|round|int }} km/h{% endif %}{% if c.parado_ignicao %} · parado com motor ligado {{ c.parado_ignicao }}{% endif %}.</p></div></div>
@@ -335,7 +359,9 @@
   </div>
 </section>
 {% endif %}
+</div>
 {% endif %}
+<div class="painel-sec" data-sec="perguntas" role="tabpanel" hidden>
 <section class="cartao" id="perguntas" data-placa="{{ painel.placa }}">
   <div class="cartao-topo"><div><h2>Pergunte sobre a viagem</h2>
     <p>{% if ia_ativa %}Respostas com IA, usando só os números desta planilha.{% else %}Respostas calculadas a partir da planilha (IA desligada).{% endif %}</p></div>
@@ -353,6 +379,21 @@
     <div id="respostas" class="respostas" aria-live="polite"></div>
   </div>
 </section>
+</div>
+<script>
+(function () {
+  const botoes = document.querySelectorAll('.subabas [role=tab]');
+  function abrir(sec) {
+    if (!document.querySelector('.painel-sec[data-sec="' + sec + '"]')) sec = 'geral';
+    botoes.forEach(b => b.setAttribute('aria-selected', String(b.dataset.sec === sec)));
+    document.querySelectorAll('.painel-sec').forEach(d => { d.hidden = d.dataset.sec !== sec; });
+    try { sessionStorage.setItem('secaoPainel', sec); } catch (e) {}
+  }
+  botoes.forEach(b => b.addEventListener('click', () => abrir(b.dataset.sec)));
+  let inicial = 'geral'; try { inicial = sessionStorage.getItem('secaoPainel') || 'geral'; } catch (e) {}
+  abrir(inicial);
+})();
+</script>
 <script>
 (function () {
   const caixa = document.getElementById('perguntas'); if (!caixa) return;
