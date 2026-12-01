@@ -131,3 +131,30 @@ def test_gps_travado_e_sinalizado():
     frota = {l["placa"]: l for l in painel_frota(df)}
     assert frota["PLA-0A06"]["gps_sem_atualizar"] is True     # andou 37 min com a mesma coordenada
     assert frota["PLA-0A02"]["gps_sem_atualizar"] is False
+
+
+# ------------------------------------------------------------ perguntas
+def test_perguntas_respondem_com_os_dados_sem_ia():
+    from mensagem_saidas import perguntas
+    df = ler_exportacao_ss(str(D2))
+    regs = df[df.placa == "PLA-0A02"].sort_values("data_hora")
+    p = painel_placa(df, "PLA-0A02")
+    r = perguntas.responder("Qual foi a velocidade máxima?", p, regs)
+    assert r["origem"] == "dados" and str(int(p["pico"]["velocidade"])) in r["resposta"]
+    assert "episódio" in perguntas.responder("quantos excessos teve?", p, regs)["resposta"]
+    assert "MATRIZ" in perguntas.responder("Por quais POIs passou?", p, regs)["resposta"]
+    assert "motor ligado" in perguntas.responder("ficou parado com motor ligado?", p, regs)["resposta"]
+    assert perguntas.responder("qual a capital da França?", p, regs)["resposta"] == perguntas.FORA_DO_ESCOPO
+
+
+def test_rota_perguntar_e_sugestoes_com_ia_desligada():
+    c = cliente_logado()
+    _enviar(c, D2)
+    html = c.get("/?aba=painel&placa=PLA-0A02").get_data(as_text=True)
+    assert "Pergunte sobre a viagem" in html and "Sugestões da IA</button>" not in html
+    cab = {"X-CSRF-Token": token(c, "/")}
+    r = c.post("/painel/perguntar", json={"placa": "PLA-0A02", "pergunta": "Quantos km rodou?"}, headers=cab)
+    assert r.status_code == 200 and "km" in r.get_json()["resposta"]
+    assert c.post("/painel/perguntar", json={"placa": "XXX-0000", "pergunta": "km?"}, headers=cab).status_code == 400
+    assert c.post("/painel/sugestoes_ia", json={"placa": "PLA-0A02"}, headers=cab).status_code == 503
+    assert c.post("/painel/perguntar", json={"placa": "PLA-0A02", "pergunta": "km?"}).status_code == 303  # sem CSRF

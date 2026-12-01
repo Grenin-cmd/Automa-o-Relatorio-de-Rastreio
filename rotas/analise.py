@@ -5,7 +5,7 @@ import os
 import tempfile
 from io import BytesIO
 
-from flask import Blueprint, flash, redirect, render_template, request, send_file, session, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, send_file, session, url_for
 
 from adaptador_compatibilidade import AdaptadorParaRastreamento
 from analisador_rastreio import RastreamentoAnalyzer
@@ -18,6 +18,7 @@ from mensagem_saidas.leitura import ler_exportacao_ss
 from mensagem_saidas.regras import montar_mensagem, montar_texto
 from arquivos import carregar_arquivo, salvar_upload
 from banco import get_regras_ativas, get_saved_pois, nomes_por_placa, salvar_historico, save_saved_pois
+from mensagem_saidas import perguntas
 from mensagem_saidas.painel import painel_frota, painel_placa
 from mensagem_saidas.supervisores import montar_mensagem_supervisores, montar_texto_supervisores
 from rotas.comum import agente_ia, cleanup_cached_file, login_required, usuario_atual
@@ -188,6 +189,7 @@ def index():
             if placa_pedida and placa_pedida in set(df_ss["placa"]):
                 contexto["painel"] = painel_placa(df_ss, placa_pedida)
                 contexto["painel_json"] = _painel_json(contexto["painel"])
+                contexto["ia_ativa"] = ia_ativa()
             else:
                 contexto["frota"] = painel_frota(df_ss)
         elif aba == "supervisores" and resultado and resultado_supervisores(caminho):
@@ -284,3 +286,48 @@ def upload_rastreamento():
             os.unlink(caminho_temp)
 
     return redirect("/")
+
+
+def ia_ativa() -> bool:
+    return bool(agente_ia and agente_ia.enabled and agente_ia.configured)
+
+
+def _painel_da_requisicao():
+    """(painel, registros) da placa pedida no JSON, ou (None, resposta de erro)."""
+    dados = request.get_json(silent=True) or {}
+    caminho = arquivo_atual()
+    if not caminho:
+        return None, (jsonify({"erro": "Envie a planilha da SS antes."}), 409)
+    df = ler_exportacao_ss(caminho)
+    placa = str(dados.get("placa", "")).strip()
+    if placa not in set(df["placa"]):
+        return None, (jsonify({"erro": "Placa não encontrada na planilha."}), 400)
+    return (painel_placa(df, placa), df[df["placa"] == placa].sort_values("data_hora"), dados), None
+
+
+@bp.route("/painel/perguntar", methods=["POST"])
+@login_required
+def painel_perguntar():
+    pergunta = str((request.get_json(silent=True) or {}).get("pergunta", "")).strip()
+    if not pergunta or len(pergunta) > 500:
+        return jsonify({"erro": "Escreva uma pergunta de até 500 caracteres."}), 400
+    ok, erro = _painel_da_requisicao()
+    if erro:
+        return erro
+    painel, regs, _ = ok
+    return jsonify(perguntas.responder(pergunta, painel, regs, agente_ia))
+
+
+@bp.route("/painel/sugestoes_ia", methods=["POST"])
+@login_required
+def painel_sugestoes_ia():
+    if not ia_ativa():
+        return jsonify({"erro": "A IA está desligada. Os pontos de atenção acima são calculados sem IA."}), 503
+    ok, erro = _painel_da_requisicao()
+    if erro:
+        return erro
+    painel, regs, _ = ok
+    sugestoes = perguntas.recomendacoes_ia(painel, regs, agente_ia)
+    if not sugestoes:
+        return jsonify({"erro": "A IA não respondeu agora. Tente de novo em instantes."}), 502
+    return jsonify({"sugestoes": sugestoes})

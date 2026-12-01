@@ -72,6 +72,11 @@ também: pontos de atenção (sem IA), episódios de excesso (registros seguidos
 duração e local), passagens por POIs da SS (entrada, saída e permanência; passagens com menos de 3 min
 ficam de fora), distribuição de velocidade e tempo parado com motor ligado (também na tabela da frota).
 
+**Pergunte sobre a viagem** (no painel da placa): perguntas prontas ou livres (velocidade máxima,
+excessos, POIs, tempo parado, km, alertas...). Com a IA desligada (padrão), a resposta sai dos números da
+planilha. Com `AI_ENABLED=true` e uma chave de IA, as respostas usam a IA (só com os números agregados,
+sem trajeto) e aparece o botão **Sugestões da IA**; se a IA falhar, volta a resposta calculada.
+
 ## Histórico, backup e lista de locais
 
 - **Histórico** (menu Operação): cada planilha da SS enviada salva a mensagem do dia, e cada edição
@@ -161,6 +166,7 @@ Paradas sem POI) também aceitam outras planilhas de rastreamento.
 | `auditoria_roteiro.py` | Auditoria planejado × executado |
 | `leitor_universal.py` | Leitura de arquivos de diferentes fornecedores de rastreio |
 | `agente_refinamento.py` | Refinamento de textos por IA (com regras aplicadas sem IA como reserva) |
+| `mensagem_saidas/perguntas.py` | Perguntas sobre a viagem (respostas locais e IA opcional) |
 | `analise_conducao.py` | Análise de condução: episódios de excesso, visitas a POIs e comparativo entre placas |
 | `mensagem_saidas/` | Mensagem do dia: leitura da SS, paradas, lista fixa de locais, regras, sugestão de nomes e Excel |
 | `rotas/` | Blueprints: `auth`, `analise`, `configuracoes`, `auditoria`, `api`, `mensagem` |

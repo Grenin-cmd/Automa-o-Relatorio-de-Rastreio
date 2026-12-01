@@ -57,6 +57,15 @@
   .barra-dist .trilho { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; }
   .barra-dist .trilho i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
   .barra-dist .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .linha-pergunta { display: flex; gap: 8px; margin-top: 12px; }
+  .linha-pergunta input { flex: 1; }
+  .respostas { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .bolha { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 14px; white-space: pre-line; }
+  .bolha.pergunta { align-self: flex-end; background: var(--accent-soft); border: 1px solid var(--accent-line); }
+  .bolha.resposta { align-self: flex-start; background: var(--soft); }
+  .bolha.erro { background: var(--danger-soft); color: var(--danger); }
+  .bolha .origem { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 {% endblock %}
 {% block conteudo %}
@@ -327,6 +336,56 @@
 </section>
 {% endif %}
 {% endif %}
+<section class="cartao" id="perguntas" data-placa="{{ painel.placa }}">
+  <div class="cartao-topo"><div><h2>Pergunte sobre a viagem</h2>
+    <p>{% if ia_ativa %}Respostas com IA, usando só os números desta planilha.{% else %}Respostas calculadas a partir da planilha (IA desligada).{% endif %}</p></div>
+    {% if ia_ativa %}<button type="button" class="btn" id="btn-sugestoes">Sugestões da IA</button>{% endif %}</div>
+  <div class="cartao-corpo">
+    <div class="chips" role="group" aria-label="Perguntas prontas">
+      {% for q in ['Qual foi a velocidade máxima?', 'Quantos excessos teve?', 'Por quais POIs passou?', 'Quanto tempo ficou parado?', 'Quantos km rodou?'] %}
+      <button type="button" class="chip-filtro pergunta-pronta">{{ q }}</button>{% endfor %}
+    </div>
+    <form id="form-pergunta" class="linha-pergunta">
+      <label class="sr-only" for="campo-pergunta">Pergunta</label>
+      <input id="campo-pergunta" maxlength="500" placeholder="Ex.: onde ele ficou parado com o motor ligado?" autocomplete="off">
+      <button type="submit" class="btn btn-primario">Perguntar</button>
+    </form>
+    <div id="respostas" class="respostas" aria-live="polite"></div>
+  </div>
+</section>
+<script>
+(function () {
+  const caixa = document.getElementById('perguntas'); if (!caixa) return;
+  const placa = caixa.dataset.placa, lista = document.getElementById('respostas');
+  const csrf = {{ csrf_token()|tojson }};
+  function bolha(texto, classe, origem) {
+    const d = document.createElement('div'); d.className = 'bolha ' + classe; d.textContent = texto;
+    if (origem) { const s = document.createElement('span'); s.className = 'origem'; s.textContent = origem === 'ia' ? 'IA' : 'dados da planilha'; d.appendChild(s); }
+    lista.append(d); d.scrollIntoView({block: 'nearest'}); return d;
+  }
+  async function chamar(url, corpo) {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf}, body: JSON.stringify(corpo)});
+    const tipo = r.headers.get('content-type') || '';
+    if (!tipo.includes('json')) throw new Error('Sua sessão expirou. Recarregue a página e entre de novo.');
+    const j = await r.json(); if (!r.ok) throw new Error(j.erro || 'Não foi possível responder.'); return j;
+  }
+  async function perguntar(texto) {
+    texto = texto.trim(); if (!texto) return;
+    bolha(texto, 'pergunta'); const espera = bolha('…', 'resposta');
+    try { const j = await chamar('/painel/perguntar', {placa, pergunta: texto}); espera.remove(); bolha(j.resposta, 'resposta', j.origem); }
+    catch (e) { espera.remove(); bolha(e.message, 'resposta erro'); }
+  }
+  document.getElementById('form-pergunta').addEventListener('submit', (ev) => { ev.preventDefault(); const c = document.getElementById('campo-pergunta'); perguntar(c.value); c.value = ''; });
+  document.querySelectorAll('.pergunta-pronta').forEach(b => b.addEventListener('click', () => perguntar(b.textContent)));
+  const bs = document.getElementById('btn-sugestoes');
+  if (bs) bs.addEventListener('click', async () => {
+    bs.disabled = true; const espera = bolha('Consultando a IA…', 'resposta');
+    try { const j = await chamar('/painel/sugestoes_ia', {placa}); espera.remove(); bolha(j.sugestoes.map(t => '• ' + t).join('\n'), 'resposta', 'ia'); }
+    catch (e) { espera.remove(); bolha(e.message, 'resposta erro'); }
+    bs.disabled = false;
+  });
+})();
+</script>
 {% endif %}
 
 {% elif aba == 'relatorio' %}
