@@ -6,7 +6,9 @@ from io import BytesIO
 from flask import Blueprint, flash, redirect, request, send_file, session
 
 from mensagem_saidas.relatorio import chave_sugestao, gerar_excel_pontos
+from banco import salvar_hotel
 from mensagem_saidas.sugestao import sugerir_nome
+from mensagem_saidas.supervisores import extrair_hotel
 from rotas.analise import arquivo_atual, resultado_mensagem, resultado_supervisores, salvar_historico_atual, salvar_historico_supervisores
 from rotas.comum import login_required
 
@@ -36,6 +38,9 @@ def editar():
             if texto:
                 edicoes[placa] = texto
                 flash(f"{placa}: linha atualizada.", "success")
+                hotel = extrair_hotel(texto) if supervisores else None
+                if hotel:
+                    salvar_hotel(placa, hotel[1], hotel[0])
     session[chave] = edicoes
     if supervisores:
         sup = resultado_supervisores(arquivo_atual())

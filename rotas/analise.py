@@ -17,10 +17,11 @@ from mensagem_saidas import unidades
 from mensagem_saidas.leitura import ler_exportacao_ss
 from mensagem_saidas.regras import montar_mensagem, montar_texto
 from arquivos import carregar_arquivo, salvar_upload
-from banco import get_regras_ativas, get_saved_pois, nomes_por_placa, salvar_historico, save_saved_pois
+from banco import (get_regras_ativas, get_saved_pois, hoteis_conhecidos, nomes_por_placa, residencias_conhecidas,
+                   salvar_historico, salvar_residencias, save_saved_pois)
 from mensagem_saidas import perguntas
 from mensagem_saidas.painel import painel_frota, painel_placa
-from mensagem_saidas.supervisores import montar_mensagem_supervisores, montar_texto_supervisores
+from mensagem_saidas.supervisores import montar_mensagem_supervisores, montar_texto_supervisores, residencias_da_planilha
 from rotas.comum import agente_ia, cleanup_cached_file, login_required, usuario_atual
 from utils import resolver_coluna
 
@@ -59,7 +60,8 @@ def resultado_supervisores(caminho: str | None):
     if not vinculos:
         return None
     try:
-        return montar_mensagem_supervisores(ler_exportacao_ss(caminho), vinculos, unidades.locais_atuais()[0])
+        return montar_mensagem_supervisores(ler_exportacao_ss(caminho), vinculos, unidades.locais_atuais()[0],
+                                            residencias_conhecidas(), hoteis_conhecidos())
     except Exception:
         return None
 
@@ -143,7 +145,19 @@ def index():
         sup = resultado_supervisores(novo)
         if sup and sup.data_mensagem and sup.linhas:
             salvar_historico_supervisores(sup)
-        return redirect(f"/?aba={'mensagem' if resultado else 'relatorio'}")
+        try:  # aprende onde fica a residência de cada placa (POI "Residência ..." da SS)
+            salvar_residencias(residencias_da_planilha(ler_exportacao_ss(novo)))
+        except Exception as erro:
+            print(f"[Supervisores] Não foi possível salvar as residências: {erro}")
+        aba = "mensagem" if resultado else "relatorio"
+        if sup and sup.linhas:
+            try:  # planilha dos supervisores (maioria das placas vinculadas): abre direto na aba deles
+                placas = set(ler_exportacao_ss(novo)["placa"])
+                if placas and len(placas & set(sup.nomes)) * 2 >= len(placas):
+                    aba = "supervisores"
+            except Exception:
+                pass
+        return redirect(f"/?aba={aba}")
 
     caminho = arquivo_atual()
     contexto = {"arquivo_nome": session.get("uploaded_file_name", ""), "tem_arquivo": bool(caminho), "docx_available": DOCX_DISPONIVEL}

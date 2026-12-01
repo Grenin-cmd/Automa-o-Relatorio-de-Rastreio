@@ -24,6 +24,15 @@
       <button class="btn btn-escuro" type="submit">Cadastrar supervisor</button>
     </form>
   </section>
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Importar de uma mensagem</h2><p>Cole uma mensagem dos supervisores já enviada no grupo: cada linha "PLACA Nome: ..." cadastra o supervisor e vincula a placa.</p></div></div>
+    <form class="cartao-corpo" method="post" action="/supervisores" style="display:flex; flex-direction:column; gap:12px">{{ csrf_input() }}
+      <input type="hidden" name="acao" value="importar_mensagem">
+      <label class="campo" for="mensagem">Mensagem</label>
+      <textarea id="mensagem" name="mensagem" rows="6" required placeholder="UJH-7898 Leandro: Saída da residência as 06:10."></textarea>
+      <button class="btn btn-escuro" type="submit">Importar</button>
+    </form>
+  </section>
   {% if sem_supervisor %}
   <section class="cartao">
     <div class="cartao-topo"><div><h2>Placas da planilha sem supervisor</h2><p>Da planilha carregada na Análise de rastreio.</p></div></div>

@@ -179,7 +179,7 @@
     <details class="placa-linha" id="sup-{{ placa }}" {{ 'open' if placa in sup.alertas and not editada }}>
       <summary>
         <span class="placa">{{ placa }}</span><strong>{{ sup.nomes[placa] }}</strong>
-        {% if placa in sup.alertas and not editada %}<span class="etiqueta ambar">Sem registro da saída: confira</span>{% endif %}
+        {% if placa in sup.alertas and not editada %}<span class="etiqueta ambar" title="{{ sup.alertas[placa] }}">Confira</span>{% endif %}
         {% if placa in sup.sem_registros %}<span class="etiqueta" title="A placa não aparece na planilha">sem registros</span>{% endif %}
         <span class="texto">{{ sup_edicoes[placa] if editada else linha }}</span>
         <span class="acoes-linha">

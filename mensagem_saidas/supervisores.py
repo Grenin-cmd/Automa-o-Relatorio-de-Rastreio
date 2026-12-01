@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta
 
 import pandas as pd
 
+from geo import haversine_metros
 from mensagem_saidas.constantes import VEL_PARADO_KMH
 from mensagem_saidas.locais import Local, normalizar_nome_poi
 from mensagem_saidas.paradas import Parada, detectar_paradas
@@ -17,6 +18,57 @@ from mensagem_saidas.unidades import formatar_nome_ss
 ORIGEM_EM_MOVIMENTO_MIN = 20   # carro já andando no início: origem = 1ª parada com pelo menos isto
 _HOSPEDAGEM = re.compile(r"\b(HOTEL|POUSADA|ALOJAMENTO|PENSAO|APART|HOSTEL|MOTEL)\b")
 ALERTA_SEM_SAIDA = "Sem registro da saída nesta planilha: confira na plataforma e edite a linha."
+LONGE_DE_CASA_M = 3000          # origem a mais disto da residência conhecida = fora de casa
+RAIO_POI_RESIDENCIA_M = 300     # registro com POI "Residência ..." até esta distância ensina onde fica a casa
+INICIO_TARDIO_MIN = 10          # planilha da placa começa até isto antes da saída: horário pode estar atrasado
+
+
+def residencias_da_planilha(df: pd.DataFrame) -> dict[str, dict]:
+    """Onde fica a residência de cada placa, pelos registros no POI "Residência ..." da SS:
+    cidade/UF sempre; latitude/longitude quando a planilha traz coordenadas."""
+    if df.empty or "poi_ss" not in df:
+        return {}
+    nomes = df["poi_ss"].map(lambda v: normalizar_nome_poi(v) if isinstance(v, str) else "")
+    dist = pd.to_numeric(df["poi_ss_dist_m"], errors="coerce") if "poi_ss_dist_m" in df else pd.Series(float("nan"), index=df.index)
+    parado = pd.to_numeric(df["velocidade_kmh"], errors="coerce") <= VEL_PARADO_KMH
+    em_casa = df[nomes.str.startswith("RESIDENCIA") & (dist.isna() | (dist <= RAIO_POI_RESIDENCIA_M)) & parado]
+    res = {}
+    for placa, g in em_casa.groupby("placa"):
+        poi = nomes[g.index]
+        g = g[poi == poi.mode().iloc[0]]   # a residência onde mais ficou parado (não a de outra pessoa no caminho)
+        com_coord = g[g["lat"].notna() & g["lon"].notna()] if "lat" in g else g.iloc[0:0]
+        res[placa] = {"lat": float(com_coord["lat"].median()) if not com_coord.empty else None,
+                      "lon": float(com_coord["lon"].median()) if not com_coord.empty else None,
+                      "cidade": str(g["cidade"].mode().iloc[0]) if g["cidade"].notna().any() else "",
+                      "uf": str(g["uf"].mode().iloc[0]) if g["uf"].notna().any() else ""}
+    return res
+
+
+_TEXTO_HOTEL = re.compile(r"(?:[Ee]st[áa]\s+n[oa]|[Ss]a[ií]da\s+d[oa])\s+(.+?)\s+em\s+(.+?)\s+([A-Z]{2})\b")
+
+
+def extrair_hotel(texto: str) -> tuple[str, str] | None:
+    """De uma linha editada ("Está no Mirante do Lago Hotel em Pimenta MG."), o par (hotel, cidade)."""
+    m = _TEXTO_HOTEL.search(texto or "")
+    if not m or not _HOSPEDAGEM.search(normalizar_nome_poi(m.group(1))):
+        return None
+    return " ".join(m.group(1).split()), " ".join(m.group(2).split())
+
+
+def _chave_cidade(cidade: str) -> str:
+    return normalizar_nome_poi(cidade)
+
+
+def _fora_de_casa(p: Parada, casa: dict | None) -> bool:
+    if normalizar_nome_poi(p.poi_ss or "").startswith("RESIDENCIA"):
+        return False
+    if not casa:
+        return False
+    if p.lat is not None and p.lon is not None and casa.get("lat") is not None and casa.get("lon") is not None:
+        return haversine_metros(p.lat, p.lon, casa["lat"], casa["lon"]) > LONGE_DE_CASA_M
+    if casa.get("cidade") and p.cidade:
+        return normalizar_nome_poi(casa["cidade"]) != normalizar_nome_poi(p.cidade)
+    return False
 
 
 @dataclass
@@ -25,6 +77,7 @@ class ResultadoSupervisores:
     linhas: dict[str, str] = field(default_factory=dict)   # placa -> texto após "PLACA Nome: "
     nomes: dict[str, str] = field(default_factory=dict)
     alertas: dict[str, str] = field(default_factory=dict)
+    residencias: dict[str, dict] = field(default_factory=dict)   # aprendidas nesta planilha
     sem_registros: list[str] = field(default_factory=list)
     aviso_periodo: str | None = None
 
@@ -77,12 +130,19 @@ def _hospedagem(p: Parada) -> str | None:
     return formatar_nome_ss(p.poi_ss or nome) + cidade
 
 
-def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], locais: list[Local]) -> ResultadoSupervisores:
+def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], locais: list[Local],
+                                 residencias: dict[str, dict] | None = None,
+                                 hoteis: dict[tuple[str, str], str] | None = None) -> ResultadoSupervisores:
     if df.empty:
         return ResultadoSupervisores(data_mensagem=None, aviso_periodo="A planilha não tem registros.")
     data_msg = df["data_hora"].max().date()
     df = df[df["data_hora"] >= datetime.combine(data_msg - timedelta(days=1), HORA_CORTE)]
-    res = ResultadoSupervisores(data_mensagem=data_msg)
+    res = ResultadoSupervisores(data_mensagem=data_msg, residencias=residencias_da_planilha(df))
+    hoteis_lembrados = {(placa, _chave_cidade(cidade)): nome for (placa, cidade), nome in (hoteis or {}).items()}
+    casas = dict(residencias or {})
+    for placa, nova in res.residencias.items():   # a planilha de hoje completa/atualiza o que já se sabia
+        antiga = casas.get(placa) or {}
+        casas[placa] = {**antiga, **{k: v for k, v in nova.items() if v not in (None, "")}}
 
     # Ordem: a da planilha (alfabética); placas vinculadas sem registro entram na posição alfabética.
     na_planilha = list(dict.fromkeys(p for p in df["placa"] if p in vinculos))
@@ -96,6 +156,7 @@ def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], loc
         if regs.empty:
             res.linhas[placa] = "Está na residência."
             res.sem_registros.append(placa)
+            res.alertas[placa] = "Sem registros nesta planilha: confira a última posição na plataforma."
             continue
         origem = _origem(regs, locais)
         if origem is None:
@@ -103,9 +164,35 @@ def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], loc
             res.alertas[placa] = ALERTA_SEM_SAIDA
             continue
         hotel = _hospedagem(origem)
+        casa = casas.get(placa)
+        fora = not hotel and _fora_de_casa(origem, casa)
+        cidade = f"{origem.cidade} {origem.uf}".strip()
+        lembrado = hoteis_lembrados.get((placa, _chave_cidade(origem.cidade))) if fora and origem.cidade else None
+        if lembrado:
+            hotel = f"{lembrado} em {cidade}"
         if origem.saida is None:
-            res.linhas[placa] = f"Está no {hotel}." if hotel else "Está na residência."
+            if hotel:
+                res.linhas[placa] = f"Está no {hotel}."
+            elif fora:
+                res.linhas[placa] = f"Está em {cidade}." if cidade else "Está fora da residência."
+            else:
+                res.linhas[placa] = "Está na residência."
         else:
             hora = _hora(origem.saida, data_msg)
-            res.linhas[placa] = f"Saída do {hotel} as {hora}." if hotel else f"Saída da residência as {hora}."
+            if hotel:
+                res.linhas[placa] = f"Saída do {hotel} as {hora}."
+            elif fora:
+                res.linhas[placa] = f"Saída de {cidade} as {hora}." if cidade else f"Saída as {hora}."
+            else:
+                res.linhas[placa] = f"Saída da residência as {hora}."
+            primeiro = regs["data_hora"].min()
+            inicio_planilha = df["data_hora"].min()
+            if (origem.saida - primeiro) <= timedelta(minutes=INICIO_TARDIO_MIN) and (primeiro - inicio_planilha) > timedelta(hours=1):
+                res.alertas[placa] = (f"A planilha desta placa só começa às {primeiro:%H:%M}: a saída pode ter sido antes. "
+                                      "Confira na plataforma.")
+        if lembrado:
+            res.alertas[placa] = "Fora da residência: hotel lembrado de uma edição anterior nesta cidade. Confira."
+        elif fora:
+            onde = f" (a residência fica em {casa['cidade']})" if casa.get("cidade") else ""
+            res.alertas[placa] = (f"Fora da residência{onde}. Se estiver em hotel, edite a linha com o nome dele.")
     return res

@@ -49,8 +49,20 @@ acessos e gerar senhas temporárias.
 A mensagem (`*Horário de saída dos Supervisores DD/MM/AAAA*`) traz só as placas vinculadas, na ordem
 da planilha, com o nome do vínculo: "Saída da residência as HH:MM.", "Está na residência." ou, em
 hotel/pousada, "Saída do Hotel X em Cidade UF as HH:MM.". Placa vinculada sem registros na planilha:
-"Está na residência.". Quando a planilha não mostra a saída, a linha sai "Em trânsito." com o alerta
-**Sem registro da saída: confira** — clique na placa e edite. Edições, Word e Histórico (aba
+"Está na residência." (com aviso para conferir a última posição na plataforma). Quando a planilha não
+mostra a saída, a linha sai "Em trânsito." com aviso — clique na placa e edite.
+
+- **Fora de casa:** o sistema aprende onde fica a residência de cada placa pelos registros parados no POI
+  "Residência ..." da SS (salvo no banco a cada planilha). Se o carro passou a noite longe dela (mais de 3 km,
+  ou em outra cidade quando a planilha não tem coordenadas), a linha sai "Está em Cidade UF." / "Saída de
+  Cidade UF as HH:MM." com aviso para conferir o hotel.
+- **Hotel lembrado:** ao editar uma linha como "Está no Mirante do Lago Hotel em Pimenta MG.", o hotel fica
+  guardado para aquela placa e cidade e é sugerido nas próximas vezes (com aviso para conferir).
+- **Planilha que começa tarde:** se a planilha da placa só começa poucos minutos antes da saída, aparece aviso
+  de que a saída pode ter sido antes.
+- **Importar de uma mensagem** (em Cadastros → Supervisores): cole uma mensagem já enviada e cada linha
+  "PLACA Nome: ..." cadastra o supervisor e vincula a placa.
+- Quando a maioria das placas da planilha é de supervisores, ela abre direto na aba **Relatório dos supervisores**. Edições, Word e Histórico (aba
 Supervisores) funcionam como na mensagem das carretas.
 
 ## Dashboard

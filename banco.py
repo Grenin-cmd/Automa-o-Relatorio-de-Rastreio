@@ -435,6 +435,10 @@ def _criar_tabelas_supervisores(conn: sqlite3.Connection) -> None:
         "CREATE TABLE IF NOT EXISTS vinculos_supervisor (placa TEXT PRIMARY KEY, "
         "supervisor_id TEXT NOT NULL REFERENCES supervisores(id) ON DELETE CASCADE, atualizado_em TEXT NOT NULL)"
     )
+    conn.execute("CREATE TABLE IF NOT EXISTS residencias_placa (placa TEXT PRIMARY KEY, lat REAL, lon REAL, "
+                 "cidade TEXT, uf TEXT, atualizado_em TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS hoteis_placa (placa TEXT NOT NULL, cidade TEXT NOT NULL, nome TEXT NOT NULL, "
+                 "atualizado_em TEXT NOT NULL, PRIMARY KEY (placa, cidade))")
 
 
 def _placa(placa: str) -> str:
@@ -525,3 +529,85 @@ def nomes_por_placa() -> dict[str, str]:
     finally:
         conn.close()
     return {r["placa"]: r["nome"] for r in rows}
+
+
+# ---------------------------------------------------------------------------
+# Residências aprendidas (POI "Residência ..." da SS) e hotéis lembrados das edições
+# ---------------------------------------------------------------------------
+def residencias_conhecidas() -> dict[str, dict]:
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        rows = conn.execute("SELECT placa, lat, lon, cidade, uf FROM residencias_placa").fetchall()
+    finally:
+        conn.close()
+    return {r["placa"]: {"lat": r["lat"], "lon": r["lon"], "cidade": r["cidade"] or "", "uf": r["uf"] or ""} for r in rows}
+
+
+def salvar_residencias(residencias: dict[str, dict]) -> None:
+    if not residencias:
+        return
+    agora = datetime.now().isoformat(timespec="seconds")
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        for placa, r in residencias.items():
+            antiga = conn.execute("SELECT lat, lon FROM residencias_placa WHERE placa = ?", (_placa(placa),)).fetchone()
+            lat, lon = r.get("lat"), r.get("lon")
+            if lat is None and antiga is not None:   # planilha sem coordenadas não apaga as que já se sabia
+                lat, lon = antiga["lat"], antiga["lon"]
+            conn.execute("INSERT OR REPLACE INTO residencias_placa (placa, lat, lon, cidade, uf, atualizado_em) VALUES (?, ?, ?, ?, ?, ?)",
+                         (_placa(placa), lat, lon, r.get("cidade") or "", r.get("uf") or "", agora))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _chave_cidade(cidade: str) -> str:
+    import unicodedata
+    return unicodedata.normalize("NFKD", " ".join(str(cidade).split())).encode("ascii", "ignore").decode().upper()
+
+
+def hoteis_conhecidos() -> dict[tuple[str, str], str]:
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        rows = conn.execute("SELECT placa, cidade, nome FROM hoteis_placa").fetchall()
+    finally:
+        conn.close()
+    return {(r["placa"], r["cidade"]): r["nome"] for r in rows}
+
+
+def salvar_hotel(placa: str, cidade: str, nome: str) -> None:
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        conn.execute("INSERT OR REPLACE INTO hoteis_placa (placa, cidade, nome, atualizado_em) VALUES (?, ?, ?, ?)",
+                     (_placa(placa), _chave_cidade(cidade), " ".join(nome.split()), datetime.now().isoformat(timespec="seconds")))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def importar_vinculos_de_mensagem(texto: str) -> tuple[int, int]:
+    """Lê linhas "PLACA Nome: ..." de uma mensagem dos supervisores já enviada e cadastra
+    supervisores e vínculos. Retorna (supervisores novos, placas vinculadas)."""
+    import re
+    padrao = re.compile(r"^\s*([A-Z]{3}-?\d[A-Z0-9]\d{2})\s+([^:]+?)\s*:", re.IGNORECASE)
+    pares = []
+    for linha in str(texto).splitlines():
+        m = padrao.match(linha.strip().strip("*"))
+        if m:
+            pares.append((m.group(1).upper(), " ".join(m.group(2).split())))
+    if not pares:
+        raise ValueError("Nenhuma linha no formato \"PLACA Nome: ...\" foi encontrada.")
+    existentes = {s["nome"].casefold(): s["id"] for s in listar_supervisores()}
+    novos = 0
+    for placa, nome in pares:
+        sid = existentes.get(nome.casefold())
+        if sid is None:
+            sid = salvar_supervisor(nome)
+            existentes[nome.casefold()] = sid
+            novos += 1
+        vincular_placa(placa, sid)
+    return novos, len(pares)

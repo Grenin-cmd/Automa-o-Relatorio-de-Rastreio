@@ -74,6 +74,9 @@ def supervisores():
                 placa = request.form.get("placa", "")
                 banco.vincular_placa(placa, request.form.get("supervisor_id", ""))
                 flash(f"{placa.upper()} vinculada.", "success")
+            elif acao == "importar_mensagem":
+                novos, total = banco.importar_vinculos_de_mensagem(request.form.get("mensagem", ""))
+                flash(f"{total} placa(s) vinculada(s); {novos} supervisor(es) novo(s).", "success")
             elif acao == "desvincular":
                 banco.desvincular_placa(request.form.get("placa", ""))
                 flash("Veículo desvinculado.", "success")
