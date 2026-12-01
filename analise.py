@@ -132,7 +132,11 @@ def find_missing_poi_rows(
     working[timestamp_col] = pd.to_datetime(working[timestamp_col], dayfirst=True, format="mixed", errors="coerce")
     working[speed_col] = parse_velocidade_series(working[speed_col]).fillna(9999)
 
-    parados = working[working[speed_col] <= 10].dropna(subset=[timestamp_col]).copy()
+    working = working.dropna(subset=[timestamp_col]).sort_values(timestamp_col)
+    # trecho = sequência sem andar; registros do mesmo trecho podem estar horas separados
+    # (desligado, a SS registra a cada 1–2 h) e ainda são a mesma parada
+    working["_trecho"] = (working[speed_col] > 10).cumsum()
+    parados = working[working[speed_col] <= 10].copy()
     if parados.empty:
         return [], []
 
@@ -168,6 +172,7 @@ def find_missing_poi_rows(
     current_start = None
     current_end = None
     current_count = 0
+    current_trecho = None
 
     for _, row in missing.iterrows():
         timestamp = row[timestamp_col]
@@ -175,9 +180,12 @@ def find_missing_poi_rows(
             current_start = timestamp
             current_end = timestamp
             current_count = 1
+            current_trecho = row["_trecho"]
             continue
 
-        if timestamp - current_end <= pd.Timedelta(minutes=10):
+        mesmo_trecho = row["_trecho"] == current_trecho and timestamp - current_end <= pd.Timedelta(hours=3)
+        current_trecho = row["_trecho"]
+        if mesmo_trecho or timestamp - current_end <= pd.Timedelta(minutes=10):
             current_end = timestamp
             current_count += 1
         else:
