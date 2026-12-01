@@ -86,7 +86,7 @@ def test_lista_de_locais_e_usuarios(setor):
     sinc.sincronizar()
     assert "TESTE;Teste" in (pasta_b / "locais.csv").read_text(encoding="utf-8-sig")
     remoto = json.loads((compartilhada / sinc.ARQUIVO_REMOTO).read_text(encoding="utf-8"))
-    assert "usuarios" not in remoto["dados"] and "senha" not in json.dumps(remoto)   # senhas não vão para a pasta
+    assert remoto["dados"]["usuarios"] and "senhaforte1" not in json.dumps(remoto)    # só o hash, nunca a senha
 
 
 def test_pasta_indisponivel_nao_derruba(setor, tmp_path, monkeypatch):
@@ -135,3 +135,46 @@ def test_migracao_substitui_banco_vazio_criado_antes(tmp_path):
     assert list(dados.glob("poi_store_vazio_*.db"))                         # o vazio foi guardado, não apagado
     assert "pasta_compartilhada" in (dados / "config_local.json").read_text()  # configuração deste PC mantida
     assert config.migrar_dados(str(programa), str(dados)) == []             # com conteúdo, nunca mais substitui
+
+
+def _criar_usuario(nome, senha):
+    import uuid
+    from werkzeug.security import generate_password_hash
+    conn = banco.get_connection()
+    conn.execute("INSERT INTO usuarios (id, nome, senha_hash, pode_cadastrar_usuarios, deve_trocar_senha) VALUES (?, ?, ?, 0, 0)",
+                 (uuid.uuid4().hex, nome, generate_password_hash(senha)))
+    conn.commit(); conn.close()
+
+
+def _nomes_usuarios():
+    conn = banco.get_connection()
+    nomes = [r["nome"] for r in conn.execute("SELECT nome FROM usuarios").fetchall()]
+    conn.close()
+    return nomes
+
+
+def test_usuario_criado_num_computador_entra_no_outro(setor):
+    import app
+    from tests.helpers_web import token
+    usar, _ = setor
+    usar("pc_a")
+    _criar_usuario("Maria Teste", "senhaforte9")
+    assert sinc.sincronizar()["ok"]
+    usar("pc_b")                                   # B ainda não sincronizou depois disso
+    assert "Maria Teste" not in _nomes_usuarios()
+    c = app.app.test_client()
+    r = c.post("/login", data={"nome": "Maria Teste", "senha": "senhaforte9", "csrf_token": token(c)})
+    assert r.status_code == 302 and "/login" not in r.headers["Location"]   # o login buscou na pasta e entrou
+    assert "Maria Teste" in _nomes_usuarios()
+
+
+def test_admin_de_cada_computador_vira_um_so(setor):
+    usar, _ = setor
+    usar("pc_a")
+    sinc.sincronizar()
+    usar("pc_b")                                   # o B também criou o próprio "admin" ao abrir
+    sinc.sincronizar()
+    assert [n for n in _nomes_usuarios() if n.lower() == "admin"] == ["admin"]
+    usar("pc_a")
+    sinc.sincronizar()
+    assert [n for n in _nomes_usuarios() if n.lower() == "admin"] == ["admin"]

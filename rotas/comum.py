@@ -33,6 +33,14 @@ def usuario_atual() -> dict[str, Any] | None:
             "SELECT id, nome, pode_cadastrar_usuarios, deve_trocar_senha FROM usuarios WHERE id = ? AND ativo = 1",
             (usuario_id,),
         ).fetchone()
+        if row is None and session.get("usuario_nome"):
+            # a sincronização trocou o registro deste nome pelo da pasta: continua logado pelo nome
+            row = conn.execute(
+                "SELECT id, nome, pode_cadastrar_usuarios, deve_trocar_senha FROM usuarios WHERE nome = ? COLLATE NOCASE AND ativo = 1",
+                (session["usuario_nome"],),
+            ).fetchone()
+            if row is not None:
+                session["usuario_id"] = row["id"]
     finally:
         conn.close()
     return dict(row) if row else None

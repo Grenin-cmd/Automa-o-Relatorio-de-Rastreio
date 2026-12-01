@@ -134,9 +134,11 @@ de cada cadastro e a cada 5 minutos, comparando registro a registro (este comput
 sincronização): alterações e exclusões feitas em computadores diferentes se juntam; se a mesma linha mudou nos
 dois, fica a deste computador. Sem a pasta (rede fora), o sistema segue normal e sincroniza depois.
 
-- Compartilhado: Base de POIs, Regras de texto, Supervisores e vínculos, `locais.csv`, residências aprendidas e
-  hotéis lembrados.
-- Só em cada computador: usuários e senhas, Histórico e backups.
+- Compartilhado: Usuários (só o hash da senha, nunca a senha), Base de POIs, Regras de texto, Supervisores e
+  vínculos, `locais.csv`, residências aprendidas, hotéis lembrados e hábitos.
+- Só em cada computador: Histórico e backups.
+- Usuário com o mesmo nome nos dois computadores (ex.: o `admin` criado em cada um) vira um só: fica o que já
+  estava na pasta. Ao entrar com um usuário criado em outro computador, o login busca na pasta na hora.
 
 ## Esqueci a senha
 

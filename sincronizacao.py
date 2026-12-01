@@ -43,8 +43,9 @@ TABELAS = {
     "residencias_placa": ("placa",),
     "hoteis_placa": ("placa", "cidade"),
     "habitos_locais": ("placa", "celula"),
+    "usuarios": ("id",),          # só o hash da senha vai para a pasta, nunca a senha
 }
-ORDEM_APLICAR = ("supervisores", "vinculos_supervisor", "pois", "regras_refinamento", "residencias_placa", "hoteis_placa",
+ORDEM_APLICAR = ("usuarios", "supervisores", "vinculos_supervisor", "pois", "regras_refinamento", "residencias_placa", "hoteis_placa",
                  "habitos_locais")
 ARQUIVO_LOCAIS = "locais.csv"
 
@@ -97,7 +98,7 @@ def definir_pasta(pasta: str) -> None:
 
 NOMES_TABELAS = {"pois": "Base de POIs", "regras_refinamento": "Regras de texto", "supervisores": "Supervisores",
                  "vinculos_supervisor": "Vínculos placa × supervisor", "residencias_placa": "Residências aprendidas",
-                 "hoteis_placa": "Hotéis lembrados", "habitos_locais": "Hábitos por placa"}
+                 "hoteis_placa": "Hotéis lembrados", "habitos_locais": "Hábitos por placa", "usuarios": "Usuários"}
 
 
 def comparativo() -> dict:
@@ -175,7 +176,30 @@ def mesclar(local: dict, remoto: dict, base: dict) -> tuple[dict, int]:
         resultado[tabela] = tab
     valor, conflito = _mesclar(local.get("_locais_csv"), remoto.get("_locais_csv"), base.get("_locais_csv"))
     resultado["_locais_csv"] = valor
+    _um_por_nome(resultado, remoto, "usuarios")
+    trocas = _um_por_nome(resultado, remoto, "supervisores")
+    for chave, v in list(resultado.get("vinculos_supervisor", {}).items()):   # vínculos do supervisor duplicado
+        if v.get("supervisor_id") in trocas:
+            resultado["vinculos_supervisor"][chave] = {**v, "supervisor_id": trocas[v["supervisor_id"]]}
     return resultado, conflitos + conflito
+
+
+def _um_por_nome(resultado: dict, remoto: dict, tabela: str) -> dict[str, str]:
+    """Nomes são únicos (ex.: o "admin" criado em cada computador). Com dois ids para o mesmo
+    nome, fica o que já estava na pasta (o compartilhado). Retorna {id descartado: id mantido}."""
+    por_nome: dict[str, list[str]] = {}
+    for chave, linha in resultado.get(tabela, {}).items():
+        por_nome.setdefault(str(linha.get("nome", "")).strip().casefold(), []).append(chave)
+    trocas = {}
+    for chaves in por_nome.values():
+        if len(chaves) < 2:
+            continue
+        mantida = sorted(chaves, key=lambda k: (k not in remoto.get(tabela, {}), k))[0]
+        for k in chaves:
+            if k != mantida:
+                trocas[resultado[tabela][k]["id"]] = resultado[tabela][mantida]["id"]
+                del resultado[tabela][k]
+    return trocas
 
 
 def aplicar_local(atual: dict, novo: dict) -> dict:

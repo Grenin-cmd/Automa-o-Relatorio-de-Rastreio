@@ -34,8 +34,8 @@
       <div class="dica">{% if comp.arquivo_existe %}Arquivo da pasta atualizado em {{ comp.atualizado_em|replace('T', ' ') }}.{% elif sinc.pasta %}O arquivo ainda não existe na pasta.{% endif %}
         Se "Neste computador" estiver tudo zero, os cadastros não estão no banco que o programa está usando (veja a pasta de dados abaixo).</div>
       {% elif comp and comp.erro %}<div class="aviso">{{ comp.erro }}</div>{% endif %}
-      <div class="dica"><strong>O que é compartilhado:</strong> Base de POIs, Regras de texto, Supervisores e vínculos, Lista de locais (locais.csv), residências aprendidas e hotéis lembrados.</div>
-      <div class="dica"><strong>Fica só neste computador:</strong> usuários e senhas, Histórico das mensagens e backups.</div>
+      <div class="dica"><strong>O que é compartilhado:</strong> Usuários (a senha vai só embaralhada), Base de POIs, Regras de texto, Supervisores e vínculos, Lista de locais (locais.csv), residências aprendidas, hotéis lembrados e hábitos.</div>
+      <div class="dica"><strong>Fica só neste computador:</strong> Histórico das mensagens e backups.</div>
       {% if sinc.arquivo %}<div class="dica">Arquivo na pasta: <span class="mono">{{ sinc.arquivo }}</span></div>{% endif %}
       <div class="dica">Pasta de dados deste computador: <span class="mono">{{ sinc.pasta_dados }}</span></div>
       <div><a class="btn btn-pequeno" href="/erros.log">Baixar erros.log</a> <span class="dica">registro de erros do sistema, para mandar a quem mantém o sistema</span></div>

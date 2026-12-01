@@ -27,24 +27,33 @@ def login():
             flash("Muitas tentativas de login. Aguarde 15 minutos e tente novamente.", "danger")
             return render_template("login.html"), 429
 
-        conn = get_connection()
-        try:
-            usuario = conn.execute(
-                "SELECT id, nome, senha_hash FROM usuarios WHERE nome = ? COLLATE NOCASE AND ativo = 1",
-                (nome,),
-            ).fetchone()
-        finally:
-            conn.close()
+        usuario = _buscar_usuario(nome)
+        if not (usuario and check_password_hash(usuario["senha_hash"], senha)):
+            # usuário criado (ou senha trocada) em outro computador: busca na pasta compartilhada e tenta de novo
+            import sincronizacao
+            if sincronizacao.pasta_compartilhada() and sincronizacao.sincronizar().get("ok"):
+                usuario = _buscar_usuario(nome)
 
         if usuario and check_password_hash(usuario["senha_hash"], senha):
             LIMITADOR_LOGIN.limpar(chave_limite)
             session.clear()
             session["usuario_id"] = usuario["id"]
+            session["usuario_nome"] = usuario["nome"]
             return redirect(destino)
         LIMITADOR_LOGIN.registrar_falha(chave_limite)
         flash("Nome ou senha inválidos.", "danger")
 
     return render_template("login.html")
+
+
+def _buscar_usuario(nome: str):
+    conn = get_connection()
+    try:
+        return conn.execute(
+            "SELECT id, nome, senha_hash FROM usuarios WHERE nome = ? COLLATE NOCASE AND ativo = 1", (nome,)
+        ).fetchone()
+    finally:
+        conn.close()
 
 
 @bp.route("/logout")
