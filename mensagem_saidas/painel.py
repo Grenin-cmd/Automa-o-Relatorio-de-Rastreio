@@ -8,6 +8,7 @@ import pandas as pd
 
 from analise_conducao import analisar_conducao, comparar_placas
 from geo import haversine_metros
+from mensagem_saidas.atencao import atencao_do_painel
 from mensagem_saidas.constantes import VEL_PARADO_KMH
 from mensagem_saidas.locais import normalizar_nome_poi
 
@@ -112,7 +113,7 @@ def painel_placa(df: pd.DataFrame, placa: str, com_conducao: bool = True) -> dic
     pico = regs.loc[idx].to_dict()
     mov, par = _tempos(regs)
     contagens = {t: sum(1 for e in eventos if e["tipo"] == t) for t in ("amarela", "vermelha", "excesso", "alerta")}
-    return {
+    resultado = {
         "placa": placa,
         "inicio": regs["data_hora"].min(), "fim": regs["data_hora"].max(),
         "pico": {"velocidade": pico["velocidade_kmh"], "hora": pico["data_hora"], "local": _local(pico),
@@ -126,6 +127,8 @@ def painel_placa(df: pd.DataFrame, placa: str, com_conducao: bool = True) -> dic
         "eventos": eventos,
         "conducao": _conducao(regs) if com_conducao else {},
     }
+    resultado["atencao"] = atencao_do_painel(resultado)
+    return resultado
 
 
 def _conducao(regs: pd.DataFrame) -> dict:
@@ -163,5 +166,6 @@ def painel_frota(df: pd.DataFrame) -> list[dict]:
                        "n_amarela": p["contagens"]["amarela"], "n_vermelha": p["contagens"]["vermelha"],
                        "n_excessos": p["contagens"]["excesso"], "n_alertas": p["contagens"]["alerta"],
                        "km": p["km"], "mov_min": p["mov_min"], "gps_sem_atualizar": p["gps_sem_atualizar"],
-                       "parado_ignicao": parado.get(placa) or p["conducao"].get("parado_ignicao")})
+                       "parado_ignicao": parado.get(placa) or p["conducao"].get("parado_ignicao"),
+                       "atencao": atencao_do_painel(p, parado.get(placa))})
     return linhas

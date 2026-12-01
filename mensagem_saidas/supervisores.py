@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta
 import pandas as pd
 
 from geo import haversine_metros
+from mensagem_saidas.confianca import Confianca, confianca_linha
 from mensagem_saidas.constantes import VEL_PARADO_KMH
 from mensagem_saidas.locais import Local, normalizar_nome_poi
 from mensagem_saidas.paradas import Parada, detectar_paradas
@@ -78,6 +79,7 @@ class ResultadoSupervisores:
     nomes: dict[str, str] = field(default_factory=dict)
     alertas: dict[str, str] = field(default_factory=dict)
     residencias: dict[str, dict] = field(default_factory=dict)   # aprendidas nesta planilha
+    confianca: dict[str, Confianca] = field(default_factory=dict)  # placa -> confiança da linha (fuzzy)
     sem_registros: list[str] = field(default_factory=list)
     aviso_periodo: str | None = None
 
@@ -184,6 +186,7 @@ def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], loc
             res.sem_registros.append(placa)
             res.alertas[placa] = "Sem registros nesta planilha: confira a última posição na plataforma."
             continue
+        regs_originais = regs
         regs, saltos = remover_saltos_isolados(regs)
         origem = _origem(regs, locais)
         if origem is None:
@@ -227,4 +230,8 @@ def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], loc
         elif fora:
             onde = f" (a residência fica em {casa['cidade']})" if casa.get("cidade") else ""
             res.alertas[placa] = (f"Fora da residência{onde}. Se estiver em hotel, edite a linha com o nome dele.")
+        conf = confianca_linha(regs_originais, origem.saida, df["data_hora"].max())
+        res.confianca[placa] = conf
+        if conf.confira and placa not in res.alertas:
+            res.alertas[placa] = "Confira: " + "; ".join(conf.motivos) + "."
     return res

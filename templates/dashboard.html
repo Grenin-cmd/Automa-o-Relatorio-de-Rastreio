@@ -100,15 +100,14 @@
       {% endif %}
     </div>
     {% if destaques.atencao %}
-    {% set maximo = destaques.atencao[0].total %}
     <div><div class="rot" style="margin-bottom:8px">Veículos que mais exigem atenção</div>
       <div class="ranking">{% for t in destaques.atencao %}
         <div class="item"><span class="placa">{{ t.placa }}</span>
-          <div class="trilho" title="{{ t.amarela }} faixa amarela · {{ t.vermelha }} faixa vermelha · {{ t.excessos }} excessos">
-            <b style="width: {{ 100 * t.amarela / maximo }}%; background:#d97706"></b><b style="width: {{ 100 * t.vermelha / maximo }}%; background:#b91c1c"></b><b style="width: {{ 100 * t.excessos / maximo }}%; background:#7c3aed"></b></div>
-          <strong style="text-align:right">{{ t.total }}</strong></div>{% endfor %}
+          <div><div class="trilho" title="{{ t.motivos|join('; ') }}"><b style="width: {{ (100 * t.valor)|round|int }}%; background: {{ '#b91c1c' if t.classe == 'alta' else '#d97706' }}"></b></div>
+            <div class="dica" style="margin-top:3px">{{ t.motivo|capitalize }}</div></div>
+          <strong style="text-align:right; color: {{ '#b91c1c' if t.classe == 'alta' else '#b45309' }}">{{ t.nivel|capitalize }}</strong></div>{% endfor %}
       </div>
-      <div class="dica" style="margin-top:8px"><span style="color:#d97706">■</span> faixa amarela · <span style="color:#b91c1c">■</span> faixa vermelha · <span style="color:#7c3aed">■</span> excessos de velocidade</div>
+      <div class="dica" style="margin-top:8px">Nível calculado por lógica fuzzy: pico de velocidade, minutos em excesso, alertas de faixa e motor ligado parado.</div>
     </div>
     {% endif %}
     {% if mesma_da_analise %}<a class="nao-imprimir" href="/?aba=painel" style="font-weight:700; font-size:13px">Abrir painel da viagem →</a>{% endif %}

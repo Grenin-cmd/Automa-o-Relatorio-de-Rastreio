@@ -7,6 +7,7 @@ from datetime import date, datetime, time, timedelta
 
 import pandas as pd
 
+from mensagem_saidas.confianca import Confianca, confianca_linha
 from mensagem_saidas.constantes import MIN_CD_MIN, MIN_DESCONHECIDO_CONFERIR_MIN, MIN_POSTO_MIN
 from mensagem_saidas.locais import Local
 from mensagem_saidas.paradas import Parada, detectar_paradas
@@ -22,6 +23,7 @@ class ResultadoMensagem:
     pontos_sem_poi: list[Parada] = field(default_factory=list)
     aviso_periodo: str | None = None
     totais: dict[str, int] = field(default_factory=dict)
+    confianca: dict[str, Confianca] = field(default_factory=dict)   # placa -> confiança da linha (fuzzy)
 
     @property
     def texto(self) -> str:
@@ -63,17 +65,22 @@ def _entra_na_mensagem(p: Parada, local: Local) -> bool:
 _ROTULO_TIPO = {"MATRIZ": "Na Matriz", "CD": "No CD", "POSTO": "No posto", "RESTAURANTE": "No restaurante"}
 
 
-def _placa(regs: pd.DataFrame, locais: list[Local], data_msg: date) -> tuple[str, str, list[Parada], bool | None]:
-    """(linha, situação, paradas sem POI, saiu?) de um veículo."""
+def _placa(regs: pd.DataFrame, locais: list[Local], data_msg: date) -> tuple[str, str, list[Parada], bool | None, datetime | None]:
+    """(linha, situação, paradas sem POI, saiu?, horário da saída da origem) de um veículo."""
+    linha, situacao, sem_poi, saiu, paradas = _placa_paradas(regs, locais, data_msg)
+    return linha, situacao, sem_poi, saiu, (paradas[0].saida if paradas else None)
+
+
+def _placa_paradas(regs: pd.DataFrame, locais: list[Local], data_msg: date):
     paradas = detectar_paradas(regs, locais)
     if not paradas:
-        return "Em trânsito.", "Em trânsito", [], None
+        return "Em trânsito.", "Em trânsito", [], None, paradas
 
     sem_poi = [p for p in paradas if p.local is None and p.duracao_min >= MIN_DESCONHECIDO_CONFERIR_MIN]
     origem = paradas[0]
     de, em, nome = _onde(origem)
     if origem.saida is None:
-        return f"Está {em} {nome}.", "Parado", sem_poi, False
+        return f"Está {em} {nome}.", "Parado", sem_poi, False, paradas
 
     frases = [f"Saída {de} {nome} as {_hora(origem.saida, data_msg)}."]
     situacao = f"Saiu {_hora(origem.saida, data_msg)}"
@@ -87,7 +94,7 @@ def _placa(regs: pd.DataFrame, locais: list[Local], data_msg: date) -> tuple[str
         else:
             situacao = f"{_ROTULO_TIPO.get(p.local.tipo, 'Chegou')} {_hora(p.chegada, data_msg)}"
         frases.append(frase + ".")
-    return " ".join(frases), situacao, sem_poi, True
+    return " ".join(frases), situacao, sem_poi, True, paradas
 
 
 def montar_mensagem(df: pd.DataFrame, locais: list[Local]) -> ResultadoMensagem:
@@ -106,7 +113,9 @@ def montar_mensagem(df: pd.DataFrame, locais: list[Local]) -> ResultadoMensagem:
     res = ResultadoMensagem(data_mensagem=data_msg, aviso_periodo=aviso)
     sairam = parados = 0
     for placa in sorted(df["placa"].unique()):
-        linha, situacao, sem_poi, saiu = _placa(df[df["placa"] == placa], locais, data_msg)
+        regs = df[df["placa"] == placa]
+        linha, situacao, sem_poi, saiu, saida = _placa(regs, locais, data_msg)
+        res.confianca[placa] = confianca_linha(regs, saida, df["data_hora"].max())
         res.linhas[placa] = linha
         res.situacoes[placa] = situacao
         res.pontos_sem_poi.extend(sem_poi)

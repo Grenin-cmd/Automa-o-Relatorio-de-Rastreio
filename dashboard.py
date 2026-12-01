@@ -40,11 +40,12 @@ def destaques_frota(df: pd.DataFrame) -> dict:
     topo = max(frota, key=lambda l: l["vel_max"])
     pico = painel_placa(df, topo["placa"], com_conducao=False)["pico"]
     lider = max(frota, key=lambda l: l["n_excessos"]) if excessos else None
+    # ranking pelo nível de atenção (lógica fuzzy), com o motivo principal
     atencao = sorted(
-        ({"placa": l["placa"], "amarela": l["n_amarela"], "vermelha": l["n_vermelha"], "excessos": l["n_excessos"],
-          "total": l["n_amarela"] + l["n_vermelha"] + l["n_excessos"]} for l in frota),
-        key=lambda t: -t["total"])
-    atencao = [t for t in atencao if t["total"]][:5]
+        ({"placa": l["placa"], "valor": l["atencao"].valor, "nivel": l["atencao"].nivel, "classe": l["atencao"].classe,
+          "motivo": (l["atencao"].motivos or [""])[0], "motivos": l["atencao"].motivos} for l in frota),
+        key=lambda t: -t["valor"])
+    atencao = [t for t in atencao if t["nivel"] != "baixa"][:5]
     inicio, fim = df["data_hora"].min(), df["data_hora"].max()
 
     partes = [f"De {inicio:%d/%m %H:%M} a {fim:%d/%m %H:%M}, {len(frota)} veículos"]

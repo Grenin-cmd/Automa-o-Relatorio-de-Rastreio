@@ -543,7 +543,7 @@ def analisar_conducao(df):
         episodios_count = len(resultado["excessos"]["episodios"])
         resultado["recomendacoes"].append(
             f"{resultado['excessos']['quantidade']} registros de excesso estão agrupados em {episodios_count} episódio(s); "
-            f"pico registrado: {resultado['excessos']['velocidade_pico']:.1f} km/h."
+            f"pico durante os excessos: {resultado['excessos']['velocidade_pico']:.0f} km/h."
             if resultado["excessos"]["velocidade_pico"] is not None
             else f"{episodios_count} episódio(s) de excesso foram identificados."
         )

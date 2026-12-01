@@ -74,6 +74,12 @@
   .subabas button[aria-selected=true] .cont { background: #fff; color: var(--accent-2); }
   .painel-sec { display: flex; flex-direction: column; gap: 18px; }
   .painel-sec[hidden] { display: none; }
+  .nivel-alta { background: var(--danger-soft); color: var(--danger); }
+  .nivel-media { background: var(--warn-soft); color: var(--warn); }
+  .nivel-baixa { background: var(--ok-soft); color: var(--ok); }
+  .medidor { width: 160px; height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; align-self: center; }
+  .medidor i { display: block; height: 100%; border-radius: 99px; }
+  .medidor i.nivel-alta { background: var(--danger); } .medidor i.nivel-media { background: #d97706; } .medidor i.nivel-baixa { background: #16a34a; }
 </style>
 {% endblock %}
 {% block conteudo %}
@@ -150,6 +156,8 @@
       <summary>
         <span class="placa">{{ placa }}</span>
         <span class="etiqueta {{ 'roxa' if situacao.startswith('Saiu') else ('ambar' if situacao == 'Parado' else '') }}">{{ situacao }}</span>
+        {% set conf = resultado.confianca.get(placa) if resultado.confianca else none %}
+        {% if conf and conf.confira and not editada %}<span class="etiqueta ambar" title="{{ conf.motivos|join('; ') }}">Confira</span>{% endif %}
         <span class="texto">{{ edicoes[placa] if editada else linha }}</span>
         <span class="acoes-linha">
           {% if editada %}<span class="etiqueta roxa">editada</span>{% endif %}
@@ -159,6 +167,7 @@
       </summary>
       <form class="editor" method="post" action="/mensagem/editar">{{ csrf_input() }}
         <input type="hidden" name="placa" value="{{ placa }}">
+        {% if conf and conf.confira %}<p class="dica" style="margin:0 0 8px">Confira: {{ conf.motivos|join('; ') }}.</p>{% endif %}
         <label class="campo" for="texto-{{ placa }}">Linha de {{ placa }}</label>
         <textarea id="texto-{{ placa }}" name="texto">{{ edicoes[placa] if editada else linha }}</textarea>
         <div style="display:flex; flex-wrap:wrap; gap:8px">
@@ -235,10 +244,11 @@
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Painel da viagem · frota</h2><p>Clique numa placa para ver o gráfico de velocidade e as ocorrências.</p></div></div>
   <div class="cartao-corpo tabela-box">
-    <table class="tabela-frota"><thead><tr><th>Placa</th><th>Velocidade máxima</th><th>Faixa amarela</th><th>Faixa vermelha</th><th>Excessos</th><th>Alertas</th><th>Km rodados</th><th>Em movimento</th><th title="Tempo parado com a ignição ligada (motor ligado)">Parado c/ motor ligado</th></tr></thead><tbody>
+    <table class="tabela-frota"><thead><tr><th>Placa</th><th title="Calculado por lógica fuzzy: pico, minutos em excesso, faixas e motor ligado parado">Atenção</th><th>Velocidade máxima</th><th>Faixa amarela</th><th>Faixa vermelha</th><th>Excessos</th><th>Alertas</th><th>Km rodados</th><th>Em movimento</th><th title="Tempo parado com a ignição ligada (motor ligado)">Parado c/ motor ligado</th></tr></thead><tbody>
     {% for l in frota %}
       <tr class="clicavel" onclick="location.href='/?aba=painel&placa={{ l.placa|urlencode }}'">
         <td><a class="placa" href="/?aba=painel&placa={{ l.placa|urlencode }}" style="text-decoration:none; color:inherit">{{ l.placa }}</a></td>
+        <td><span class="etiqueta nivel-{{ l.atencao.classe }}" title="{{ l.atencao.motivos|join('; ') or 'dentro do normal' }}">{{ l.atencao.nivel|capitalize }}</span></td>
         <td><strong>{{ l.vel_max|int }} km/h</strong> <span class="dica">{{ l.hora_max.strftime('%d/%m %H:%M') }}</span></td>
         <td>{% if l.n_amarela %}<span class="etiqueta ambar">{{ l.n_amarela }}</span>{% else %}<span class="dica">0</span>{% endif %}</td>
         <td>{% if l.n_vermelha %}<span class="etiqueta" style="background:var(--danger-soft); color:var(--danger)">{{ l.n_vermelha }}</span>{% else %}<span class="dica">0</span>{% endif %}</td>
@@ -289,13 +299,18 @@
     </div></div>
   <div class="cartao-corpo"><div id="grafico" class="grafico" role="img" aria-label="Gráfico de velocidade por hora"></div><div id="dica-grafico" class="dica-grafico" hidden></div></div>
 </section>
-{% if c and c.pontos_atencao %}
+{% set a = painel.atencao %}
 <section class="cartao">
-  <div class="cartao-topo"><div><h2>Pontos de atenção</h2><p>Calculados a partir da planilha, sem IA.</p></div></div>
-  <div class="cartao-corpo"><ul class="lista-atencao">{% for t in c.pontos_atencao %}<li>{{ t }}</li>{% endfor %}</ul></div>
+  <div class="cartao-topo"><div><h2>Nível de atenção <span class="etiqueta nivel-{{ a.classe }}" style="margin-left:6px; vertical-align:middle">{{ a.nivel|capitalize }}</span></h2>
+    <p>Calculado por lógica fuzzy com os números desta planilha (pico, minutos em excesso, faixas e motor ligado parado).</p></div>
+    <div class="medidor" role="img" aria-label="Atenção {{ (a.valor * 100)|round|int }} de 100"><i class="nivel-{{ a.classe }}" style="width: {{ (a.valor * 100)|round|int }}%"></i></div></div>
+  <div class="cartao-corpo">
+    {% if a.motivos %}<p style="margin:0 0 8px; font-weight:600">Por quê</p><ul class="lista-atencao">{% for t in a.motivos %}<li>{{ t|capitalize }}</li>{% endfor %}</ul>
+    {% else %}<p class="vazio" style="margin:0">Condução dentro do normal nesta planilha.</p>{% endif %}
+    {% if c and c.pontos_atencao %}<p style="margin:16px 0 8px; font-weight:600; color:var(--muted)">Outros números</p>
+    <ul class="lista-atencao" style="color:var(--muted)">{% for t in c.pontos_atencao %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+  </div>
 </section>
-
-{% endif %}
 </div>
 <div class="painel-sec" data-sec="ocorrencias" role="tabpanel" hidden>
 <section class="cartao">
