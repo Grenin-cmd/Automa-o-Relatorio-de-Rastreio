@@ -42,6 +42,7 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     CSRF_ENABLED=True,
+    MAX_CONTENT_LENGTH=110 * 1024 * 1024,  # planilhas de até ~100 MB (limite de arquivos.py)
 )
 
 for _modulo in (rotas_auth, rotas_analise, rotas_configuracoes, rotas_auditoria, rotas_api, rotas_mensagem, rotas_historico, rotas_dashboard):
@@ -79,6 +80,12 @@ def _verificar_csrf():
     flash("Sua sessão expirou ou o formulário é inválido. Tente novamente.", "warning")
     destino = seguranca.destino_seguro(_caminho_local(request.referrer), url_for("analise.index"))
     return redirect(destino, 303)
+
+
+@app.errorhandler(413)
+def _arquivo_grande(_erro):
+    flash("Arquivo grande demais (limite de 100 MB).", "danger")
+    return redirect(url_for("analise.index"), 303)
 
 
 def _caminho_local(url: str | None) -> str | None:

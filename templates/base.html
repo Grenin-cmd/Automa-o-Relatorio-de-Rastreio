@@ -102,6 +102,10 @@
     .perfil-card { margin-top: 0; }
     .conteudo { padding: 20px 16px 40px; }
   }
+  .campo-senha { position: relative; display: block; }
+  .campo-senha input { padding-right: 76px; }
+  .campo-senha .ver-senha { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: auto; min-height: 0; margin: 0; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: #7c3aed; font: 700 12px 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
+  .campo-senha .ver-senha:hover { background: #f5f3ff; }
 </style>
 {% block estilo %}{% endblock %}
 </head>
@@ -137,5 +141,19 @@
   {% block conteudo %}{% endblock %}
 </main>
 {% block scripts %}{% endblock %}
+<script>
+document.querySelectorAll('input[type=password]').forEach(function (campo) {
+  var caixa = document.createElement('span'); caixa.className = 'campo-senha';
+  campo.parentNode.insertBefore(caixa, campo); caixa.appendChild(campo);
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'ver-senha'; b.textContent = 'Mostrar';
+  b.setAttribute('aria-label', 'Mostrar senha'); b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', function () {
+    var ver = campo.type === 'password'; campo.type = ver ? 'text' : 'password';
+    b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', String(ver));
+    b.setAttribute('aria-label', ver ? 'Ocultar senha' : 'Mostrar senha'); campo.focus();
+  });
+  caixa.appendChild(b);
+});
+</script>
 </body>
 </html>

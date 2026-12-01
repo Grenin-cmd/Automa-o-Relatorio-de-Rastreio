@@ -20,6 +20,10 @@
   button { width: 100%; margin-top: 22px; min-height: 46px; border: 0; border-radius: 12px; background: #7c3aed; color: #fff; font: 700 14px 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
   button:hover { background: #6d28d9; }
   .aviso { padding: 10px 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 13px; margin-bottom: 8px; }
+  .campo-senha { position: relative; display: block; }
+  .campo-senha input { padding-right: 76px; }
+  .campo-senha .ver-senha { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: auto; min-height: 0; margin: 0; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: #7c3aed; font: 700 12px 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
+  .campo-senha .ver-senha:hover { background: #f5f3ff; }
 </style>
 </head>
 <body>
@@ -27,12 +31,26 @@
     <div class="marca"><span class="logo">AF</span>Análise de Frotas</div>
     <h1>Bem-vindo</h1>
     <p>Acesse sua conta para continuar.</p>
-    {% with mensagens = get_flashed_messages(with_categories=true) %}{% for c, m in mensagens %}<div class="aviso">{{ m }}</div>{% endfor %}{% endwith %}
+    {% with mensagens = get_flashed_messages(with_categories=true) %}{% for c, m in mensagens %}<div class="aviso" role="alert">{{ m }}</div>{% endfor %}{% endwith %}
     <form method="post">{{ csrf_input() }}
       <label for="nome">Nome</label><input id="nome" name="nome" autocomplete="username" required autofocus>
       <label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="current-password" required>
       <button type="submit">Entrar</button>
     </form>
   </main>
+<script>
+document.querySelectorAll('input[type=password]').forEach(function (campo) {
+  var caixa = document.createElement('span'); caixa.className = 'campo-senha';
+  campo.parentNode.insertBefore(caixa, campo); caixa.appendChild(campo);
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'ver-senha'; b.textContent = 'Mostrar';
+  b.setAttribute('aria-label', 'Mostrar senha'); b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', function () {
+    var ver = campo.type === 'password'; campo.type = ver ? 'text' : 'password';
+    b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', String(ver));
+    b.setAttribute('aria-label', ver ? 'Ocultar senha' : 'Mostrar senha'); campo.focus();
+  });
+  caixa.appendChild(b);
+});
+</script>
 </body>
 </html>
