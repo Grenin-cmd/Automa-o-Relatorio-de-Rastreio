@@ -67,7 +67,10 @@ GPS sem atualizar) e dados do sistema (backup, usuários, supervisores, POIs).
 
 Aba da Análise de rastreio (planilhas da SS): por frota e por placa — velocidade máxima com mapa,
 faixa amarela/vermelha, excessos (pico e duração), alertas, km rodados, tempo em movimento e aviso
-de **GPS sem atualizar**; gráfico de velocidade × hora com marcadores clicáveis e filtros.
+de **GPS sem atualizar**; gráfico de velocidade × hora com marcadores clicáveis e filtros. Por placa,
+também: pontos de atenção (sem IA), episódios de excesso (registros seguidos viram um episódio, com pico,
+duração e local), passagens por POIs da SS (entrada, saída e permanência; passagens com menos de 3 min
+ficam de fora), distribuição de velocidade e tempo parado com motor ligado (também na tabela da frota).
 
 ## Histórico, backup e lista de locais
 

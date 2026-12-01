@@ -50,6 +50,13 @@
   .grafico svg { width: 100%; height: 100%; display: block; }
   .dica-grafico { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -120%); }
   tr.linha-evento.destaque td { background: var(--accent-soft); }
+  .grade-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 900px) { .grade-2 { grid-template-columns: 1fr; } }
+  .lista-atencao { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+  .barra-dist { display: grid; grid-template-columns: 130px 1fr 44px; align-items: center; gap: 12px; padding: 5px 0; font-size: 13px; }
+  .barra-dist .trilho { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+  .barra-dist .trilho i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .barra-dist .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 </style>
 {% endblock %}
 {% block conteudo %}
@@ -211,7 +218,7 @@
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Painel da viagem · frota</h2><p>Clique numa placa para ver o gráfico de velocidade e as ocorrências.</p></div></div>
   <div class="cartao-corpo tabela-box">
-    <table class="tabela-frota"><thead><tr><th>Placa</th><th>Velocidade máxima</th><th>Faixa amarela</th><th>Faixa vermelha</th><th>Excessos</th><th>Alertas</th><th>Km rodados</th><th>Em movimento</th></tr></thead><tbody>
+    <table class="tabela-frota"><thead><tr><th>Placa</th><th>Velocidade máxima</th><th>Faixa amarela</th><th>Faixa vermelha</th><th>Excessos</th><th>Alertas</th><th>Km rodados</th><th>Em movimento</th><th title="Tempo parado com a ignição ligada (motor ligado)">Parado c/ motor ligado</th></tr></thead><tbody>
     {% for l in frota %}
       <tr class="clicavel" onclick="location.href='/?aba=painel&placa={{ l.placa|urlencode }}'">
         <td><a class="placa" href="/?aba=painel&placa={{ l.placa|urlencode }}" style="text-decoration:none; color:inherit">{{ l.placa }}</a></td>
@@ -221,7 +228,8 @@
         <td>{% if l.n_excessos %}<span class="etiqueta roxa">{{ l.n_excessos }}</span>{% else %}<span class="dica">0</span>{% endif %}</td>
         <td>{% if l.n_alertas %}<span class="etiqueta">{{ l.n_alertas }}</span>{% else %}<span class="dica">0</span>{% endif %}</td>
         <td>{{ (l.km|string ~ ' km') if l.km is not none else '—' }}{% if l.gps_sem_atualizar %} <span class="etiqueta ambar" title="O veículo andou com a mesma coordenada por mais de 10 minutos">GPS sem atualizar</span>{% endif %}</td>
-        <td>{{ (l.mov_min // 60)|int }}h{{ '%02d'|format((l.mov_min % 60)|int) }}</td></tr>
+        <td>{{ (l.mov_min // 60)|int }}h{{ '%02d'|format((l.mov_min % 60)|int) }}</td>
+        <td>{{ l.parado_ignicao or '—' }}</td></tr>
     {% endfor %}
     </tbody></table>
   </div>
@@ -238,7 +246,7 @@
   <div class="numero"><span class="ico roxo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14l4-4M4 18a8 8 0 1116 0"/></svg></span><div><div class="rot">Velocidade máxima</div><div class="val">{{ painel.pico.velocidade|int }} km/h</div>
     <div class="dica">{{ painel.pico.hora.strftime('%d/%m %H:%M') }} · <a href="{{ painel.pico.link }}" target="_blank" rel="noopener">mapa</a></div></div></div>
   <div class="numero"><span class="ico ambar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></span><div><div class="rot">Faixa amarela / vermelha</div><div class="val">{{ painel.contagens.amarela }} <span style="color:var(--danger)">/ {{ painel.contagens.vermelha }}</span></div></div></div>
-  <div class="numero"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg></span><div><div class="rot">Excessos de velocidade</div><div class="val">{{ painel.contagens.excesso }}</div>{% if painel.contagens.alerta %}<div class="dica">{{ painel.contagens.alerta }} alerta(s)</div>{% endif %}</div></div>
+  <div class="numero"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg></span><div><div class="rot">Excessos de velocidade</div>{% set eps = painel.conducao.episodios if painel.conducao else none %}{% if eps %}<div class="val">{{ eps|length }} <span style="font-size:13px; font-weight:600; color:var(--muted)">episódio(s)</span></div><div class="dica">{{ painel.contagens.excesso }} registro(s){% if painel.contagens.alerta %} · {{ painel.contagens.alerta }} alerta(s){% endif %}</div>{% else %}<div class="val">{{ painel.contagens.excesso }}</div>{% if painel.contagens.alerta %}<div class="dica">{{ painel.contagens.alerta }} alerta(s)</div>{% endif %}{% endif %}</div></div>
   <div class="numero"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg></span><div><div class="rot">Km rodados · em movimento</div><div class="val">{{ (painel.km|string ~ ' km') if painel.km is not none else '—' }}</div>
     {% if painel.gps_sem_atualizar %}<div><span class="etiqueta ambar" title="O veículo andou com a mesma coordenada por mais de 10 minutos">GPS sem atualizar</span></div>{% endif %}
     <div class="dica">{{ (painel.mov_min // 60)|int }}h{{ '%02d'|format((painel.mov_min % 60)|int) }} andando · {{ (painel.parado_min // 60)|int }}h{{ '%02d'|format((painel.parado_min % 60)|int) }} parado</div></div></div>
@@ -272,6 +280,53 @@
   </div>
 </section>
 <script>window.dadosPainel = {{ painel_json|tojson }};</script>
+{% set c = painel.conducao %}
+{% if c %}
+{% if c.pontos_atencao %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Pontos de atenção</h2><p>Calculados a partir da planilha, sem IA.</p></div></div>
+  <div class="cartao-corpo"><ul class="lista-atencao">{% for t in c.pontos_atencao %}<li>{{ t }}</li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+<div class="grade-2">
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Episódios de excesso</h2><p>Registros de excesso seguidos viram um episódio{% if c.episodios %} · {{ c.episodios|length }} episódio(s){% endif %}.</p></div></div>
+  <div class="cartao-corpo tabela-box" style="max-height: 420px">
+    {% if c.episodios %}
+    <table><thead><tr><th>Início</th><th>Duração</th><th>Pico</th><th>Local</th></tr></thead><tbody>
+    {% for ep in c.episodios %}
+      <tr><td class="mono" style="white-space:nowrap">{{ ep.inicio[:5] }} {{ ep.inicio[-5:] }}</td>
+        <td>{{ 'menos de 1min' if ep.duracao == '0min' else ep.duracao }}</td><td style="white-space:nowrap"><strong>{{ ep.pico|int if ep.pico is not none else '—' }}</strong> km/h</td>
+        <td style="color:var(--muted)">{{ ep.local_principal or '—' }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+    {% else %}<p class="vazio">Nenhum excesso registrado.</p>{% endif %}
+  </div>
+</section>
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Passagens por POIs</h2><p>Entrada, saída e permanência em cada POI da SS (passagens rápidas ficam de fora).</p></div></div>
+  <div class="cartao-corpo tabela-box" style="max-height: 420px">
+    {% if c.visitas %}
+    <table><thead><tr><th>POI</th><th>Entrada</th><th>Saída</th><th>Permanência</th></tr></thead><tbody>
+    {% for v in c.visitas %}
+      <tr><td>{{ v.nome }}</td><td class="mono">{{ v.data[:5] }} {{ v.entrada }}</td><td class="mono">{{ (v.saida_data or v.data)[:5] }} {{ v.saida }}</td><td>{{ v.permanencia }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+    {% else %}<p class="vazio">Nenhuma passagem por POI.</p>{% endif %}
+  </div>
+</section>
+</div>
+{% if c.distribuicao %}
+<section class="cartao">
+  <div class="cartao-topo"><div><h2>Distribuição de velocidade</h2><p>Percentual dos registros da planilha em cada faixa{% if c.velocidade_media_movimento %} · média em movimento {{ c.velocidade_media_movimento|round|int }} km/h{% endif %}{% if c.parado_ignicao %} · parado com motor ligado {{ c.parado_ignicao }}{% endif %}.</p></div></div>
+  <div class="cartao-corpo">
+    {% for d in c.distribuicao %}
+    <div class="barra-dist"><span class="rot">{{ d.faixa }}</span><span class="trilho"><i style="width: {{ '%.1f'|format(d.percentual) }}%"></i></span><span class="pct">{{ '%.0f'|format(d.percentual) }}%</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endif %}
 {% endif %}
 
 {% elif aba == 'relatorio' %}

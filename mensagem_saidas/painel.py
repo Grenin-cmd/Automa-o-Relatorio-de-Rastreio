@@ -6,6 +6,7 @@ from urllib.parse import quote_plus
 
 import pandas as pd
 
+from analise_conducao import analisar_conducao, comparar_placas
 from geo import haversine_metros
 from mensagem_saidas.constantes import VEL_PARADO_KMH
 from mensagem_saidas.locais import normalizar_nome_poi
@@ -104,7 +105,7 @@ def gps_sem_atualizar(regs: pd.DataFrame, minutos: int = 10) -> bool:
     return False
 
 
-def painel_placa(df: pd.DataFrame, placa: str) -> dict:
+def painel_placa(df: pd.DataFrame, placa: str, com_conducao: bool = True) -> dict:
     regs = df[df["placa"] == placa].sort_values("data_hora")
     eventos = _eventos(regs)
     idx = regs["velocidade_kmh"].idxmax()
@@ -123,15 +124,44 @@ def painel_placa(df: pd.DataFrame, placa: str) -> dict:
         "serie": [{"t": h.strftime("%Y-%m-%dT%H:%M:%S"), "v": None if pd.isna(v) else float(v)}
                   for h, v in zip(regs["data_hora"], regs["velocidade_kmh"])],
         "eventos": eventos,
+        "conducao": _conducao(regs) if com_conducao else {},
+    }
+
+
+def _conducao(regs: pd.DataFrame) -> dict:
+    """Indicadores do motor de condução: episódios de excesso, passagens por POIs,
+    distribuição de velocidade, tempo parado com ignição ligada e pontos de atenção."""
+    try:
+        r = analisar_conducao(regs)
+    except Exception as erro:  # o painel continua funcionando sem estes indicadores
+        print(f"[Painel] Análise de condução indisponível: {erro}")
+        return {}
+    limiar = r.get("limiar_poi_curta_segundos") or 0
+    visitas = [v for v in r.get("visitas_poi") or [] if (v.get("permanencia_segundos") or 0) >= limiar]
+    excessos = r.get("excessos") or {}
+    tempos = r.get("tempos") or {}
+    recomendacoes = [t for t in r.get("recomendacoes") or [] if not t.startswith("Sem dados suficientes")]
+    return {
+        "episodios": excessos.get("episodios") or [],
+        "visitas": visitas,
+        "distribuicao": r.get("distribuicao_velocidade") or [],
+        "parado_ignicao": tempos.get("parado_ignicao"),
+        "velocidade_media_movimento": r.get("velocidade_media_movimento"),
+        "pontos_atencao": recomendacoes,
     }
 
 
 def painel_frota(df: pd.DataFrame) -> list[dict]:
+    try:
+        parado = {c["placa"]: c["parado_ignicao"] for c in comparar_placas(df)}
+    except Exception:
+        parado = {}
     linhas = []
     for placa in sorted(df["placa"].unique()):
-        p = painel_placa(df, placa)
+        p = painel_placa(df, placa, com_conducao=False)
         linhas.append({"placa": placa, "vel_max": p["pico"]["velocidade"], "hora_max": p["pico"]["hora"],
                        "n_amarela": p["contagens"]["amarela"], "n_vermelha": p["contagens"]["vermelha"],
                        "n_excessos": p["contagens"]["excesso"], "n_alertas": p["contagens"]["alerta"],
-                       "km": p["km"], "mov_min": p["mov_min"], "gps_sem_atualizar": p["gps_sem_atualizar"]})
+                       "km": p["km"], "mov_min": p["mov_min"], "gps_sem_atualizar": p["gps_sem_atualizar"],
+                       "parado_ignicao": parado.get(placa) or p["conducao"].get("parado_ignicao")})
     return linhas

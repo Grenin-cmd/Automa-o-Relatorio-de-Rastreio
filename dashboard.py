@@ -38,7 +38,7 @@ def destaques_frota(df: pd.DataFrame) -> dict:
     km_total = round(sum(km), 1) if km else None
     excessos = sum(l["n_excessos"] for l in frota)
     topo = max(frota, key=lambda l: l["vel_max"])
-    pico = painel_placa(df, topo["placa"])["pico"]
+    pico = painel_placa(df, topo["placa"], com_conducao=False)["pico"]
     lider = max(frota, key=lambda l: l["n_excessos"]) if excessos else None
     atencao = sorted(
         ({"placa": l["placa"], "amarela": l["n_amarela"], "vermelha": l["n_vermelha"], "excessos": l["n_excessos"],

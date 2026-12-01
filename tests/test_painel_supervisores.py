@@ -54,6 +54,18 @@ def test_painel_sem_coordenadas_usa_endereco_no_link():
     assert p["km"] is None
 
 
+def test_painel_placa_traz_indicadores_de_conducao():
+    df = ler_exportacao_ss(str(D2))
+    c = painel_placa(df, "PLA-0A02")["conducao"]
+    assert c["episodios"] and all(ep["pico"] >= 90 for ep in c["episodios"])
+    assert any("MATRIZ" in v["nome"] for v in c["visitas"])
+    assert all(v["permanencia_segundos"] >= 180 for v in c["visitas"])  # passagens rápidas ficam de fora
+    assert round(sum(d["percentual"] for d in c["distribuicao"])) == 100
+    assert c["parado_ignicao"]
+    frota = painel_frota(df)
+    assert next(l for l in frota if l["placa"] == "PLA-0A02")["parado_ignicao"] == c["parado_ignicao"]
+
+
 def _enviar(c, arquivo):
     return c.post("/", data={"csrf_token": token(c, "/"), "arquivo": (io.BytesIO(Path(arquivo).read_bytes()), Path(arquivo).name)},
                   content_type="multipart/form-data")
@@ -66,6 +78,7 @@ def test_aba_painel_responde_para_frota_e_placa():
     assert "Painel da viagem" in frota and "PLA-0A02" in frota
     placa = c.get("/?aba=painel&placa=PLA-0A02").get_data(as_text=True)
     assert "Velocidade máxima" in placa and "dadosPainel" in placa
+    assert "Episódios de excesso" in placa and "Passagens por POIs" in placa and "Distribuição de velocidade" in placa
 
 
 # ------------------------------------------------------------ supervisores

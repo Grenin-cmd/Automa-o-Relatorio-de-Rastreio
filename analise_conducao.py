@@ -13,7 +13,7 @@ _ALIASES = {
     "descricao": ["descricao", "description"],
     "categoria": ["categoria", "category"],
     "local": ["local", "endereco", "address", "location"],
-    "poi": ["poi", "ponto_de_interesse"],
+    "poi": ["poi", "poi_ss", "ponto_de_interesse"],
     "ignicao": ["ignicao", "ignition"],
     "placa": ["placa", "plate", "veiculo"],
     "coordenadas": ["latitude_longitude", "latitude_longitude_", "coordenadas"],
