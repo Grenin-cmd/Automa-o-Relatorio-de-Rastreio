@@ -46,9 +46,9 @@
   .chip-filtro { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: 600 12px 'Plus Jakarta Sans', sans-serif; color: var(--muted); cursor: pointer; }
   .chip-filtro i { width: 9px; height: 9px; border-radius: 99px; opacity: .35; }
   .chip-filtro.ativo { color: var(--ink); border-color: var(--ink-3); } .chip-filtro.ativo i { opacity: 1; }
-  .grafico { position: relative; width: 100%; height: 320px; }
-  .grafico svg { width: 100%; height: 100%; display: block; }
-  .dica-grafico { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -120%); }
+  .grafico { position: relative; width: 100%; height: 300px; }
+  .grafico svg { display: block; overflow: visible; }
+  .dica-grafico { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 8px; white-space: pre-line; max-width: 320px; transform: translate(-50%, calc(-100% - 10px)); }
   tr.linha-evento.destaque td { background: var(--accent-soft); }
   .grade-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   @media (max-width: 900px) { .grade-2 { grid-template-columns: 1fr; } }
@@ -280,7 +280,7 @@
 </nav>
 <div class="painel-sec" data-sec="geral" role="tabpanel">
 <section class="cartao">
-  <div class="cartao-topo"><div><h2>Velocidade ao longo da viagem</h2><p>Passe o mouse no gráfico para ver hora e velocidade; clique num marcador para abrir o local no mapa.</p></div>
+  <div class="cartao-topo"><div><h2>Velocidade ao longo da viagem</h2><p>Passe o mouse para ver hora e velocidade; clique numa marca abaixo para abrir o mapa.</p></div>
     <div class="chips" role="group" aria-label="Mostrar ocorrências">
       <button type="button" class="chip-filtro ativo" data-tipo="amarela"><i style="background:#d97706"></i>Faixa amarela</button>
       <button type="button" class="chip-filtro ativo" data-tipo="vermelha"><i style="background:#b91c1c"></i>Faixa vermelha</button>
@@ -473,70 +473,109 @@
 (function () {
   const dados = window.dadosPainel; const caixa = document.getElementById('grafico');
   if (!dados || !caixa) return;
-  const cores = { amarela: '#d97706', vermelha: '#b91c1c', excesso: '#7c3aed', alerta: '#0f172a' };
+  const cores = { amarela: '#d97706', vermelha: '#b91c1c', excesso: '#7c3aed', alerta: '#334155' };
   const nomes = { amarela: 'Faixa amarela', vermelha: 'Faixa vermelha', excesso: 'Excesso', alerta: 'Alerta' };
-  const serie = dados.serie.filter(p => p.v !== null).map(p => ({ t: new Date(p.t).getTime(), v: p.v }));
-  if (!serie.length) return;
-  const W = 1000, H = 320, m = { l: 44, r: 12, t: 14, b: 30 };
-  const t0 = serie[0].t, t1 = serie[serie.length - 1].t || t0 + 1;
+  const faixas = ['excesso', 'vermelha', 'amarela', 'alerta'];
+  const bruta = dados.serie.filter(p => p.v !== null).map(p => ({ t: new Date(p.t).getTime(), v: p.v }));
+  if (!bruta.length) return;
+  // um ponto por minuto (o maior valor), para a linha não virar um borrão
+  const serie = []; bruta.forEach(p => { const k = Math.floor(p.t / 60000); const u = serie[serie.length - 1];
+    if (u && u.k === k) { if (p.v > u.v) u.v = p.v; } else serie.push({ k, t: p.t, v: p.v }); });
+  const eventos = dados.eventos.map(e => ({ ...e, ms: new Date(e.t).getTime() }));
+  const t0 = serie[0].t, t1 = Math.max(serie[serie.length - 1].t, t0 + 60000);
   const vMax = Math.max(100, Math.ceil(Math.max(...serie.map(p => p.v)) / 20) * 20);
-  const x = t => m.l + (W - m.l - m.r) * ((t - t0) / Math.max(1, t1 - t0));
-  const y = v => H - m.b - (H - m.t - m.b) * (v / vMax);
   const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none');
-  const el = (tag, at) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
-  for (let v = 0; v <= vMax; v += 20) {
-    el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: '#e2e8f0', 'stroke-width': 1 });
-    el('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#64748b' }).textContent = v;
-  }
-  const passos = 6;
-  for (let i = 0; i <= passos; i++) {
-    const t = t0 + (t1 - t0) * i / passos, d = new Date(t);
-    el('text', { x: x(t), y: H - 10, 'text-anchor': 'middle', 'font-size': 11, fill: '#64748b' }).textContent =
-      d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  }
-  const caminho = serie.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ',' + y(p.v).toFixed(1)).join('');
-  el('path', { d: caminho + `L${x(t1)},${y(0)}L${x(t0)},${y(0)}Z`, fill: 'rgba(124,58,237,.08)', stroke: 'none' });
-  el('path', { d: caminho, fill: 'none', stroke: '#7c3aed', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke' });
-  const guia = el('line', { y1: m.t, y2: H - m.b, stroke: '#94a3b8', 'stroke-dasharray': '3 3', visibility: 'hidden' });
-  const ponto = el('circle', { r: 4, fill: '#7c3aed', visibility: 'hidden' });
-  const marcadores = dados.eventos.map(e => {
-    const c = el('circle', { cx: x(new Date(e.t).getTime()), cy: y(e.v || 0), r: 6, fill: cores[e.tipo] || '#0f172a', stroke: '#fff', 'stroke-width': 2, 'data-tipo': e.tipo, style: 'cursor:pointer' });
-    const titulo = document.createElementNS(ns, 'title'); titulo.textContent = `${nomes[e.tipo] || e.tipo} · ${e.hora} · ${Math.round(e.v || 0)} km/h · ${e.local}`; c.appendChild(titulo);
-    c.addEventListener('click', () => window.open(e.link, '_blank', 'noopener'));
-    c.addEventListener('mouseenter', () => destacar(e.t, true)); c.addEventListener('mouseleave', () => destacar(e.t, false));
-    return c;
-  });
-  const pico = el('circle', { cx: x(new Date(dados.pico.t).getTime()), cy: y(dados.pico.v), r: 7, fill: 'none', stroke: '#b91c1c', 'stroke-width': 2 });
-  pico.appendChild(Object.assign(document.createElementNS(ns, 'title'), { textContent: `Velocidade máxima: ${Math.round(dados.pico.v)} km/h` }));
-  caixa.appendChild(svg);
   const dica = document.getElementById('dica-grafico'); caixa.appendChild(dica);
-  svg.addEventListener('mousemove', ev => {
-    const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) / r.width * W;
-    const t = t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0);
-    let lo = 0, hi = serie.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (serie[mid].t < t) lo = mid + 1; else hi = mid; }
-    const p = serie[lo]; if (!p) return;
-    guia.setAttribute('x1', x(p.t)); guia.setAttribute('x2', x(p.t)); guia.setAttribute('visibility', 'visible');
-    ponto.setAttribute('cx', x(p.t)); ponto.setAttribute('cy', y(p.v)); ponto.setAttribute('visibility', 'visible');
-    dica.hidden = false; dica.textContent = `${new Date(p.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${Math.round(p.v)} km/h`;
-    dica.style.left = (x(p.t) / W * r.width) + 'px'; dica.style.top = (y(p.v) / H * r.height) + 'px';
-  });
-  svg.addEventListener('mouseleave', () => { guia.setAttribute('visibility', 'hidden'); ponto.setAttribute('visibility', 'hidden'); dica.hidden = true; });
+  const hm = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  let marcadores = [];
+
+  function desenhar() {
+    const W = Math.max(320, caixa.clientWidth), alturaLinha = 14, faixaH = faixas.length * alturaLinha + 10;
+    const H = 300, m = { l: 58, r: 16, t: 14, b: 26 + faixaH };
+    const plotB = H - m.b;
+    const x = t => m.l + (W - m.l - m.r) * ((t - t0) / (t1 - t0));
+    const y = v => plotB - (plotB - m.t) * (v / vMax);
+    caixa.querySelectorAll('svg').forEach(n => n.remove());
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const el = (tag, at, pai) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); (pai || svg).appendChild(e); return e; };
+    const txt = (at, t) => { const e = el('text', { 'font-size': 11, fill: '#94a3b8', 'font-family': 'Plus Jakarta Sans, sans-serif', ...at }); e.textContent = t; return e; };
+    // grade
+    for (let v = 0; v <= vMax; v += 20) {
+      el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? '#f1f5f9' : '#e2e8f0' });
+      txt({ x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end' }, v);
+    }
+    // períodos de excesso sombreados
+    eventos.filter(e => e.tipo === 'excesso').forEach(e => {
+      const a = x(e.ms), b = x(e.ms + Math.max(60, e.duracao_s || 0) * 1000);
+      el('rect', { x: a, y: m.t, width: Math.max(2, b - a), height: plotB - m.t, fill: 'rgba(124,58,237,.05)', 'data-tipo': 'excesso', class: 'sombra' });
+    });
+    // horas cheias
+    const umaHora = 3600000, passo = (t1 - t0) > 12 * umaHora ? 3 * umaHora : (t1 - t0) > 6 * umaHora ? 2 * umaHora : umaHora;
+    for (let t = Math.ceil(t0 / umaHora) * umaHora; t <= t1; t += passo) {
+      el('line', { x1: x(t), x2: x(t), y1: m.t, y2: H - 24, stroke: '#f1f5f9' });
+      txt({ x: x(t), y: H - 8, 'text-anchor': 'middle' }, hm(t));
+    }
+    // linha e área
+    const gid = 'grad' + Math.random().toString(36).slice(2);
+    const defs = el('defs', {}); const g = el('linearGradient', { id: gid, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
+    el('stop', { offset: '0%', 'stop-color': '#7c3aed', 'stop-opacity': .18 }, g); el('stop', { offset: '100%', 'stop-color': '#7c3aed', 'stop-opacity': 0 }, g);
+    const caminho = serie.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ',' + y(p.v).toFixed(1)).join('');
+    el('path', { d: caminho + `L${x(serie[serie.length - 1].t)},${y(0)}L${x(t0)},${y(0)}Z`, fill: `url(#${gid})` });
+    el('path', { d: caminho, fill: 'none', stroke: '#7c3aed', 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+    // pico
+    const pt = new Date(dados.pico.t).getTime();
+    el('circle', { cx: x(pt), cy: y(dados.pico.v), r: 4, fill: '#b91c1c', stroke: '#fff', 'stroke-width': 2 });
+    const rot = txt({ x: x(pt), y: y(dados.pico.v) - 9, 'text-anchor': x(pt) > W - 80 ? 'end' : 'middle', fill: '#b91c1c', 'font-weight': 700 }, `${Math.round(dados.pico.v)} km/h`);
+    // faixa de ocorrências (uma linha por tipo)
+    const yF = tipo => plotB + 10 + faixas.indexOf(tipo) * alturaLinha;
+    const curtos = { excesso: 'Excesso', vermelha: 'Vermelha', amarela: 'Amarela', alerta: 'Alertas' };
+    faixas.forEach(tipo => {
+      txt({ x: m.l - 8, y: yF(tipo) + alturaLinha / 2 + 2, 'text-anchor': 'end', 'font-size': 10, fill: cores[tipo], 'font-weight': 600, 'data-tipo': tipo }, curtos[tipo]);
+      el('line', { x1: m.l, x2: W - m.r, y1: yF(tipo) + alturaLinha / 2 - 1, y2: yF(tipo) + alturaLinha / 2 - 1, stroke: '#f1f5f9', 'stroke-width': alturaLinha - 4, 'data-tipo': tipo, class: 'trilho' });
+    });
+    marcadores = eventos.map(e => {
+      const w = e.tipo === 'excesso' ? Math.max(3, x(e.ms + Math.max(60, e.duracao_s || 0) * 1000) - x(e.ms)) : 3;
+      const r = el('rect', { x: x(e.ms) - (w === 3 ? 1.5 : 0), y: yF(e.tipo) + 2, width: w, height: alturaLinha - 6, rx: 1.5, fill: cores[e.tipo] || '#334155', 'data-tipo': e.tipo, style: 'cursor:pointer' });
+      r.addEventListener('click', () => window.open(e.link, '_blank', 'noopener'));
+      r.addEventListener('mouseenter', () => { mostrarDica(x(e.ms), yF(e.tipo), `${nomes[e.tipo] || e.tipo} · ${e.hora} · ${Math.round(e.v || 0)} km/h\n${e.local}`); destacar(e.t, true); });
+      r.addEventListener('mouseleave', () => { esconderDica(); destacar(e.t, false); });
+      return r;
+    });
+    // guia ao passar o mouse
+    const guia = el('line', { y1: m.t, y2: plotB, stroke: '#94a3b8', 'stroke-dasharray': '3 3', visibility: 'hidden' });
+    const ponto = el('circle', { r: 4, fill: '#7c3aed', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' });
+    const area = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: plotB - m.t, fill: 'transparent' });
+    area.addEventListener('mousemove', ev => {
+      const r = svg.getBoundingClientRect(); const t = t0 + (ev.clientX - r.left - m.l) / (W - m.l - m.r) * (t1 - t0);
+      let lo = 0, hi = serie.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (serie[mid].t < t) lo = mid + 1; else hi = mid; }
+      const p = serie[lo]; if (!p) return;
+      guia.setAttribute('x1', x(p.t)); guia.setAttribute('x2', x(p.t)); guia.setAttribute('visibility', 'visible');
+      ponto.setAttribute('cx', x(p.t)); ponto.setAttribute('cy', y(p.v)); ponto.setAttribute('visibility', 'visible');
+      mostrarDica(x(p.t), y(p.v), `${hm(p.t)} · ${Math.round(p.v)} km/h`);
+    });
+    area.addEventListener('mouseleave', () => { guia.setAttribute('visibility', 'hidden'); ponto.setAttribute('visibility', 'hidden'); esconderDica(); });
+    caixa.insertBefore(svg, dica);
+    aplicarFiltro();
+  }
+  function mostrarDica(px, py, texto) { dica.hidden = false; dica.textContent = texto; dica.style.left = px + 'px'; dica.style.top = py + 'px'; }
+  function esconderDica() { dica.hidden = true; }
   const linhas = [...document.querySelectorAll('tr.linha-evento')];
   function destacar(t, sim) { linhas.forEach(l => l.classList.toggle('destaque', sim && l.dataset.t === t)); }
-  linhas.forEach(l => {
-    const mk = marcadores[linhas.indexOf(l)];
-    l.addEventListener('mouseenter', () => mk && mk.setAttribute('r', 9)); l.addEventListener('mouseleave', () => mk && mk.setAttribute('r', 6));
+  linhas.forEach((l, i) => {
+    l.addEventListener('mouseenter', () => marcadores[i] && marcadores[i].setAttribute('stroke', '#0f172a'));
+    l.addEventListener('mouseleave', () => marcadores[i] && marcadores[i].removeAttribute('stroke'));
   });
   const contagem = document.getElementById('contagem-ocorrencias');
   function aplicarFiltro() {
     const ativos = new Set([...document.querySelectorAll('.chip-filtro.ativo')].map(b => b.dataset.tipo));
-    marcadores.forEach(mk => mk.setAttribute('visibility', ativos.has(mk.dataset.tipo) ? 'visible' : 'hidden'));
+    caixa.querySelectorAll('[data-tipo]').forEach(n => n.setAttribute('visibility', ativos.has(n.dataset.tipo) ? 'visible' : 'hidden'));
     let n = 0; linhas.forEach(l => { const ok = ativos.has(l.dataset.tipo); l.hidden = !ok; n += ok; });
     if (contagem) contagem.textContent = `${n} ocorrência(s) com os filtros atuais`;
   }
   document.querySelectorAll('.chip-filtro').forEach(b => b.addEventListener('click', () => { b.classList.toggle('ativo'); b.setAttribute('aria-pressed', b.classList.contains('ativo')); aplicarFiltro(); }));
-  aplicarFiltro();
+  let espera; window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(desenhar, 150); });
+  document.querySelectorAll('.subabas [role=tab]').forEach(b => b.addEventListener('click', () => setTimeout(desenhar, 0)));
+  desenhar();
 })();
 </script>
 {% endblock %}
