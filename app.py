@@ -25,6 +25,7 @@ from flask import Flask, flash, redirect, request, session, url_for
 
 import banco
 import seguranca
+import sincronizacao
 from banco import get_regras_ativas, get_saved_pois
 from rotas import analise as rotas_analise
 from rotas import api as rotas_api
@@ -64,6 +65,20 @@ def _backup_diario():
             banco.fazer_backup_diario(hoje)
         except Exception as erro:
             print(f"[Backup] Falha ao criar o backup diário: {erro}")
+
+
+@app.before_request
+def _sincronizacao_automatica():
+    if request.endpoint and request.endpoint != "static":
+        sincronizacao.talvez_sincronizar()
+
+
+@app.after_request
+def _sincronizar_depois_de_cadastro(resposta):
+    # qualquer gravação (cadastro, planilha que ensina residências, edição com hotel) vai para a pasta
+    if request.method == "POST" and resposta.status_code < 400 and request.endpoint not in (None, "auth.login", "auth.logout"):
+        sincronizacao.sincronizar_em_segundo_plano()
+    return resposta
 
 
 @app.before_request

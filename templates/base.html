@@ -123,6 +123,7 @@
     <a href="/pois" class="{{ 'ativo' if ep == 'configuracoes.pois' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/></svg>Base de POIs</a>
     <a href="/regras" class="{{ 'ativo' if ep == 'configuracoes.regras' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z"/></svg>Regras de texto</a>
     <a href="/supervisores" class="{{ 'ativo' if ep == 'configuracoes.supervisores' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0114 0v1M8 14l4 3 4-3"/></svg>Supervisores</a>
+    <a href="/sincronizacao" class="{{ 'ativo' if ep == 'configuracoes.sincronizacao' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0113.7-5.7L20 8M20 4v4h-4M20 12a8 8 0 01-13.7 5.7L4 16M4 20v-4h4"/></svg>Sincronização</a>
     {% if usuario_atual and usuario_atual.pode_cadastrar_usuarios %}
     <a href="/usuarios" class="{{ 'ativo' if ep == 'configuracoes.usuarios' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5M16 5.2a3 3 0 010 5.6M21 20c0-2-1.3-3.7-3.5-4.5"/></svg>Usuários</a>
     {% endif %}

@@ -274,3 +274,28 @@ def adicionar_regra_feedback():
         flash("Instrução de IA salva com sucesso!", "success")
 
     return redirect(url_for("configuracoes.regras"))
+
+
+@bp.route("/sincronizacao", methods=["GET", "POST"])
+@login_required
+def sincronizacao():
+    import sincronizacao as sinc
+    if request.method == "POST":
+        acao = request.form.get("acao")
+        try:
+            if acao == "salvar_pasta":
+                sinc.definir_pasta(request.form.get("pasta", ""))
+                if sinc.pasta_compartilhada():
+                    r = sinc.sincronizar()
+                    flash("Pasta salva e cadastros sincronizados." if r.get("ok") else f"Pasta salva, mas a sincronização falhou: {r.get('erro')}",
+                          "success" if r.get("ok") else "warning")
+                else:
+                    flash("Sincronização desligada neste computador.", "success")
+            elif acao == "sincronizar":
+                r = sinc.sincronizar()
+                flash("Cadastros sincronizados." if r.get("ok") else f"Não foi possível sincronizar: {r.get('erro')}",
+                      "success" if r.get("ok") else "danger")
+        except ValueError as erro:
+            flash(str(erro), "danger")
+        return redirect(url_for("configuracoes.sincronizacao"))
+    return render_template("sincronizacao.html", sinc=sinc.estado())

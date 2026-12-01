@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sincronização{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><div><div class="sub">Cadastros</div><h1>Sincronização</h1></div>
+  {% if sinc.pasta %}{% if sinc.erro %}<span class="etiqueta ambar">Última tentativa falhou</span>{% elif sinc.ultima %}<span class="etiqueta" style="background:var(--ok-soft); color:var(--ok)">Sincronizado às {{ sinc.ultima.strftime('%H:%M') }}</span>{% else %}<span class="etiqueta">Aguardando a primeira sincronização</span>{% endif %}
+  {% else %}<span class="etiqueta">Desligada</span>{% endif %}</div>
+<div class="grade" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Pasta compartilhada do setor</h2><p>Todos os computadores apontam para a mesma pasta. Os cadastros ficam lá e cada um mantém o próprio banco.</p></div></div>
+    <form class="cartao-corpo" method="post" action="/sincronizacao" style="display:flex; flex-direction:column; gap:12px">{{ csrf_input() }}
+      <input type="hidden" name="acao" value="salvar_pasta">
+      <div><label class="campo" for="pasta">Caminho da pasta</label>
+        <input id="pasta" type="text" name="pasta" value="{{ sinc.pasta }}" placeholder="Ex.: \\servidor\Logistica\AnaliseFrotas ou S:\Logistica\AnaliseFrotas"></div>
+      <p class="dica" style="margin:0">Dica: abra a pasta no Explorador de Arquivos, clique na barra de endereço e copie o caminho. Deixe em branco para desligar neste computador.</p>
+      <button class="btn btn-primario" type="submit">Salvar e sincronizar</button>
+    </form>
+  </section>
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Situação</h2><p>Sincroniza ao abrir o sistema, depois de cada cadastro e a cada 5 minutos.</p></div>
+      {% if sinc.pasta %}<form method="post" action="/sincronizacao">{{ csrf_input() }}<input type="hidden" name="acao" value="sincronizar"><button class="btn" type="submit">Sincronizar agora</button></form>{% endif %}</div>
+    <div class="cartao-corpo" style="display:flex; flex-direction:column; gap:10px; font-size:14px">
+      {% if sinc.erro %}<div class="aviso" style="border-color:#fde68a; background:#fffbeb; color:#92400e">{{ sinc.erro }}. O sistema continua funcionando com os cadastros deste computador.</div>{% endif %}
+      {% set r = sinc.resultado %}
+      {% if r %}
+      <div><strong>{{ r.registros }}</strong> cadastros em comum
+        · recebidos agora: {{ r.recebidos.novos }} novo(s), {{ r.recebidos.alterados }} alterado(s), {{ r.recebidos.apagados }} apagado(s)
+        {% if r.conflitos %}· <span style="color:var(--warn)">{{ r.conflitos }} alterado(s) nos dois computadores (ficou a versão deste)</span>{% endif %}</div>
+      {% endif %}
+      <div class="dica"><strong>O que é compartilhado:</strong> Base de POIs, Regras de texto, Supervisores e vínculos, Lista de locais (locais.csv), residências aprendidas e hotéis lembrados.</div>
+      <div class="dica"><strong>Fica só neste computador:</strong> usuários e senhas, Histórico das mensagens e backups.</div>
+      {% if sinc.arquivo %}<div class="dica">Arquivo na pasta: <span class="mono">{{ sinc.arquivo }}</span></div>{% endif %}
+      <div class="dica">Pasta de dados deste computador: <span class="mono">{{ sinc.pasta_dados }}</span></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from datetime import date, datetime
 import sqlite3
 import threading
@@ -24,6 +25,7 @@ ARQUIVO_SENHA_INICIAL = "senha_inicial_admin.txt"
 _CACHE_LOCK = threading.Lock()
 _POIS_CACHE: list[dict[str, object]] | None = None
 _REGRAS_CACHE: list[dict[str, Any]] | None = None
+import config
 from config import data_dir
 
 
@@ -143,7 +145,7 @@ def criar_admin_inicial_se_necessario(conn: sqlite3.Connection) -> None:
     )
 
     if senha_gerada:
-        caminho = os.path.join(data_dir(), ARQUIVO_SENHA_INICIAL)
+        caminho = os.path.join(pasta_visivel(), ARQUIVO_SENHA_INICIAL)
         fd = os.open(caminho, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(f"Usuario: {nome}\nSenha temporaria: {senha}\n")
@@ -155,6 +157,11 @@ def criar_admin_inicial_se_necessario(conn: sqlite3.Connection) -> None:
             "\n  Troque a senha no primeiro acesso."
             "\n" + "=" * 60 + "\n"
         )
+
+
+def pasta_visivel() -> str:
+    """Ao lado do executável (onde o usuário procura a senha temporária); fora dele, a pasta de dados."""
+    return config.pasta_visivel() if getattr(sys, "frozen", False) else data_dir()
 
 
 ARQUIVOS_PEDIDO_REDEFINICAO = ("redefinir_senha.txt", "redefinir_senha.txt.txt")
@@ -178,10 +185,11 @@ def aplicar_pedido_de_redefinicao() -> None:
     `senha_inicial_admin.txt`; a troca é obrigatória no próximo login.
     Só quem tem acesso à pasta do programa consegue usar (o mesmo acesso que já
     permite mexer no banco)."""
-    pasta = data_dir()
-    pedido = next((os.path.join(pasta, n) for n in ARQUIVOS_PEDIDO_REDEFINICAO if os.path.exists(os.path.join(pasta, n))), None)
+    pedido = next((os.path.join(p, n) for p in dict.fromkeys((pasta_visivel(), data_dir()))
+                   for n in ARQUIVOS_PEDIDO_REDEFINICAO if os.path.exists(os.path.join(p, n))), None)
     if pedido is None:
         return
+    pasta = os.path.dirname(pedido)
     nome = next((linha.strip() for linha in _ler_texto_local(pedido).splitlines() if linha.strip()), "")
     try:
         os.unlink(pedido)
@@ -235,7 +243,7 @@ def forcar_troca_de_senha_padrao_legada(conn: sqlite3.Connection) -> None:
 def remover_arquivo_senha_inicial(nome_usuario: str) -> None:
     """Apaga o arquivo da senha inicial só quando quem trocou a senha é o próprio
     administrador inicial (antes, a troca de senha de qualquer usuário apagava)."""
-    caminho = os.path.join(data_dir(), ARQUIVO_SENHA_INICIAL)
+    caminho = os.path.join(pasta_visivel(), ARQUIVO_SENHA_INICIAL)
     try:
         with open(caminho, encoding="utf-8") as fh:
             primeira = fh.readline().strip()

@@ -95,7 +95,7 @@ excessos, POIs, tempo parado, km, alertas...), respondidas com os números da pl
 
 - **Histórico** (menu Operação): cada planilha da SS enviada salva a mensagem do dia, e cada edição
   por placa também. Em cada dia aparece o que foi gerado pelo sistema × o que foi enviado.
-- **Backup automático**: uma cópia do `poi_store.db` por dia em `backups/` (na pasta do programa),
+- **Backup automático**: uma cópia do `poi_store.db` por dia em `backups/` (na pasta de dados),
   mantendo as 30 mais recentes. Para restaurar, feche o programa e copie o backup por cima do
   `poi_store.db`.
 - **Locais da mensagem** (`locais.csv` na pasta do programa): nome e tipo da Matriz, dos CDs e dos
@@ -103,6 +103,24 @@ excessos, POIs, tempo parado, km, alertas...), respondidas com os números da pl
   Excel e envie de volta (o sistema confere e aponta a linha com erro). Colunas: Nome na SS (vários
   separados por `|`), Nome na mensagem, Artigo (do/da), Tipo (Matriz, CD, Posto, Restaurante,
   Cliente, Outro), Raio (m), Latitude, Longitude.
+
+## Vários computadores e atualizações
+
+**Pasta de dados:** no executável, o banco (`poi_store.db`), o `locais.csv`, os backups e a configuração
+ficam em `%LOCALAPPDATA%\AnaliseFrotas` (o caminho aparece em **Cadastros → Sincronização**), fora da pasta
+do programa. Para atualizar, basta trocar o executável: nada se perde. Na primeira vez, o banco que estiver
+ao lado do executável é copiado para lá sozinho. Outra pasta pode ser escolhida com `RASTREIO_DATA_DIR`.
+
+**Sincronização dos cadastros** (**Cadastros → Sincronização**): em cada computador, informe a mesma pasta
+compartilhada do setor (ex.: `\\servidor\Logistica\AnaliseFrotas`). Cada computador mantém o próprio banco e
+os cadastros ficam também no arquivo `AnaliseFrotas_cadastros.json` dessa pasta. Sincroniza ao abrir, depois
+de cada cadastro e a cada 5 minutos, comparando registro a registro (este computador × pasta × última
+sincronização): alterações e exclusões feitas em computadores diferentes se juntam; se a mesma linha mudou nos
+dois, fica a deste computador. Sem a pasta (rede fora), o sistema segue normal e sincroniza depois.
+
+- Compartilhado: Base de POIs, Regras de texto, Supervisores e vínculos, `locais.csv`, residências aprendidas e
+  hotéis lembrados.
+- Só em cada computador: usuários e senhas, Histórico e backups.
 
 ## Esqueci a senha
 
@@ -126,7 +144,8 @@ Um administrador também pode usar **Usuários → Redefinir senha** para outra 
 | `ADMIN_INICIAL_USUARIO` / `ADMIN_INICIAL_SENHA` | Primeiro administrador (veja acima). |
 | `HOST` / `PORT` | Endereço e porta do servidor (padrão `127.0.0.1:5000`). |
 | `API_TOKEN` | Token das rotas `/api/*` (`Authorization: Bearer <token>` ou `X-API-Key`). Sem ele, as APIs exigem usuário logado. |
-| `RASTREIO_DATA_DIR` | Pasta do banco `poi_store.db` e da chave secreta (padrão: pasta do programa). |
+| `RASTREIO_DATA_DIR` | Pasta de dados (padrão no executável: `%LOCALAPPDATA%\AnaliseFrotas`). |
+| `PASTA_COMPARTILHADA` | Pasta do setor para sincronizar os cadastros (também dá para definir na tela Sincronização). |
 
 ## Formato das planilhas
 
@@ -169,6 +188,8 @@ Paradas sem POI) também aceitam outras planilhas de rastreamento.
 | `app.py` | Cria o app Flask, registra as rotas, CSRF e inicia o servidor |
 | `config.py` | Carrega o `.env` e define os diretórios |
 | `banco.py` | SQLite: tabelas, migrações, usuário inicial, POIs e regras |
+| `sincronizacao.py` | Sincronização dos cadastros pela pasta compartilhada (três vias) |
+| `fuzzy.py` | Lógica fuzzy Mamdani (nível de atenção e confiança das linhas) |
 | `seguranca.py` | CSRF, limite de login, senhas e token de API |
 | `utils.py` / `geo.py` | Normalização de texto e números; distâncias |
 | `arquivos.py` | Leitura de CSV/Excel e uploads temporários |
