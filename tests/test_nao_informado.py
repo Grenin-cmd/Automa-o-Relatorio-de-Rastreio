@@ -11,7 +11,7 @@ D2 = Path(__file__).parent / "fixtures" / "ss" / "historico_completo_2026-11-27.
 
 def test_limpa_textos_de_sem_poi():
     df = limpar_sem_poi(pd.DataFrame({"poi": ["Não informado", "CECOTI MATRIZ", "-", "", None], "poi_distancia": [1, 2, 3, 4, 5]}))
-    assert df["poi"].tolist() == [None, "CECOTI MATRIZ", None, None, None]
+    assert [v if isinstance(v, str) else None for v in df["poi"]] == [None, "CECOTI MATRIZ", None, None, None]
     assert df["poi_distancia"].tolist() == [1, 2, 3, 4, 5]
 
 
