@@ -1,34 +1,58 @@
 {% extends "base.html" %}
-{% block title %}Usuários{% endblock %}
+{% block title %}Usuários<style>
+  .permissoes { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0; display: grid; gap: 8px; }
+  .permissoes label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+  .permissoes input, .perm-linha input { width: auto; margin-top: 3px; }
+  .perm-linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; }
+  .perm-linha label { display: flex; gap: 4px; align-items: center; }
+</style>
+{% endblock %}
 {% block conteudo %}
 <div class="cabecalho"><div><div class="sub">Cadastros</div><h1>Usuários</h1></div></div>
 <div class="grade" style="grid-template-columns: minmax(0, 1fr) minmax(0, 2fr)">
   <section class="cartao">
-    <div class="cartao-topo"><div><h2>Novo usuário</h2><p>A senha é provisória: a pessoa define a dela no primeiro acesso.</p></div></div>
+    <div class="cartao-topo"><div><h2>Novo usuário</h2><p>A senha é provisória: a pessoa define a dela no primeiro acesso. Depois disso, só quem gerencia usuários troca senhas.</p></div></div>
     <form class="cartao-corpo" method="post" action="/usuarios" style="display:flex; flex-direction:column; gap:12px">{{ csrf_input() }}
       <input type="hidden" name="acao" value="criar_usuario">
       <div><label class="campo" for="novo_nome">Nome</label><input id="novo_nome" type="text" name="nome" required></div>
       <div><label class="campo" for="nova_senha">Senha provisória</label><input id="nova_senha" type="password" name="senha" minlength="8" required></div>
-      <label style="display:flex; gap:8px; align-items:center; font-size:13px"><input type="checkbox" name="pode_cadastrar_usuarios" value="1"> Pode cadastrar usuários</label>
+      <fieldset class="permissoes"><legend class="campo">O que a pessoa pode fazer</legend>
+        <p class="dica" style="margin:0 0 6px">Todos usam a Análise, as mensagens, o Histórico e o Dashboard.</p>
+        <label><input type="checkbox" name="pode_editar_cadastros" value="1"> <span><strong>Editar cadastros</strong><br><span class="dica">Base de POIs, Supervisores, Lista de locais, correções aprendidas</span></span></label>
+        <label><input type="checkbox" name="pode_configurar" value="1"> <span><strong>Configurar o sistema</strong><br><span class="dica">Sincronização, backup e erros.log</span></span></label>
+        <label><input type="checkbox" name="pode_cadastrar_usuarios" value="1"> <span><strong>Gerenciar usuários</strong><br><span class="dica">Criar, excluir, permissões, redefinir senhas e trocar a própria senha</span></span></label>
+      </fieldset>
       <button class="btn btn-escuro" type="submit">Cadastrar usuário</button>
     </form>
   </section>
   <section class="cartao">
     <div class="cartao-topo"><div><h2>Usuários cadastrados</h2></div></div>
     <div class="cartao-corpo tabela-box">
-      <table><thead><tr><th>Nome</th><th>Permissão</th><th>Situação</th><th></th></tr></thead><tbody>
+      <table><thead><tr><th>Nome</th><th>Permissões</th><th>Situação</th><th></th></tr></thead><tbody>
       {% for u in usuarios %}
-        <tr><td style="font-weight:600">{{ u.nome }}</td>
-          <td>{% if u.pode_cadastrar_usuarios %}<span class="etiqueta roxa">Cadastra usuários</span>{% else %}<span class="etiqueta">Padrão</span>{% endif %}</td>
+        <tr><td style="font-weight:600">{{ u.nome }}{% if u.id == usuario_atual.id %} <span class="dica">(você)</span>{% endif %}</td>
+          <td><form method="post" action="/usuarios" class="perm-linha">{{ csrf_input() }}<input type="hidden" name="acao" value="salvar_permissoes"><input type="hidden" name="usuario_id" value="{{ u.id }}">
+            <label title="Base de POIs, Supervisores, Lista de locais"><input type="checkbox" name="pode_editar_cadastros" value="1" {{ 'checked' if u.pode_editar_cadastros }}> Cadastros</label>
+            <label title="Sincronização, backup, erros.log"><input type="checkbox" name="pode_configurar" value="1" {{ 'checked' if u.pode_configurar }}> Configurar</label>
+            <label title="Criar/excluir usuários, permissões e senhas"><input type="checkbox" name="pode_cadastrar_usuarios" value="1" {{ 'checked' if u.pode_cadastrar_usuarios }} {{ 'disabled' if u.id == usuario_atual.id }}> Usuários</label>
+            {% if u.id == usuario_atual.id %}<input type="hidden" name="pode_cadastrar_usuarios" value="1">{% endif %}
+            <button class="btn btn-pequeno" type="submit">Salvar</button></form></td>
           <td>{% if u.ativo %}<span class="etiqueta verde">Ativo</span>{% else %}<span class="etiqueta ambar">Desativado</span>{% endif %}</td>
           <td style="text-align:right; white-space:nowrap">{% if u.id != usuario_atual.id %}
-            <form method="post" action="/usuarios" style="display:inline">{{ csrf_input() }}<input type="hidden" name="acao" value="alternar_permissao"><input type="hidden" name="usuario_id" value="{{ u.id }}"><button class="btn btn-pequeno" type="submit">Permissão</button></form>
             <form method="post" action="/usuarios" style="display:inline">{{ csrf_input() }}<input type="hidden" name="acao" value="alternar_ativo"><input type="hidden" name="usuario_id" value="{{ u.id }}"><button class="btn btn-pequeno" type="submit">{{ 'Desativar' if u.ativo else 'Reativar' }}</button></form>
-            <form method="post" action="/usuarios" style="display:inline" data-nome="{{ u.nome }}" onsubmit="return confirm('Gerar uma senha temporária para ' + this.dataset.nome + '?')">{{ csrf_input() }}<input type="hidden" name="acao" value="redefinir_senha"><input type="hidden" name="usuario_id" value="{{ u.id }}"><button class="btn btn-pequeno" type="submit">Redefinir senha</button></form>
-          {% else %}<span class="dica">você</span>{% endif %}</td></tr>
+            <form method="post" action="/usuarios" style="display:inline" data-nome="{{ u.nome }}" onsubmit="return confirm('Gerar uma senha provisória para ' + this.dataset.nome + '? A pessoa troca no próximo acesso.')">{{ csrf_input() }}<input type="hidden" name="acao" value="redefinir_senha"><input type="hidden" name="usuario_id" value="{{ u.id }}"><button class="btn btn-pequeno" type="submit">Redefinir senha</button></form>
+            <form method="post" action="/usuarios" style="display:inline" data-nome="{{ u.nome }}" onsubmit="return confirm('Excluir ' + this.dataset.nome + '? Essa pessoa não conseguirá mais entrar em nenhum computador.')">{{ csrf_input() }}<input type="hidden" name="acao" value="excluir_usuario"><input type="hidden" name="usuario_id" value="{{ u.id }}"><button class="btn btn-pequeno btn-perigo" type="submit">Excluir</button></form>
+          {% endif %}</td></tr>
       {% endfor %}
       </tbody></table>
     </div>
   </section>
 </div>
+<style>
+  .permissoes { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0; display: grid; gap: 8px; }
+  .permissoes label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+  .permissoes input, .perm-linha input { width: auto; margin-top: 3px; }
+  .perm-linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; }
+  .perm-linha label { display: flex; gap: 4px; align-items: center; }
+</style>
 {% endblock %}

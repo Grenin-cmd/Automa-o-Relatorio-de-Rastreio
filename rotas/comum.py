@@ -23,22 +23,28 @@ from arquivos import remover_temporario
 from banco import get_connection
 
 
+_COLUNAS_USUARIO = "id, nome, pode_cadastrar_usuarios, pode_editar_cadastros, pode_configurar, deve_trocar_senha, tema"
+
+# função → coluna. "usuarios": criar/excluir/permissões/redefinir senha e trocar a própria senha.
+PERMISSOES = {"usuarios": "pode_cadastrar_usuarios", "cadastros": "pode_editar_cadastros", "configurar": "pode_configurar"}
+NOMES_PERMISSOES = {"usuarios": "Gerenciar usuários", "cadastros": "Editar cadastros", "configurar": "Configurar o sistema"}
+
+
+def tem_permissao(usuario: dict | None, permissao: str) -> bool:
+    return bool(usuario and usuario.get(PERMISSOES[permissao]))
+
+
 def usuario_atual() -> dict[str, Any] | None:
     usuario_id = session.get("usuario_id")
     if not usuario_id:
         return None
     conn = get_connection()
     try:
-        row = conn.execute(
-            "SELECT id, nome, pode_cadastrar_usuarios, deve_trocar_senha FROM usuarios WHERE id = ? AND ativo = 1",
-            (usuario_id,),
-        ).fetchone()
+        row = conn.execute(f"SELECT {_COLUNAS_USUARIO} FROM usuarios WHERE id = ? AND ativo = 1", (usuario_id,)).fetchone()
         if row is None and session.get("usuario_nome"):
             # a sincronização trocou o registro deste nome pelo da pasta: continua logado pelo nome
-            row = conn.execute(
-                "SELECT id, nome, pode_cadastrar_usuarios, deve_trocar_senha FROM usuarios WHERE nome = ? COLLATE NOCASE AND ativo = 1",
-                (session["usuario_nome"],),
-            ).fetchone()
+            row = conn.execute(f"SELECT {_COLUNAS_USUARIO} FROM usuarios WHERE nome = ? COLLATE NOCASE AND ativo = 1",
+                               (session["usuario_nome"],)).fetchone()
             if row is not None:
                 session["usuario_id"] = row["id"]
     finally:
@@ -58,6 +64,20 @@ def login_required(view):
         return view(*args, **kwargs)
 
     return wrapped
+
+
+def exige_permissao(permissao: str):
+    """Como login_required, mas também exige a função (o menu esconde; isto bloqueia pelo endereço)."""
+    def decorador(view):
+        @wraps(view)
+        @login_required
+        def wrapped(*args, **kwargs):
+            if not tem_permissao(usuario_atual(), permissao):
+                flash(f"Você não tem permissão para isso ({NOMES_PERMISSOES[permissao]}). Fale com quem gerencia os usuários.", "warning")
+                return redirect(url_for("analise.index"))
+            return view(*args, **kwargs)
+        return wrapped
+    return decorador
 
 
 def api_auth_required(view):

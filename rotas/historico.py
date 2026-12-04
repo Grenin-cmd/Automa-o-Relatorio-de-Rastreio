@@ -8,7 +8,7 @@ from flask import request
 
 from mensagem_saidas.regras import montar_texto
 from mensagem_saidas.supervisores import montar_texto_supervisores
-from rotas.comum import login_required
+from rotas.comum import exige_permissao, login_required
 
 bp = Blueprint("historico", __name__)
 
@@ -30,7 +30,7 @@ def lista():
 
 
 @bp.route("/historico/aprendizado", methods=["POST"])
-@login_required
+@exige_permissao("cadastros")
 def aprendizado():
     from banco import CATEGORIA_MENSAGEM, adicionar_regra, ignorar_sugestao
     chave = request.form.get("chave", "")

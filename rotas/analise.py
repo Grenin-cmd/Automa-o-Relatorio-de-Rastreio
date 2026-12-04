@@ -176,6 +176,10 @@ def index():
     if request.method == "POST":
         arquivo_pois = request.files.get("arquivo_pois")
         if request.form.get("action") == "import_pois" or (arquivo_pois and arquivo_pois.filename):
+            from rotas.comum import tem_permissao
+            if not tem_permissao(usuario_atual(), "cadastros"):
+                flash("Você não tem permissão para importar POIs (Editar cadastros).", "warning")
+                return redirect(url_for("analise.index"))
             if not arquivo_pois or not arquivo_pois.filename:
                 flash("Selecione um arquivo CSV ou Excel de POIs para importar.", "warning")
             else:

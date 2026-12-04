@@ -9,9 +9,17 @@
     <div class="cartao-corpo" style="display:flex; align-items:center; gap:14px">
       <span class="avatar" style="width:52px; height:52px; font-size:20px; background:var(--accent); flex-basis:52px">{{ usuario_atual.nome[:1]|upper }}</span>
       <div><div style="font-weight:700; font-size:16px">{{ usuario_atual.nome }}</div>
-        <div class="dica">{{ 'Pode cadastrar usuários' if usuario_atual.pode_cadastrar_usuarios else 'Usuário padrão' }}</div></div>
+        <div class="dica">{% set fs = [] %}{% if usuario_atual.pode_editar_cadastros %}{% set _ = fs.append('edita cadastros') %}{% endif %}{% if usuario_atual.pode_configurar %}{% set _ = fs.append('configura o sistema') %}{% endif %}{% if usuario_atual.pode_cadastrar_usuarios %}{% set _ = fs.append('gerencia usuários') %}{% endif %}{{ ('Pode: ' ~ fs|join(', ')) if fs else 'Usuário padrão: análise, mensagens, Histórico e Dashboard' }}</div></div>
     </div>
   </section>
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Aparência</h2><p>Vale só para você, em qualquer computador.</p></div></div>
+    <form class="cartao-corpo" method="post" action="/perfil/tema" style="display:flex; flex-wrap:wrap; gap:8px">{{ csrf_input() }}
+      {% for valor, rotulo in [('claro', 'Claro'), ('escuro', 'Escuro'), ('automatico', 'Igual ao Windows')] %}
+      <button class="btn {{ 'btn-primario' if (usuario_atual.tema or 'claro') == valor }}" type="submit" name="tema" value="{{ valor }}">{{ rotulo }}</button>{% endfor %}
+    </form>
+  </section>
+  {% if obrigatoria or pode_trocar %}
   <section class="cartao">
     <div class="cartao-topo"><div><h2>Trocar senha</h2><p>Mínimo de 8 caracteres.</p></div></div>
     <form class="cartao-corpo" method="post" action="/trocar_senha" style="display:flex; flex-direction:column; gap:12px">{{ csrf_input() }}
@@ -21,5 +29,11 @@
       <button class="btn btn-primario" type="submit">Salvar nova senha</button>
     </form>
   </section>
+  {% else %}
+  <section class="cartao">
+    <div class="cartao-topo"><div><h2>Senha</h2></div></div>
+    <div class="cartao-corpo"><p class="dica" style="margin:0">Por segurança, a troca de senha é feita por quem gerencia os usuários. Se precisar de uma nova senha, peça a essa pessoa: ela gera uma senha provisória e você escolhe a sua no próximo acesso.</p></div>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

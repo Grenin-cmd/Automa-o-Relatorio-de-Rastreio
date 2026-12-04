@@ -9,7 +9,7 @@ import seguranca
 
 bp = Blueprint("auth", __name__)
 from banco import SENHA_PADRAO_LEGADA, get_connection, remover_arquivo_senha_inicial
-from rotas.comum import LIMITADOR_LOGIN, cleanup_cached_file, login_required, usuario_atual
+from rotas.comum import LIMITADOR_LOGIN, cleanup_cached_file, login_required, tem_permissao, usuario_atual
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -69,6 +69,9 @@ def trocar_senha():
     usuario = usuario_atual()
     assert usuario is not None
     obrigatoria = bool(usuario.get("deve_trocar_senha"))
+    if not obrigatoria and not tem_permissao(usuario, "usuarios"):
+        flash("A troca de senha é feita por quem gerencia os usuários. Peça uma nova senha provisória a essa pessoa.", "warning")
+        return redirect(url_for("auth.perfil"))
 
     if request.method == "POST":
         senha_atual = request.form.get("senha_atual", "")
@@ -104,10 +107,27 @@ def trocar_senha():
         if not obrigatoria:
             return redirect(url_for("auth.perfil"))
 
-    return render_template("perfil.html", obrigatoria=obrigatoria)
+    return render_template("perfil.html", obrigatoria=obrigatoria, pode_trocar=tem_permissao(usuario, "usuarios"))
 
 
 @bp.route("/perfil")
 @login_required
 def perfil():
-    return render_template("perfil.html", obrigatoria=False)
+    return render_template("perfil.html", obrigatoria=False, pode_trocar=tem_permissao(usuario_atual(), "usuarios"))
+
+
+@bp.route("/perfil/tema", methods=["POST"])
+@login_required
+def tema():
+    escolha = request.form.get("tema", "claro")
+    if escolha not in ("claro", "escuro", "automatico"):
+        escolha = "claro"
+    usuario = usuario_atual()
+    conn = get_connection()
+    try:
+        conn.execute("UPDATE usuarios SET tema = ? WHERE id = ?", (escolha, usuario["id"]))
+        conn.commit()
+    finally:
+        conn.close()
+    flash("Aparência atualizada.", "success")
+    return redirect(url_for("auth.perfil"))

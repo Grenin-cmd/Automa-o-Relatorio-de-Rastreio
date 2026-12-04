@@ -19,7 +19,7 @@
     <div class="cartao-topo"><div><h2>Situação</h2><p>Sincroniza ao abrir o sistema, depois de cada cadastro e a cada 5 minutos.</p></div>
       {% if sinc.pasta %}<form method="post" action="/sincronizacao">{{ csrf_input() }}<input type="hidden" name="acao" value="sincronizar"><button class="btn" type="submit">Sincronizar agora</button></form>{% endif %}</div>
     <div class="cartao-corpo" style="display:flex; flex-direction:column; gap:10px; font-size:14px">
-      {% if sinc.erro %}<div class="aviso" style="border-color:#fde68a; background:#fffbeb; color:#92400e">{{ sinc.erro }}. O sistema continua funcionando com os cadastros deste computador.</div>{% endif %}
+      {% if sinc.erro %}<div class="aviso" style="background:var(--warn-soft); color:var(--warn)">{{ sinc.erro }}. O sistema continua funcionando com os cadastros deste computador.</div>{% endif %}
       {% set r = sinc.resultado %}
       {% if r %}
       <div><strong>{{ r.registros }}</strong> cadastros em comum

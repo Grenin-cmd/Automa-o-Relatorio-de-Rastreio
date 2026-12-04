@@ -94,6 +94,13 @@ def init_db() -> None:
         colunas_usuarios = {row[1] for row in conn.execute("PRAGMA table_info(usuarios)").fetchall()}
         if "deve_trocar_senha" not in colunas_usuarios:
             conn.execute("ALTER TABLE usuarios ADD COLUMN deve_trocar_senha INTEGER NOT NULL DEFAULT 0")
+        # Permissões por função (quem já gerenciava usuários ganha todas; os demais começam sem)
+        for coluna in ("pode_editar_cadastros", "pode_configurar"):
+            if coluna not in colunas_usuarios:
+                conn.execute(f"ALTER TABLE usuarios ADD COLUMN {coluna} INTEGER NOT NULL DEFAULT 0")
+                conn.execute(f"UPDATE usuarios SET {coluna} = 1 WHERE pode_cadastrar_usuarios = 1")
+        if "tema" not in colunas_usuarios:
+            conn.execute("ALTER TABLE usuarios ADD COLUMN tema TEXT NOT NULL DEFAULT 'claro'")
 
         criar_admin_inicial_se_necessario(conn)
         forcar_troca_de_senha_padrao_legada(conn)
@@ -143,7 +150,8 @@ def criar_admin_inicial_se_necessario(conn: sqlite3.Connection) -> None:
         senha = seguranca.gerar_senha_temporaria()
 
     conn.execute(
-        "INSERT INTO usuarios (id, nome, senha_hash, pode_cadastrar_usuarios, deve_trocar_senha) VALUES (?, ?, ?, 1, 1)",
+        "INSERT INTO usuarios (id, nome, senha_hash, pode_cadastrar_usuarios, pode_editar_cadastros, pode_configurar, deve_trocar_senha)"
+        " VALUES (?, ?, ?, 1, 1, 1, 1)",
         (uuid.uuid4().hex, nome, generate_password_hash(senha)),
     )
 

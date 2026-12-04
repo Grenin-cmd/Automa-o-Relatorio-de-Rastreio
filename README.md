@@ -149,6 +149,25 @@ dois, fica a deste computador. Sem a pasta (rede fora), o sistema segue normal e
 - Usuário com o mesmo nome nos dois computadores (ex.: o `admin` criado em cada um) vira um só: fica o que já
   estava na pasta. Ao entrar com um usuário criado em outro computador, o login busca na pasta na hora.
 
+## Usuários, permissões e aparência
+
+Em **Usuários** (só para quem gerencia usuários), cada pessoa recebe as funções que pode usar; todos usam a
+Análise, as mensagens, o Histórico e o Dashboard:
+
+- **Editar cadastros:** Base de POIs (importar/excluir), Supervisores, Lista de locais, correções aprendidas.
+- **Configurar o sistema:** Sincronização, backup e erros.log.
+- **Gerenciar usuários:** criar, excluir, permissões, redefinir senhas e trocar a própria senha.
+
+Quem não tem a função não vê o item no menu e o sistema bloqueia a ação mesmo pelo endereço. A senha nova é
+provisória e a pessoa escolhe a sua no primeiro acesso; depois disso, só quem gerencia usuários troca senhas
+(para os outros, "Redefinir senha" gera uma nova provisória). Usuários antigos que gerenciavam usuários ficam
+com todas as funções; os demais começam sem cadastros/configuração.
+
+**Aparência** (Meu perfil): Claro, Escuro ou Igual ao Windows, por pessoa.
+
+**Backup na pasta do setor:** com a sincronização configurada, o backup diário também é copiado para
+`<pasta do setor>\backups\<nome do computador>\` (30 mais recentes).
+
 ## Esqueci a senha
 
 No computador onde o sistema roda:

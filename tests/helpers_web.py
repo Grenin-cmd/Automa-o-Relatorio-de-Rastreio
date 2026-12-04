@@ -17,8 +17,9 @@ def token(client, pagina="/login"):
 def cliente_logado(admin=True):
     nome = f"u{uuid.uuid4().hex[:8]}"
     conn = banco.get_connection()
-    conn.execute("INSERT INTO usuarios (id, nome, senha_hash, pode_cadastrar_usuarios, deve_trocar_senha) VALUES (?, ?, ?, ?, 0)",
-                 (uuid.uuid4().hex, nome, generate_password_hash("senhaforte1"), 1 if admin else 0))
+    conn.execute("INSERT INTO usuarios (id, nome, senha_hash, pode_cadastrar_usuarios, pode_editar_cadastros, pode_configurar,"
+                 " deve_trocar_senha) VALUES (?, ?, ?, ?, ?, ?, 0)",
+                 (uuid.uuid4().hex, nome, generate_password_hash("senhaforte1"), *([1 if admin else 0] * 3)))
     conn.commit()
     conn.close()
     c = app.app.test_client()
