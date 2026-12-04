@@ -96,20 +96,33 @@ def metricas_por_dia(df: pd.DataFrame, locais, tipo: str) -> dict:
 
 
 def metricas_da_planilha(df: pd.DataFrame, locais, tipo: str) -> list[dict]:
-    """Números de um dia por placa (guardados para a visão Semana)."""
+    """Números de um dia por placa (guardados para a Semana e o relatório semanal)."""
     from mensagem_saidas.paradas import detectar_paradas
     linhas = []
     for l in painel_frota(df):
         regs = df[df["placa"] == l["placa"]]
         paradas = detectar_paradas(regs, locais)
         saida = paradas[0].saida if paradas and paradas[0].saida is not None else None
-        excesso_min = sum((e.get("duracao_s") or 0) for e in painel_placa(df, l["placa"], com_conducao=False)["eventos"]
-                          if e["tipo"] == "excesso") / 60
+        painel = painel_placa(df, l["placa"], com_conducao=False)
+        excessos = [e for e in painel["eventos"] if e["tipo"] == "excesso"]
+        maior = max(excessos, key=lambda e: (e["velocidade"] or 0, e["duracao_s"] or 0)) if excessos else None
+        sem_poi = [p for p in paradas if p.local is None and not p.poi_ss and p.duracao_min >= 10]
         a = l["atencao"]
-        linhas.append({"placa": l["placa"], "tipo": tipo, "pico": float(l["vel_max"] or 0), "excesso_min": round(excesso_min, 1),
-                       "faixas": int(l["n_amarela"] + l["n_vermelha"]), "km": l["km"], "mov_min": round(l["mov_min"] or 0),
-                       "atencao": a.valor, "nivel": a.nivel, "motivo": (a.motivos or [""])[0],
-                       "saida": saida.isoformat(timespec="minutes") if saida is not None else None})
+        linhas.append({
+            "placa": l["placa"], "tipo": tipo, "pico": float(l["vel_max"] or 0),
+            "excesso_min": round(sum((e["duracao_s"] or 0) for e in excessos) / 60, 1), "episodios": len(excessos),
+            "faixas": int(l["n_amarela"] + l["n_vermelha"]), "km": l["km"], "mov_min": round(l["mov_min"] or 0),
+            "atencao": a.valor, "nivel": a.nivel, "motivo": (a.motivos or [""])[0], "limite": painel["limite"],
+            "saida": saida.isoformat(timespec="minutes") if saida is not None else None,
+            "maior_excesso": {"pico": round(maior["velocidade"] or 0), "hora": maior["hora"].strftime("%Y-%m-%dT%H:%M"),
+                              "duracao_min": round((maior["duracao_s"] or 0) / 60, 1), "local": maior["local"],
+                              "link": maior["link"]} if maior else None,
+            "sem_poi": len(sem_poi),
+            "paradas_sem_poi": [{"chegada": p.chegada.strftime("%Y-%m-%dT%H:%M"), "duracao_min": round(p.duracao_min),
+                                 "local": (p.endereco or f"{p.cidade} {p.uf}").strip(),
+                                 "link": f"https://www.google.com/maps/search/?api=1&query={p.lat},{p.lon}" if p.lat is not None else ""}
+                                for p in sem_poi][:10],
+        })
     return linhas
 
 
@@ -165,3 +178,57 @@ def resumo_semana(metricas: list[dict], dias: int = 7) -> dict:
     lider = max(linhas, key=lambda l: l["excesso_min"]) if linhas and max(l["excesso_min"] for l in linhas) > 0 else None
     return {"datas": datas, "placas": linhas, "fora_do_costume": sorted(fora, key=lambda f: -abs(f["diferenca_min"])),
             "total_excesso_min": sum(l["excesso_min"] for l in linhas), "lider_excesso": lider}
+
+
+def resumo_relatorio(metricas: list[dict], vinculados: set[str] | None = None) -> dict:
+    """Números da semana para o relatório do gestor. `vinculados`: placas dos carros dos supervisores."""
+    vinculados = vinculados or set()
+    from collections import defaultdict as _dd
+    por_placa = _dd(list)
+    for m in metricas:
+        por_placa[m["placa"]].append(m)
+    placas = []
+    for placa, dias in por_placa.items():
+        maior = max((d["maior_excesso"] for d in dias if d.get("maior_excesso")), key=lambda e: (e["pico"], e["duracao_min"]), default=None)
+        placas.append({
+            "placa": placa, "dias": len(dias),
+            "tipo": "supervisores" if (placa in vinculados or any(d.get("tipo") == "supervisores" for d in dias)
+                                       or max((d.get("limite") or 95) for d in dias) >= 110) else "carretas", "km": round(sum(d["km"] or 0 for d in dias)),
+            "horas": round(sum(d["mov_min"] or 0 for d in dias) / 60, 1),
+            "episodios": sum(d.get("episodios") or 0 for d in dias), "excesso_min": round(sum(d["excesso_min"] or 0 for d in dias)),
+            "pico": max((d["pico"] or 0) for d in dias), "limite": max((d.get("limite") or 95) for d in dias),
+            "faixas": sum(d["faixas"] or 0 for d in dias), "sem_poi": sum(d.get("sem_poi") or 0 for d in dias),
+            "atencao_media": round(100 * sum(d["atencao"] or 0 for d in dias) / len(dias)),
+            "dias_alta": sum(1 for d in dias if d["nivel"] in ("alta", "crítica")), "maior": maior,
+        })
+    placas.sort(key=lambda p: (-p["atencao_media"], -p["excesso_min"]))
+    excessos = sorted(({**d["maior_excesso"], "placa": d["placa"], "limite": d.get("limite") or 95}
+                       for d in metricas if d.get("maior_excesso")), key=lambda e: (-e["pico"], -e["duracao_min"]))[:10]
+    paradas = sorted(({**p, "placa": d["placa"]} for d in metricas for p in (d.get("paradas_sem_poi") or [])),
+                     key=lambda p: -p["duracao_min"])[:12]
+    # saídas fora do costume em TODOS os dias da semana (cada dia comparado com os anteriores da placa)
+    fora = []
+    for placa, dias in por_placa.items():
+        anteriores = []
+        for d in sorted(dias, key=lambda x: x["data"]):
+            m = _minutos_saida(d.get("saida"), d["data"])
+            if m is None:
+                continue
+            if len(anteriores) >= 2:
+                mediana = sorted(anteriores)[len(anteriores) // 2]
+                if abs(m - mediana) >= 60:
+                    fora.append({"placa": placa, "data": d["data"], "saida": _hhmm(m), "costume": _hhmm(mediana), "diferenca_min": m - mediana})
+            anteriores.append(m)
+    totais = {"veiculos": len(placas), "km": sum(p["km"] for p in placas), "horas": round(sum(p["horas"] for p in placas)),
+              "episodios": sum(p["episodios"] for p in placas), "excesso_min": sum(p["excesso_min"] for p in placas),
+              "sem_poi": sum(p["sem_poi"] for p in placas),
+              "pico": max(placas, key=lambda p: p["pico"]) if placas else None,
+              "dias": len({m["data"] for m in metricas})}
+    grupos = []
+    for tipo, nome in (("carretas", "Carretas"), ("supervisores", "Carros dos supervisores")):
+        lista = [p for p in placas if p["tipo"] == tipo]
+        if lista:
+            grupos.append({"nome": nome, "placas": lista, "km": sum(p["km"] for p in lista), "episodios": sum(p["episodios"] for p in lista),
+                           "excesso_min": sum(p["excesso_min"] for p in lista)})
+    return {"placas": placas, "grupos": grupos, "excessos": excessos, "paradas": paradas,
+            "fora": sorted(fora, key=lambda f: f["data"]), "totais": totais}

@@ -108,3 +108,15 @@ def test_planilha_de_varios_dias_vira_um_registro_por_dia():
     assert len(dias) == 2
     um, dois = (next(m for m in d if m["placa"] == "PLA-0A02") for d in dias.values())
     assert um["km"] == dois["km"] and um["excesso_min"] == dois["excesso_min"]   # cada dia com os seus números, não somados
+
+
+def test_relatorio_separa_carretas_e_supervisores():
+    from dashboard import resumo_relatorio
+    base = {"pico": 100.0, "excesso_min": 2, "faixas": 0, "km": 50.0, "mov_min": 60, "atencao": 0.3, "nivel": "baixa",
+            "motivo": "", "saida": None, "episodios": 1, "maior_excesso": None, "sem_poi": 0, "paradas_sem_poi": None}
+    metricas = [{**base, "data": "2026-12-01", "placa": "CAR-1A11", "tipo": "carretas", "limite": 95},
+                {**base, "data": "2026-12-01", "placa": "SUP-1A11", "tipo": "carretas", "limite": 95},
+                {**base, "data": "2026-12-01", "placa": "SUP-2A22", "tipo": "carretas", "limite": 110}]
+    r = resumo_relatorio(metricas, vinculados={"SUP-1A11"})
+    grupos = {g["nome"]: [p["placa"] for p in g["placas"]] for g in r["grupos"]}
+    assert grupos == {"Carretas": ["CAR-1A11"], "Carros dos supervisores": ["SUP-1A11", "SUP-2A22"]}
