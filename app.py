@@ -38,7 +38,7 @@ from rotas import dashboard as rotas_dashboard
 from rotas import mensagem as rotas_mensagem
 from rotas.comum import VEICULOS_SERVICE, usuario_atual
 
-app = Flask(__name__, template_folder=config.template_folder())
+app = Flask(__name__, template_folder=config.template_folder(), static_folder=config.static_folder())
 app.secret_key = seguranca.carregar_secret_key(config.data_dir())
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,

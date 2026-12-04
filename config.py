@@ -30,6 +30,12 @@ if os.environ.get("RASTREIO_DATA_DIR") is None and getattr(sys, "frozen", False)
         "AnaliseFrotas", ".env"), override=False)
 
 
+def static_folder() -> str:
+    if getattr(sys, "frozen", False):
+        return os.path.join(sys._MEIPASS, "static")  # type: ignore[attr-defined]
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+
+
 def template_folder() -> str:
     if getattr(sys, "frozen", False):
         return os.path.join(sys._MEIPASS, "templates")  # type: ignore[attr-defined]

@@ -83,6 +83,18 @@
   .porque { margin: 0 0 10px; font-size: 13px; }
   .porque summary { cursor: pointer; color: var(--accent-2); font-weight: 600; }
   .porque ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-3); display: grid; gap: 3px; }
+  .mapa-dia { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+  @media (max-width: 1100px) { .mapa-dia { grid-template-columns: 1fr; } }
+  .mapa-area { height: 620px; border-radius: 0 0 18px 18px; }
+  .filtros-mapa { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .filtros-mapa select { width: auto; min-width: 150px; }
+  .lista-paradas { display: flex; flex-direction: column; gap: 6px; max-height: 620px; overflow: auto; padding: 12px; }
+  .item-parada { display: grid; gap: 2px; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+  .item-parada:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+  .item-parada.sem-poi { border-color: #fecaca; background: #fef2f2; }
+  .item-parada .placa { justify-self: start; padding-left: 8px; }
+  .item-parada .onde { font-weight: 600; }
+  .pop { font: 13px/1.5 'Plus Jakarta Sans', sans-serif; }
 </style>
 {% endblock %}
 {% block conteudo %}
@@ -130,9 +142,9 @@
     {% if resultado %}<a href="/?aba=painel" class="{{ 'ativa' if aba == 'painel' }}">Painel da viagem</a>{% endif %}
     <a href="/?aba=relatorio{{ q }}" class="{{ 'ativa' if aba == 'relatorio' }}">Relatório por placa</a>
     <a href="/?aba=linha{{ q }}" class="{{ 'ativa' if aba == 'linha' }}">Linha do tempo</a>
-    <a href="/?aba=paradas{{ q }}" class="{{ 'ativa' if aba == 'paradas' }}">Paradas sem POI</a>
+    <a href="/?aba=mapa{{ q }}" class="{{ 'ativa' if aba == 'mapa' }}">Mapa do dia</a>
   </nav>
-  {% if aba in ('relatorio', 'linha', 'paradas') or (aba == 'supervisores' and not sup) %}
+  {% if aba in ('relatorio', 'linha') or (aba == 'mapa' and not mapa) or (aba == 'supervisores' and not sup) %}
   <form class="filtros" method="get" action="/">
     <input type="hidden" name="aba" value="{{ aba }}">
     {% if aba not in ('paradas', 'supervisores') %}<label>Placa<select name="placa">{% for p in placas %}<option value="{{ p }}" {{ 'selected' if p == placa_escolhida }}>{{ p }}</option>{% endfor %}</select></label>{% endif %}
@@ -487,7 +499,99 @@
   </div>
 </section>
 
-{% elif aba == 'paradas' %}
+{% elif aba == 'mapa' and mapa %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+<div class="mapa-dia">
+  <section class="cartao mapa-cartao">
+    <div class="cartao-topo"><div><h2>Mapa do dia</h2><p>Trajeto de cada placa, paradas e trechos com excesso. Clique num ponto para ver os detalhes.</p></div>
+      <div class="filtros-mapa">
+        <label class="sr-only" for="mapa-placa">Placa</label>
+        <select id="mapa-placa"><option value="">Todas as placas</option>{% for p in mapa.placas %}<option value="{{ p.placa }}">{{ p.placa }}</option>{% endfor %}</select>
+        <div class="chips" role="group" aria-label="Mostrar no mapa">
+          <button type="button" class="chip-filtro ativo" data-camada="trajeto"><i style="background:linear-gradient(90deg,#7c3aed,#0ea5e9,#16a34a)"></i>Trajeto</button>
+          <button type="button" class="chip-filtro ativo" data-camada="sempoi"><i style="background:#dc2626"></i>Sem POI</button>
+          <button type="button" class="chip-filtro ativo" data-camada="poi"><i style="background:#94a3b8"></i>Paradas em POI (cor da placa)</button>
+          <button type="button" class="chip-filtro ativo" data-camada="excesso"><i style="background:#d97706"></i>Excesso</button>
+        </div></div></div>
+    <div id="mapa" class="mapa-area" role="region" aria-label="Mapa"></div>
+  </section>
+  <section class="cartao lista-cartao">
+    <div class="cartao-topo"><div><h2>Paradas</h2></div>
+      <div class="subabas" role="tablist" style="padding:3px"><button type="button" role="tab" data-lista="sempoi" aria-selected="true">Sem POI <span class="cont" id="cont-sempoi">0</span></button><button type="button" role="tab" data-lista="todas" aria-selected="false">Todas <span class="cont" id="cont-todas">0</span></button></div></div>
+    <div class="cartao-corpo lista-paradas" id="lista-paradas" aria-live="polite"></div>
+  </section>
+</div>
+<script>window.dadosMapa = {{ mapa|tojson }};</script>
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script>
+(function () {
+  const d = window.dadosMapa; if (!d || !window.L) { const m = document.getElementById('mapa'); if (m) m.innerHTML = '<p class="vazio" style="padding:20px">Não foi possível carregar o mapa (sem internet?).</p>'; return; }
+  const mapa = L.map('mapa', { preferCanvas: true });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa);
+  const camadas = { trajeto: L.layerGroup(), sempoi: L.layerGroup(), poi: L.layerGroup(), excesso: L.layerGroup() };
+  const porPlaca = {}; const marcadores = [];
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function dur(m) { return m >= 60 ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : m + ' min'; }
+  function popup(pl, p) {
+    return `<div class="pop"><strong>${esc(pl.placa)}</strong> · ${esc(p.nome)}<br>${esc(p.chegada)}${p.saida ? '–' + esc(p.saida) : ' (ainda lá)'} · ${dur(p.duracao_min)}`
+      + `<br><span class="dica">${esc(p.endereco || p.cidade)}</span><br>Motivo provável: ${esc(p.motivo)} · ${esc(p.habito)}`
+      + `<br><a href="${p.maps}" target="_blank" rel="noopener">Google Maps</a> · <a href="${p.streetview}" target="_blank" rel="noopener">Street View</a> · <a href="${pl.painel}">Painel da placa</a></div>`;
+  }
+  const limites = [];
+  d.placas.forEach(pl => {
+    const grupo = { placa: pl.placa, itens: [] };
+    const linha = L.polyline(pl.trajeto, { color: pl.cor, weight: 3, opacity: .75 }); linha.bindTooltip(pl.placa, { sticky: true });
+    grupo.itens.push([camadas.trajeto, linha]); pl.trajeto.forEach(c => limites.push(c));
+    pl.excessos.forEach(e => {
+      const m = L.circleMarker([e.lat, e.lon], { radius: 3, color: '#d97706', fillColor: '#f59e0b', fillOpacity: .9, weight: 1 });
+      m.bindPopup(`<div class="pop"><strong>${esc(pl.placa)}</strong> · excesso ${e.velocidade} km/h<br>${esc(e.hora)} · ${esc(e.local)}</div>`);
+      grupo.itens.push([camadas.excesso, m]);
+    });
+    pl.paradas.forEach(p => {
+      const raio = Math.max(6, Math.min(16, 5 + Math.sqrt(p.duracao_min)));
+      const m = L.circleMarker([p.lat, p.lon], p.sem_poi
+        ? { radius: raio, color: '#991b1b', fillColor: '#dc2626', fillOpacity: .85, weight: 2 }
+        : { radius: raio - 2, color: '#fff', fillColor: pl.cor, fillOpacity: .9, weight: 2 });
+      m.bindPopup(popup(pl, p)); grupo.itens.push([p.sem_poi ? camadas.sempoi : camadas.poi, m]);
+      marcadores.push({ m, p, pl });
+    });
+    porPlaca[pl.placa] = grupo;
+  });
+  Object.values(camadas).forEach(c => c.addTo(mapa));
+  if (limites.length) mapa.fitBounds(limites, { padding: [20, 20] }); else mapa.setView([-19.9, -44.0], 7);
+  const lista = document.getElementById('lista-paradas'); let modo = 'sempoi';
+  function placaSel() { return document.getElementById('mapa-placa').value; }
+  function desenhar() {
+    const sel = placaSel(); const ativos = new Set([...document.querySelectorAll('.filtros-mapa .chip-filtro.ativo')].map(b => b.dataset.camada));
+    Object.values(camadas).forEach(c => c.clearLayers());
+    Object.values(porPlaca).forEach(g => { if (!sel || g.placa === sel) g.itens.forEach(([c, m]) => c.addLayer(m)); });
+    Object.entries(camadas).forEach(([k, c]) => { if (ativos.has(k)) { if (!mapa.hasLayer(c)) c.addTo(mapa); } else mapa.removeLayer(c); });
+    const itens = marcadores.filter(x => (!sel || x.pl.placa === sel)).sort((a, b) => a.p.t.localeCompare(b.p.t));
+    const sem = itens.filter(x => x.p.sem_poi);
+    document.getElementById('cont-sempoi').textContent = sem.length; document.getElementById('cont-todas').textContent = itens.length;
+    const mostrar = modo === 'sempoi' ? sem : itens;
+    lista.innerHTML = mostrar.length ? '' : `<p class="vazio">${modo === 'sempoi' ? 'Nenhuma parada de 10 min ou mais fora de POI' + (sel ? ' para esta placa' : '') + '.' : 'Nenhuma parada.'}</p>`;
+    mostrar.forEach(x => {
+      const el = document.createElement('button'); el.type = 'button'; el.className = 'item-parada' + (x.p.sem_poi ? ' sem-poi' : '');
+      el.innerHTML = `<span class="placa" style="border-left:4px solid ${x.pl.cor}">${esc(x.pl.placa)}</span><span class="hora">${esc(x.p.chegada)}${x.p.saida ? '–' + esc(x.p.saida) : ''} · <strong>${dur(x.p.duracao_min)}</strong></span>`
+        + `<span class="onde">${esc(x.p.sem_poi ? (x.p.endereco || x.p.cidade) : x.p.nome)}</span><span class="dica">${esc(x.p.motivo)} · ${esc(x.p.habito)}</span>`;
+      el.addEventListener('click', () => { mapa.setView(x.m.getLatLng(), 16); x.m.openPopup(); });
+      lista.appendChild(el);
+    });
+  }
+  document.getElementById('mapa-placa').addEventListener('change', () => {
+    desenhar(); const sel = placaSel(); const pl = d.placas.find(p => p.placa === sel);
+    if (pl && pl.trajeto.length) mapa.fitBounds(pl.trajeto, { padding: [20, 20] }); else if (limites.length) mapa.fitBounds(limites, { padding: [20, 20] });
+  });
+  document.querySelectorAll('.filtros-mapa .chip-filtro').forEach(b => b.addEventListener('click', () => { b.classList.toggle('ativo'); desenhar(); }));
+  document.querySelectorAll('[data-lista]').forEach(b => b.addEventListener('click', () => {
+    modo = b.dataset.lista; document.querySelectorAll('[data-lista]').forEach(x => x.setAttribute('aria-selected', String(x === b))); desenhar();
+  }));
+  desenhar();
+})();
+</script>
+{% elif aba == 'mapa' %}
+<div class="aviso" style="margin-bottom:12px">O mapa precisa da planilha <strong>Relatório histórico completo</strong> da SS (com latitude e longitude). Abaixo, a lista de paradas fora de POI.</div>
 <section class="cartao">
   <div class="cartao-topo"><div><h2>Paradas sem POI</h2><p>Paradas de 10 min ou mais longe de qualquer POI cadastrado (raio {{ raio|int }} m).</p></div></div>
   <div class="cartao-corpo tabela-box">

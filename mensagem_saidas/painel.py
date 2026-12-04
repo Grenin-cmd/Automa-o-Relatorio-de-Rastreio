@@ -72,7 +72,8 @@ def _eventos(regs: pd.DataFrame) -> list[dict]:
     for r in regs.to_dict("records"):
         tipo = tipo_evento(r.get("evento"))
         base = {"hora": r["data_hora"], "velocidade": r.get("velocidade_kmh"), "local": _local(r),
-                "link": link_mapa(r.get("lat"), r.get("lon"), r.get("endereco", "")), "descricao": r.get("evento", "")}
+                "link": link_mapa(r.get("lat"), r.get("lon"), r.get("endereco", "")), "descricao": r.get("evento", ""),
+                "lat": r.get("lat"), "lon": r.get("lon")}
         if aberto is not None:
             aberto["velocidade"] = max(aberto["velocidade"] or 0, r.get("velocidade_kmh") or 0)
         if tipo == "excesso_inicio":

@@ -27,7 +27,7 @@ from rotas.comum import agente_ia, cleanup_cached_file, login_required, usuario_
 from utils import resolver_coluna
 
 
-ABAS = ("mensagem", "supervisores", "painel", "relatorio", "linha", "paradas")
+ABAS = ("mensagem", "supervisores", "painel", "relatorio", "linha", "paradas", "mapa")
 _MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 
 
@@ -238,6 +238,8 @@ def index():
     aba = request.args.get("aba") or ("mensagem" if resultado else "relatorio")
     if aba == "resumo":  # endereço antigo
         aba = "supervisores"
+    if aba == "paradas":  # Paradas sem POI virou o Mapa do dia (com a lista ao lado)
+        aba = "mapa"
     if aba not in ABAS or (aba in ("mensagem", "painel") and not resultado):
         aba = "relatorio"
     try:
@@ -297,8 +299,20 @@ def index():
             contexto["relatorio"] = agente_ia.refinar_relatorio(bruto, regras_do_relatorio()) if agente_ia else bruto
         elif aba == "linha" and placa:
             contexto["eventos"] = gerar_timeline_viagem(df_full, placa, _pois_ajustados(raio), 110.0, raio)
-        elif aba == "paradas":
-            contexto["paradas"] = find_suspicious_stops(df_full, raio, None, _pois_ajustados(raio))
+        elif aba == "mapa":
+            mapa = None
+            try:
+                from mensagem_saidas.mapa import dados_mapa, tem_coordenadas
+                df_ss = ler_exportacao_ss(caminho)
+                if tem_coordenadas(df_ss):
+                    hoje = df_ss["data_hora"].max().date()
+                    mapa = dados_mapa(df_ss, unidades.locais_atuais()[0],
+                                      {p: habitos_da_placa(p) for p in df_ss["placa"].unique()}, hoje)
+            except FormatoSSDesconhecido:
+                mapa = None
+            contexto["mapa"] = mapa
+            if mapa is None:   # planilha sem coordenadas (ou de outro fornecedor): lista antiga
+                contexto["paradas"] = find_suspicious_stops(df_full, raio, None, _pois_ajustados(raio))
     except Exception as erro:
         flash(f"Erro ao gerar a análise: {erro}", "danger")
 

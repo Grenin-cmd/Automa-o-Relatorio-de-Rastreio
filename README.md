@@ -78,6 +78,15 @@ GPS sem atualizar) e dados do sistema (backup, usuários, supervisores, POIs).
 **Analisar outra planilha** troca só a planilha do dashboard (a mensagem do dia não muda).
 **Exportar PDF** abre a impressão do navegador ("Salvar como PDF"), numa página A4.
 
+## Mapa do dia
+
+Aba da Análise de rastreio (substitui a antiga lista "Paradas sem POI"), com o **Relatório histórico completo**
+da SS (que tem latitude e longitude): trajeto de cada placa, paradas (tamanho pela duração; **sem POI** em
+vermelho), trechos com excesso; filtro por placa e por camada. Ao lado, a lista **Sem POI** (paradas de 10 min ou
+mais fora de POI e da lista de locais) e **Todas**; clicar num item leva o mapa até o ponto, com Google Maps,
+Street View e o painel da placa. O fundo do mapa vem do OpenStreetMap (precisa de internet); a biblioteca do mapa
+(Leaflet) vai junto com o sistema. Planilha sem coordenadas mostra a lista antiga.
+
 ## Painel da viagem
 
 Aba da Análise de rastreio (planilhas da SS): por frota e por placa — velocidade máxima com mapa,
