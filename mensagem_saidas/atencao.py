@@ -76,8 +76,10 @@ def gravidades(pico: float, excesso_min: float, faixas_h: float, motor_min: floa
             for nome, sistema in _FATORES.items()}
 
 
-def avaliar(pico: float, excesso_min: float, faixas_h: float, motor_min: float, episodios: int = 0) -> Atencao:
-    g = gravidades(pico, excesso_min, faixas_h, motor_min)
+def avaliar(pico: float, excesso_min: float, faixas_h: float, motor_min: float, episodios: int = 0,
+            limite: float = 95) -> Atencao:
+    """`limite`: 95 (carretas) ou 110 (carros dos supervisores). As faixas do pico são relativas ao limite."""
+    g = gravidades(pico - (limite - 95), excesso_min, faixas_h, motor_min)
     ordem = sorted(g.values(), reverse=True)
     valor = min(1.0, ordem[0] + 0.15 * ordem[1] + 0.05 * ordem[2])
     textos = {
@@ -105,4 +107,5 @@ def atencao_do_painel(p: dict, parado_ignicao: str | None = None) -> Atencao:
     faixas_h = (cont.get("amarela", 0) + 2 * cont.get("vermelha", 0)) / horas
     motor = parado_ignicao if parado_ignicao is not None else (p.get("conducao") or {}).get("parado_ignicao")
     episodios = len((p.get("conducao") or {}).get("episodios") or [])   # só existe na visão da placa
-    return avaliar(float((p.get("pico") or {}).get("velocidade") or 0), excesso_min, faixas_h, _minutos(motor), episodios)
+    return avaliar(float((p.get("pico") or {}).get("velocidade") or 0), excesso_min, faixas_h, _minutos(motor), episodios,
+                   limite=float(p.get("limite") or 95))

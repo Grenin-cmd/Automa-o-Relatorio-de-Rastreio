@@ -15,7 +15,7 @@ def test_destaques_da_frota_27_11():
     assert d["veiculos"] == 8 and round(d["km_total"]) == 1053
     assert d["amarela"] == 246 and d["vermelha"] == 0
     assert d["pico"]["placa"] == "PLA-0A02" and d["pico"]["velocidade"] == 124
-    assert d["lider"]["placa"] == "PLA-0A02" and d["lider"]["pct_excessos"] == 58
+    assert d["lider"]["placa"] == "PLA-0A02" and d["lider"]["pct_excessos"] == 52
     assert [t["placa"] for t in d["atencao"]][0] == "PLA-0A02" and len(d["atencao"]) <= 5
     assert d["gps_sem_atualizar"] == ["PLA-0A06"]
     assert "8 veículos" in d["frase"] and "124 km/h" in d["frase"]

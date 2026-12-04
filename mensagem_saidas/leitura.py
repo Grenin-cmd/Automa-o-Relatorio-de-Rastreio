@@ -10,7 +10,7 @@ import pandas as pd
 from analisador_rastreio import _UFS_POR_NOME
 
 COLUNAS = ["placa", "data_hora", "velocidade_kmh", "ignicao", "evento", "poi_ss", "poi_ss_dist_m",
-           "endereco", "cidade", "uf", "lat", "lon"]
+           "endereco", "cidade", "uf", "lat", "lon", "categoria"]
 
 _SEM_POI = {"", "nao informado", "nan", "none"}
 
@@ -89,6 +89,7 @@ def ler_exportacao_ss(origem: str | bytes) -> pd.DataFrame:
         "velocidade_kmh": _numero(bruto["Velocidade"]).astype(float),
         "ignicao": ign.astype(object).where(ign.notna(), None) if ign is not None else pd.Series([None] * len(bruto), dtype="object"),
         "evento": bruto.get("Evento", pd.Series([""] * len(bruto))).astype(str),
+        "categoria": bruto.get("Categoria", pd.Series([""] * len(bruto))).astype(str).str.strip(),
         "poi_ss": poi,
         "poi_ss_dist_m": _numero(dist),
         "endereco": endereco.astype(str),
