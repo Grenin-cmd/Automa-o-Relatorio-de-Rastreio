@@ -38,10 +38,10 @@ def aprendizado():
     elif request.form.get("acao") == "aceitar":
         adicionar_regra(sugestao.regra, CATEGORIA_MENSAGEM)
         ignorar_sugestao(chave)
-        flash(f"Regra criada: {sugestao.regra}. Ela já vale nas próximas mensagens.", "success")
+        flash(f"Fixada como regra: {sugestao.regra}.", "success")
     else:
         ignorar_sugestao(chave)
-        flash("Sugestão ignorada.", "success")
+        flash("Correção desativada: ela não será mais aplicada.", "success")
     return redirect(url_for("historico.lista"))
 
 

@@ -114,6 +114,9 @@ def init_db() -> None:
             )
             """
         )
+        for tabela in ("historico_mensagens", "historico_supervisores"):
+            if "originais" not in {r[1] for r in conn.execute(f"PRAGMA table_info({tabela})").fetchall()}:
+                conn.execute(f"ALTER TABLE {tabela} ADD COLUMN originais TEXT NOT NULL DEFAULT '{{}}'")
         conn.commit()
     finally:
         conn.close()
@@ -419,11 +422,14 @@ _TABELAS_HISTORICO = {"carretas": "historico_mensagens", "supervisores": "histor
 
 
 def salvar_historico(data_mensagem: date, arquivo: str, linhas: dict[str, str], edicoes: dict[str, str], usuario: str,
-                     tipo: str = "carretas", nomes: dict[str, str] | None = None) -> None:
+                     tipo: str = "carretas", nomes: dict[str, str] | None = None,
+                     originais: dict[str, str] | None = None) -> None:
+    """linhas: como o sistema mostrou (já com correções aprendidas e regras); originais: o texto
+    antes delas, só das linhas que mudaram (é de onde o aprendizado aprende)."""
     tabela = _TABELAS_HISTORICO[tipo]
-    colunas = "data, arquivo, linhas, edicoes, usuario, atualizado_em" + (", nomes" if tipo == "supervisores" else "")
+    colunas = "data, arquivo, linhas, edicoes, usuario, atualizado_em, originais" + (", nomes" if tipo == "supervisores" else "")
     valores = [data_mensagem.isoformat(), arquivo, json.dumps(linhas, ensure_ascii=False), json.dumps(edicoes, ensure_ascii=False),
-               usuario, datetime.now().strftime("%Y-%m-%d %H:%M")]
+               usuario, datetime.now().strftime("%Y-%m-%d %H:%M"), json.dumps(originais or {}, ensure_ascii=False)]
     if tipo == "supervisores":
         valores.append(json.dumps(nomes or {}, ensure_ascii=False))
     atualiza = ", ".join(f"{c}=excluded.{c}" for c in colunas.split(", ")[1:])
@@ -441,7 +447,9 @@ def salvar_historico(data_mensagem: date, arquivo: str, linhas: dict[str, str], 
 def _historico_de(row) -> dict[str, Any]:
     linhas, edicoes = json.loads(row["linhas"]), json.loads(row["edicoes"] or "{}")
     nomes = json.loads(row["nomes"]) if "nomes" in row.keys() and row["nomes"] else {}
+    originais = json.loads(row["originais"]) if "originais" in row.keys() and row["originais"] else {}
     return {"data": date.fromisoformat(row["data"]), "arquivo": row["arquivo"], "linhas": linhas, "edicoes": edicoes, "nomes": nomes,
+            "originais": originais,
             "usuario": row["usuario"], "atualizado_em": row["atualizado_em"],
             "n_placas": len(linhas), "n_editadas": sum(1 for p in edicoes if p in linhas)}
 

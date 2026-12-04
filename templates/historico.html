@@ -18,18 +18,18 @@
       <div style="display:flex; flex-wrap:wrap; gap:6px">{% for nome, n in ap.tipos|dictsort(by='value', reverse=true) %}<span class="etiqueta">{{ nome|capitalize }}: {{ n }}</span>{% endfor %}</div></div>
     {% endif %}
     {% if ap.sugestoes %}
-    <div><p style="margin:0 0 6px; font-weight:600">Sugestões de regra</p>
-      <div class="tabela-box"><table><thead><tr><th>O sistema escreve</th><th>Você troca por</th><th>Dias</th><th>Exemplos</th><th></th></tr></thead><tbody>
+    <div><p style="margin:0 0 6px; font-weight:600">Correções aprendidas <span class="etiqueta roxa" style="margin-left:6px">aplicadas sozinhas</span></p>
+      <div class="tabela-box"><table><thead><tr><th>O sistema escrevia</th><th>Agora escreve</th><th>Dias</th><th>Vale para</th><th></th></tr></thead><tbody>
       {% for s in ap.sugestoes %}
         <tr><td>{{ s.antes }}</td><td><strong>{{ s.depois }}</strong></td><td>{{ s.dias|length }}</td>
-          <td class="dica">{% for d, t, p in s.exemplos %}{{ p }} {{ d.strftime('%d/%m') }}{{ ', ' if not loop.last }}{% endfor %}</td>
+          <td class="dica">{{ s.so_da_placa if s.so_da_placa else 'todas as placas' }}</td>
           <td style="white-space:nowrap; text-align:right">
-            <form method="post" action="/historico/aprendizado" style="display:inline">{{ csrf_input() }}<input type="hidden" name="chave" value="{{ s.chave }}"><button class="btn btn-pequeno btn-primario" name="acao" value="aceitar">Criar regra</button>
-            <button class="btn btn-pequeno" name="acao" value="ignorar">Ignorar</button></form></td></tr>
+            <form method="post" action="/historico/aprendizado" style="display:inline">{{ csrf_input() }}<input type="hidden" name="chave" value="{{ s.chave }}"><button class="btn btn-pequeno" name="acao" value="aceitar" title="Vira uma Regra de texto fixa, que vale mesmo se o Histórico for apagado">Fixar como regra</button>
+            <button class="btn btn-pequeno btn-perigo" name="acao" value="ignorar" title="Para de aplicar esta correção">Desativar</button></form></td></tr>
       {% endfor %}</tbody></table></div>
-      <p class="dica" style="margin:8px 0 0">"Criar regra" adiciona em Regras de texto (categoria Mensagem do dia) e a troca passa a ser feita sozinha.</p></div>
+      <p class="dica" style="margin:8px 0 0">Uma troca que você fez em 2 dias ou mais já é feita sozinha nas próximas mensagens (vista numa placa só, vale só para ela). "Desativar" para de aplicar.</p></div>
     {% elif ap.linhas_editadas %}
-    <p class="dica" style="margin:0">Nenhuma troca se repetiu em 2 dias ou mais ainda. Quando você corrigir a mesma coisa em dias diferentes, a sugestão aparece aqui.</p>
+    <p class="dica" style="margin:0">Nenhuma troca se repetiu em 2 dias ou mais ainda. Quando você corrigir a mesma coisa em dias diferentes, ela passa a ser feita sozinha e aparece aqui.</p>
     {% endif %}
   </div>
 </section>

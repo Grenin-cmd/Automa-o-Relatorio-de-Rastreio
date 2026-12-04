@@ -49,10 +49,30 @@ def resultado_mensagem(caminho: str | None):
         return None
 
 
+def correcoes_aprendidas() -> list:
+    """Trocas que você fez em 2 dias ou mais no Histórico (menos as desativadas)."""
+    try:
+        from banco import listar_historico, sugestoes_ignoradas
+        from mensagem_saidas.aprendizado import analisar
+        historicos = [(t, r) for t in ("carretas", "supervisores") for r in listar_historico(t)]
+        return analisar(historicos, sugestoes_ignoradas()).sugestoes
+    except Exception as exc:
+        registro.erro("Aprendizado: falha ao ler as correções", exc)
+        return []
+
+
 def aplicar_regras_mensagem(res):
-    """Regras de texto da categoria "Mensagem do dia" (inclusive as aprendidas com as correções)."""
+    """Correções aprendidas (automáticas) + Regras de texto da categoria "Mensagem do dia"."""
+    if res is None:
+        return res
+    antes = dict(res.linhas)
+    from mensagem_saidas.aprendizado import aplicar_aprendidas
+    for placa, textos in aplicar_aprendidas(res.linhas, correcoes_aprendidas()).items():
+        if getattr(res, "explicacoes", None) is not None:
+            res.explicacoes.setdefault(placa, []).extend(textos)
     regras = regras_da_mensagem()
-    if not regras or res is None or not agente_ia:
+    if not regras or not agente_ia:
+        res.originais = {p: t for p, t in antes.items() if res.linhas.get(p) != t}
         return res
     for placa, linha in list(res.linhas.items()):
         nova = agente_ia.aplicar_regras_locais(linha, regras)
@@ -60,14 +80,35 @@ def aplicar_regras_mensagem(res):
             res.linhas[placa] = nova
             if getattr(res, "explicacoes", None) is not None:
                 res.explicacoes.setdefault(placa, []).append("Ajustada pelas Regras de texto (Mensagem do dia).")
+    res.originais = {p: t for p, t in antes.items() if res.linhas.get(p) != t}
     return res
+
+
+def _eh_planilha_dos_supervisores(caminho: str, sup) -> bool:
+    if not sup or not sup.linhas or not sup.data_mensagem:
+        return False
+    try:
+        placas = set(ler_exportacao_ss(caminho)["placa"])
+    except Exception:
+        return False
+    return bool(placas) and len(placas & set(sup.nomes)) * 2 >= len(placas)
+
+
+def _edicoes_ja_salvas(res, tipo: str) -> dict:
+    """Correções já gravadas no Histórico para o mesmo dia (das placas que continuam na mensagem)."""
+    from banco import obter_historico
+    if not res or not res.data_mensagem:
+        return {}
+    salvo = obter_historico(res.data_mensagem.isoformat(), tipo)
+    return {p: t for p, t in (salvo or {}).get("edicoes", {}).items() if p in res.linhas}
 
 
 def salvar_historico_atual(resultado) -> None:
     """Guarda a mensagem do dia (com as edições da sessão) no histórico."""
     usuario = usuario_atual()
     salvar_historico(resultado.data_mensagem, session.get("uploaded_file_name", ""), resultado.linhas,
-                     session.get("mensagem_edicoes", {}), usuario["nome"] if usuario else "")
+                     session.get("mensagem_edicoes", {}), usuario["nome"] if usuario else "",
+                     originais=getattr(resultado, "originais", None))
 
 
 def resultado_supervisores(caminho: str | None):
@@ -94,7 +135,8 @@ def texto_supervisores(res) -> str:
 def salvar_historico_supervisores(res) -> None:
     usuario = usuario_atual()
     salvar_historico(res.data_mensagem, session.get("uploaded_file_name", ""), res.linhas, session.get("supervisores_edicoes", {}),
-                     usuario["nome"] if usuario else "", tipo="supervisores", nomes=res.nomes)
+                     usuario["nome"] if usuario else "", tipo="supervisores", nomes=res.nomes,
+                     originais=getattr(res, "originais", None))
 
 
 def texto_mensagem(resultado) -> str:
@@ -161,11 +203,18 @@ def index():
         session["supervisores_edicoes"] = {}
         session["mensagem_sugestoes"] = {}
         resultado = resultado_mensagem(novo)
-        if resultado and resultado.data_mensagem:
-            salvar_historico_atual(resultado)
         sup = resultado_supervisores(novo)
-        if sup and sup.data_mensagem and sup.linhas:
+        # Cada planilha é de UMA mensagem: a dos supervisores (maioria das placas vinculadas) ou a das
+        # carretas. Só o Histórico dela é gravado; antes, uma sobrescrevia o Histórico da outra.
+        tipo = "supervisores" if _eh_planilha_dos_supervisores(novo, sup) else "carretas"
+        session["tipo_planilha"] = tipo
+        if tipo == "supervisores":
+            session["supervisores_edicoes"] = _edicoes_ja_salvas(sup, "supervisores")
             salvar_historico_supervisores(sup)
+        elif resultado and resultado.data_mensagem:
+            # reenviar a planilha do mesmo dia mantém as correções já feitas (antes elas eram apagadas)
+            session["mensagem_edicoes"] = _edicoes_ja_salvas(resultado, "carretas")
+            salvar_historico_atual(resultado)
         try:  # aprende onde fica a residência de cada placa (POI "Residência ...") e os lugares habituais
             df_novo = ler_exportacao_ss(novo)
             salvar_residencias(residencias_da_planilha(df_novo))
@@ -174,14 +223,7 @@ def index():
         except Exception as erro:
             if not isinstance(erro, FormatoSSDesconhecido):
                 registro.erro("Aprendizado da planilha (residências/hábitos)", erro)
-        aba = "mensagem" if resultado else "relatorio"
-        if sup and sup.linhas:
-            try:  # planilha dos supervisores (maioria das placas vinculadas): abre direto na aba deles
-                placas = set(ler_exportacao_ss(novo)["placa"])
-                if placas and len(placas & set(sup.nomes)) * 2 >= len(placas):
-                    aba = "supervisores"
-            except Exception:
-                pass
+        aba = "supervisores" if tipo == "supervisores" else ("mensagem" if resultado else "relatorio")
         return redirect(f"/?aba={aba}")
 
     caminho = arquivo_atual()

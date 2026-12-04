@@ -44,12 +44,12 @@ def editar():
     session[chave] = edicoes
     if supervisores:
         sup = resultado_supervisores(arquivo_atual())
-        if sup and sup.data_mensagem:
+        if sup and sup.data_mensagem and session.get("tipo_planilha") == "supervisores":
             salvar_historico_supervisores(sup)
         return redirect(f"/?aba=supervisores#sup-{placa}")
     resultado = resultado_mensagem(arquivo_atual())
-    if resultado and resultado.data_mensagem:
-        salvar_historico_atual(resultado)
+    if resultado and resultado.data_mensagem and session.get("tipo_planilha", "carretas") == "carretas":
+        salvar_historico_atual(resultado)   # planilha dos supervisores não grava Histórico de carretas
     return redirect(f"/?aba=mensagem#placa-{placa}")
 
 

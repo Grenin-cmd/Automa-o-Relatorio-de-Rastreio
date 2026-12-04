@@ -46,11 +46,13 @@ def test_word_usa_texto_editado():
     assert "PLA-0A02: Texto editado no Word." in texto
 
 
-def test_nova_planilha_zera_edicoes():
+def test_reenviar_mesmo_dia_mantem_edicoes_e_outro_dia_comeca_limpo():
     c = cliente_logado()
     _enviar(c, FIX / "historico_completo_2026-11-27.csv")
     c.post("/mensagem/editar", data={"csrf_token": token(c, "/"), "placa": "PLA-0A01", "texto": "EDITADO", "acao": "salvar"})
-    _enviar(c, FIX / "historico_completo_2026-11-27.csv")
+    _enviar(c, FIX / "historico_completo_2026-11-27.csv")          # reexportou a planilha do mesmo dia
+    assert "EDITADO" in c.get("/?aba=mensagem").get_data(as_text=True)
+    _enviar(c, FIX / "historico_2026-11-26.csv")                   # outro dia
     assert "EDITADO" not in c.get("/?aba=mensagem").get_data(as_text=True)
 
 
