@@ -83,8 +83,10 @@ Menu **Operação → Dashboard**:
 - **Destaques da frota** da última planilha (frase-resumo, maior velocidade, faixas, GPS sem atualizar).
 
 **Analisar outra planilha** troca só a planilha do Dashboard. **Exportar PDF** imprime o Dashboard numa página
-A4. **Relatório semanal (PDF)** abre uma página para o gestor com a última semana que tem dados: mensagens,
-confiabilidade, atenção por placa e dia, dias em alta, excesso, km, tendência e saídas fora do costume.
+A4. **Relatório semanal (PDF)** abre uma página para o gestor com a última semana que tem dados: resumo em texto,
+km, horas em movimento, excessos (acima de 95 km/h nas carretas e 110 km/h nos carros dos supervisores),
+paradas sem POI, mensagens sem correção; tabela por veículo (carretas e supervisores separados); atenção dia a
+dia; maiores excessos e paradas não previstas com local (link do mapa); saídas fora do costume.
 
 ## Mapa do dia
 

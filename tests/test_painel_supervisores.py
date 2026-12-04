@@ -157,3 +157,39 @@ def test_rota_perguntar():
     assert r.status_code == 200 and "km" in r.get_json()["resposta"]
     assert c.post("/painel/perguntar", json={"placa": "XXX-0000", "pergunta": "km?"}, headers=cab).status_code == 400
     assert c.post("/painel/perguntar", json={"placa": "PLA-0A02", "pergunta": "km?"}).status_code == 303  # sem CSRF
+
+
+# ------------------------------------------------------------ limite de velocidade por veículo
+def test_excesso_so_acima_de_95_para_carretas_e_110_para_supervisores():
+    import pandas as pd
+    from mensagem_saidas.painel import episodios_excesso, limite_velocidade
+
+    def regs(velocidades, categoria):
+        base = pd.Timestamp("2026-12-01 05:00")
+        return pd.DataFrame([{"placa": "TST-9A99", "data_hora": base + pd.Timedelta(minutes=i), "velocidade_kmh": v,
+                              "categoria": categoria, "lat": None, "lon": None, "endereco": "", "cidade": "", "uf": "",
+                              "poi_ss": None, "poi_ss_dist_m": None, "evento": "TRACKING"} for i, v in enumerate(velocidades)])
+    carreta = regs([90, 95, 95, 95, 90], "Carreta")
+    assert limite_velocidade(carreta) == 95 and episodios_excesso(carreta) == []          # 95 é o limite, não excesso
+    assert len(episodios_excesso(regs([90, 96, 94, 97, 90], "Pesados"))) == 1             # oscilação = um episódio
+    carro = regs([100, 108, 110, 109, 100], "Passeio")
+    assert limite_velocidade(carro) == 110 and episodios_excesso(carro) == []
+    assert episodios_excesso(regs([100, 111, 112, 100], "Pickup"))[0]["velocidade"] == 112
+
+
+def test_sem_categoria_usa_o_vinculo_de_supervisor():
+    import pandas as pd
+    from mensagem_saidas.painel import limite_velocidade
+    placa = f"V{uuid.uuid4().hex[:3].upper()}-1A11"
+    df = pd.DataFrame([{"placa": placa, "categoria": "", "data_hora": pd.Timestamp("2026-12-01"), "velocidade_kmh": 100}])
+    assert limite_velocidade(df) == 95
+    banco.vincular_placa(placa, banco.salvar_supervisor(f"Lim {uuid.uuid4().hex[:4]}"))
+    assert limite_velocidade(df) == 110
+
+
+def test_painel_usa_episodios_pela_velocidade():
+    df = ler_exportacao_ss(str(D2))
+    p = painel_placa(df, "PLA-0A02")
+    assert p["limite"] == 95
+    assert all(e["pico"] > 95 for e in p["conducao"]["episodios"])
+    assert any("acima de 95 km/h" in t for t in p["conducao"]["pontos_atencao"])

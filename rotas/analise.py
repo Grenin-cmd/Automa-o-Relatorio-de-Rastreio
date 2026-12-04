@@ -15,6 +15,7 @@ bp = Blueprint("analise", __name__)
 from analise import DOCX_DISPONIVEL, find_suspicious_stops, gerar_resumo_geral_placas, gerar_timeline_viagem, gerar_word_bytes, obter_posicoes_placas, parse_poi_dataframe
 from mensagem_saidas import unidades
 import registro
+from mensagem_saidas.constantes import LIMITE_VELOCIDADE_KMH
 from mensagem_saidas.leitura import FormatoSSDesconhecido, ler_exportacao_ss
 from mensagem_saidas.regras import montar_mensagem, montar_texto
 from arquivos import carregar_arquivo, salvar_upload
@@ -82,6 +83,16 @@ def aplicar_regras_mensagem(res):
                 res.explicacoes.setdefault(placa, []).append("Ajustada pelas Regras de texto (Mensagem do dia).")
     res.originais = {p: t for p, t in antes.items() if res.linhas.get(p) != t}
     return res
+
+
+def _limite_da_placa(caminho: str, placa: str) -> float:
+    """95 km/h (carretas) ou 110 km/h (carros dos supervisores), pela planilha da SS ou pelo vínculo."""
+    try:
+        from mensagem_saidas.painel import limite_velocidade
+        df = ler_exportacao_ss(caminho)
+        return limite_velocidade(df[df["placa"] == placa])
+    except Exception:
+        return float(LIMITE_VELOCIDADE_KMH)
 
 
 def _eh_planilha_dos_supervisores(caminho: str, sup) -> bool:
@@ -224,9 +235,10 @@ def index():
             salvar_residencias(residencias_da_planilha(df_novo))
             from mensagem_saidas.habitos import visitas_da_planilha
             registrar_habitos(visitas_da_planilha(df_novo, unidades.locais_atuais()[0]), df_novo["data_hora"].max().date())
-            from dashboard import metricas_da_planilha
+            from dashboard import metricas_por_dia
             from banco import salvar_metricas_dia
-            salvar_metricas_dia(df_novo["data_hora"].max().date(), metricas_da_planilha(df_novo, unidades.locais_atuais()[0], tipo))
+            for dia, linhas in metricas_por_dia(df_novo, unidades.locais_atuais()[0], tipo).items():
+                salvar_metricas_dia(dia, linhas)
         except Exception as erro:
             if not isinstance(erro, FormatoSSDesconhecido):
                 registro.erro("Aprendizado da planilha (residências/hábitos)", erro)
@@ -305,7 +317,7 @@ def index():
             bruto = RastreamentoAnalyzer(pois=_pois_ajustados(raio), raio_tolerancia_m=raio).gerar_relatorio(df_placa)
             contexto["relatorio"] = agente_ia.refinar_relatorio(bruto, regras_do_relatorio()) if agente_ia else bruto
         elif aba == "linha" and placa:
-            contexto["eventos"] = gerar_timeline_viagem(df_full, placa, _pois_ajustados(raio), 110.0, raio)
+            contexto["eventos"] = gerar_timeline_viagem(df_full, placa, _pois_ajustados(raio), _limite_da_placa(caminho, placa), raio)
         elif aba == "mapa":
             mapa = None
             try:

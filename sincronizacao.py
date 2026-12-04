@@ -217,11 +217,12 @@ def aplicar_local(atual: dict, novo: dict) -> dict:
                              [linha[c] for c in chave])
                 contagem["apagados"] += 1
         for tabela in ORDEM_APLICAR:                     # inclusões/alterações: referenciados primeiro
+            existentes = {r[1] for r in conn.execute(f"PRAGMA table_info({tabela})").fetchall()}
             for k, linha in novo.get(tabela, {}).items():
                 antes = atual.get(tabela, {}).get(k)
                 if antes == linha:
                     continue
-                colunas = list(linha)
+                colunas = [c for c in linha if c in existentes]   # coluna nova de uma versão mais recente: ignora
                 conn.execute(f"INSERT OR REPLACE INTO {tabela} ({', '.join(colunas)}) VALUES ({', '.join('?' * len(colunas))})",  # noqa: S608
                              [linha[c] for c in colunas])
                 contagem["alterados" if antes else "novos"] += 1

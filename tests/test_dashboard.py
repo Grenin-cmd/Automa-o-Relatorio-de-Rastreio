@@ -15,7 +15,7 @@ def test_destaques_da_frota_27_11():
     assert d["veiculos"] == 8 and round(d["km_total"]) == 1053
     assert d["amarela"] == 246 and d["vermelha"] == 0
     assert d["pico"]["placa"] == "PLA-0A02" and d["pico"]["velocidade"] == 124
-    assert d["lider"]["placa"] == "PLA-0A02" and d["lider"]["pct_excessos"] == 58
+    assert d["lider"]["placa"] == "PLA-0A02" and d["lider"]["pct_excessos"] == 52
     assert [t["placa"] for t in d["atencao"]][0] == "PLA-0A02" and len(d["atencao"]) <= 5
     assert d["gps_sem_atualizar"] == ["PLA-0A06"]
     assert "8 veículos" in d["frase"] and "124 km/h" in d["frase"]
@@ -93,3 +93,65 @@ def test_envio_da_planilha_guarda_numeros_do_dia():
     _enviar(c, "/", "arquivo", D2, "/")
     placas = {m["placa"] for m in banco.metricas_desde(date(2026, 11, 27)) if m["data"] == "2026-11-27"}
     assert "PLA-0A02" in placas
+
+
+
+def test_planilha_de_varios_dias_vira_um_registro_por_dia():
+    import pandas as pd
+    from dashboard import metricas_por_dia
+    from mensagem_saidas import unidades
+    from mensagem_saidas.leitura import ler_exportacao_ss
+    df = ler_exportacao_ss(str(D2))
+    outro = df.copy()
+    outro["data_hora"] = outro["data_hora"] + pd.Timedelta(days=1)          # o mesmo dia repetido no dia seguinte
+    dias = metricas_por_dia(pd.concat([df, outro]), unidades.locais_atuais()[0], "carretas")
+    assert len(dias) == 2
+    um, dois = (next(m for m in d if m["placa"] == "PLA-0A02") for d in dias.values())
+    assert um["km"] == dois["km"] and um["excesso_min"] == dois["excesso_min"]   # cada dia com os seus números, não somados
+
+
+def test_relatorio_separa_carretas_e_supervisores():
+    from dashboard import resumo_relatorio
+    base = {"pico": 100.0, "excesso_min": 2, "faixas": 0, "km": 50.0, "mov_min": 60, "atencao": 0.3, "nivel": "baixa",
+            "motivo": "", "saida": None, "episodios": 1, "maior_excesso": None, "sem_poi": 0, "paradas_sem_poi": None}
+    metricas = [{**base, "data": "2026-12-01", "placa": "CAR-1A11", "tipo": "carretas", "limite": 95},
+                {**base, "data": "2026-12-01", "placa": "SUP-1A11", "tipo": "carretas", "limite": 95},
+                {**base, "data": "2026-12-01", "placa": "SUP-2A22", "tipo": "carretas", "limite": 110}]
+    r = resumo_relatorio(metricas, vinculados={"SUP-1A11"})
+    grupos = {g["nome"]: [p["placa"] for p in g["placas"]] for g in r["grupos"]}
+    assert grupos == {"Carretas": ["CAR-1A11"], "Carros dos supervisores": ["SUP-1A11", "SUP-2A22"]}
+
+
+def test_relatorio_semanal_escolhe_placas_e_compara_com_a_semana_anterior():
+    from datetime import date, timedelta
+    import banco
+    from dashboard import comparar_semanas
+    hoje = date.today()
+    base = {"tipo": "carretas", "pico": 110.0, "faixas": 0, "mov_min": 300, "motivo": "", "atencao": .7, "nivel": "alta", "episodios": 2}
+    banco.salvar_metricas_dia(hoje, [{**base, "placa": "SEL-1A11", "km": 300.0, "excesso_min": 20},
+                                     {**base, "placa": "SEL-2B22", "km": 200.0, "excesso_min": 0, "episodios": 0, "pico": 80.0, "atencao": 0.0, "nivel": "baixa"}])
+    banco.salvar_metricas_dia(hoje - timedelta(days=7), [{**base, "placa": "SEL-1A11", "km": 100.0, "excesso_min": 10}])
+    c = cliente_logado()
+    so_uma = c.get("/dashboard/semanal?placa=SEL-1A11").get_data(as_text=True)
+    assert 'value="SEL-2B22" data-ocorrencia="0"' in so_uma                  # continua no seletor, desmarcada
+    assert "<td class=\"placa\">SEL-2B22</td>" not in so_uma and "<td class=\"placa\">SEL-1A11</td>" in so_uma
+    assert "vs semana anterior" in so_uma
+    assert "<td class=\"placa\">SEL-2B22</td>" in c.get("/dashboard/semanal").get_data(as_text=True)   # sem escolha: todas
+    v = comparar_semanas({"km": 300, "episodios": 2, "excesso_min": 20}, {"km": 100, "episodios": 2, "excesso_min": 10})
+    assert v["km"]["pct"] == 200 and v["episodios"]["igual"] and v["excesso_min"]["subiu"]
+
+
+def test_tempo_parado_com_motor_ligado_vai_para_o_relatorio():
+    from datetime import date
+    import banco
+    from dashboard import metricas_da_planilha, resumo_relatorio
+    from mensagem_saidas import unidades
+    from mensagem_saidas.leitura import ler_exportacao_ss
+    df = ler_exportacao_ss(str(D2))
+    linhas = {m["placa"]: m for m in metricas_da_planilha(df, unidades.locais_atuais()[0], "carretas")}
+    assert linhas["PLA-0A02"]["motor_min"] == 40
+    banco.salvar_metricas_dia(date(2020, 1, 6), [{**linhas["PLA-0A02"], "placa": "MOT-1A11"}])
+    salvo = next(m for m in banco.metricas_desde(date(2020, 1, 6)) if m["placa"] == "MOT-1A11")
+    assert salvo["motor_min"] == 40
+    t = resumo_relatorio([salvo])["totais"]
+    assert t["motor_min"] == 40 and t["motor_max"]["placa"] == "MOT-1A11"

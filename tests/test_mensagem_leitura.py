@@ -10,7 +10,7 @@ FIX = Path(__file__).parent / "fixtures" / "ss"
 
 def test_le_formato_historico():
     df = ler_exportacao_ss(str(FIX / "historico_2026-11-26.csv"))
-    assert list(df.columns) == ["placa", "data_hora", "velocidade_kmh", "ignicao", "evento", "poi_ss", "poi_ss_dist_m", "endereco", "cidade", "uf", "lat", "lon"]
+    assert list(df.columns) == ["placa", "data_hora", "velocidade_kmh", "ignicao", "evento", "poi_ss", "poi_ss_dist_m", "endereco", "cidade", "uf", "lat", "lon", "categoria"]
     assert len(df) == 1765 and df["lat"].isna().all()
     r = df[df.placa == "PLA-0A01"].iloc[0]
     assert r.data_hora == pd.Timestamp("2026-11-26 01:54:13") and r.velocidade_kmh == 0 and r.ignicao is False
