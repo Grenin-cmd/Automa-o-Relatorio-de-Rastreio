@@ -9,7 +9,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 import banco
 from arquivos import remover_temporario, salvar_upload
 from config import data_dir
-from dashboard import MINUTOS_POR_MENSAGEM, destaques_frota, resumo_confiabilidade, resumo_relatorio, resumo_semana
+from dashboard import MINUTOS_POR_MENSAGEM, destaques_frota, graficos_relatorio, resumo_confiabilidade, resumo_relatorio, resumo_semana
 from mensagem_saidas.leitura import FormatoSSDesconhecido, ler_exportacao_ss
 from rotas.analise import arquivo_atual
 from rotas.comum import login_required
@@ -101,6 +101,7 @@ def semanal():
     hist = [r for t in ("carretas", "supervisores") for r in banco.listar_historico(t) if inicio <= r["data"] <= hoje]
     confianca = resumo_confiabilidade([r for r in hist if not r.get("nomes")], [r for r in hist if r.get("nomes")])
     dias_alta = {l["placa"]: sum(1 for c in l["celulas"] if c and c["nivel"] == "alta") for l in semana["placas"]}
-    return render_template("relatorio_semanal.html", semana=semana, rel=rel, confianca=confianca, dias_alta=dias_alta,
+    return render_template("relatorio_semanal.html", semana=semana, rel=rel, graficos=graficos_relatorio(periodo, rel),
+                           confianca=confianca, dias_alta=dias_alta,
                            inicio=inicio, fim=hoje, gerado=datetime.now(), aprendidas=len(correcoes_aprendidas()),
                            minutos_por_mensagem=MINUTOS_POR_MENSAGEM)

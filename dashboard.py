@@ -232,3 +232,76 @@ def resumo_relatorio(metricas: list[dict], vinculados: set[str] | None = None) -
                            "excesso_min": sum(p["excesso_min"] for p in lista)})
     return {"placas": placas, "grupos": grupos, "excessos": excessos, "paradas": paradas,
             "fora": sorted(fora, key=lambda f: f["data"]), "totais": totais}
+
+
+# ------------------------------------------------------------ gráficos do relatório (SVG estático, sai igual no PDF)
+def _esc(t) -> str:
+    from html import escape
+    return escape(str(t), quote=True)
+
+
+def svg_barras(itens: list[tuple[str, float]], formato=lambda v: f"{v:.0f}", cor: str = "#7c3aed",
+               largura: int = 330, altura: int = 150) -> str:
+    """Barras verticais finas, base no zero, cantos arredondados no topo, valor sobre cada barra."""
+    if not itens:
+        return ""
+    m = {"l": 8, "r": 8, "t": 18, "b": 22}
+    maximo = max((v for _, v in itens), default=0) or 1
+    n = len(itens)
+    passo = (largura - m["l"] - m["r"]) / n
+    barra = min(28.0, passo * 0.6)
+    base = altura - m["b"]
+    partes = [f'<svg viewBox="0 0 {largura} {altura}" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">',
+              f'<line x1="{m["l"]}" x2="{largura - m["r"]}" y1="{base}" y2="{base}" stroke="#cbd5e1" stroke-width="1"/>']
+    for i, (rotulo, valor) in enumerate(itens):
+        cx = m["l"] + passo * i + passo / 2
+        h = (base - m["t"]) * (valor / maximo)
+        x = cx - barra / 2
+        if h > 0:
+            r = min(4, h)
+            partes.append(f'<path d="M{x:.1f},{base} V{base - h + r:.1f} Q{x:.1f},{base - h:.1f} {x + r:.1f},{base - h:.1f} '
+                          f'H{x + barra - r:.1f} Q{x + barra:.1f},{base - h:.1f} {x + barra:.1f},{base - h + r:.1f} V{base} Z" fill="{cor}">'
+                          f'<title>{_esc(rotulo)}: {_esc(formato(valor))}</title></path>')
+        partes.append(f'<text x="{cx:.1f}" y="{base - h - 4:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">{_esc(formato(valor))}</text>')
+        partes.append(f'<text x="{cx:.1f}" y="{altura - 7}" text-anchor="middle" font-size="9.5" fill="#64748b">{_esc(rotulo)}</text>')
+    partes.append("</svg>")
+    return "".join(partes)
+
+
+def svg_barras_deitadas(itens: list[tuple[str, float]], formato=lambda v: f"{v:.0f}", cor: str = "#b91c1c",
+                        largura: int = 690, linha: int = 22) -> str:
+    """Ranking em barras horizontais: rótulo à esquerda, barra a partir do zero, valor no fim da barra."""
+    if not itens:
+        return ""
+    rot, val = 92, 70
+    altura = linha * len(itens) + 6
+    maximo = max(v for _, v in itens) or 1
+    util = largura - rot - val
+    partes = [f'<svg viewBox="0 0 {largura} {altura}" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">']
+    for i, (rotulo, valor) in enumerate(itens):
+        y = i * linha + 4
+        w = max(2.0, util * valor / maximo)
+        partes.append(f'<text x="0" y="{y + 13}" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="600" fill="#0f172a">{_esc(rotulo)}</text>')
+        partes.append(f'<rect x="{rot}" y="{y + 3}" width="{w:.1f}" height="12" rx="4" fill="{cor}"><title>{_esc(rotulo)}: {_esc(formato(valor))}</title></rect>')
+        partes.append(f'<text x="{rot + w + 6:.1f}" y="{y + 13}" font-size="10" fill="#0f172a">{_esc(formato(valor))}</text>')
+    partes.append("</svg>")
+    return "".join(partes)
+
+
+def graficos_relatorio(metricas: list[dict], rel: dict) -> dict:
+    """SVGs do relatório semanal: km por dia, tempo acima do limite por dia e ranking de excesso das carretas."""
+    from collections import defaultdict as _dd
+    km, exc = _dd(float), _dd(float)
+    for m in metricas:
+        km[m["data"]] += m["km"] or 0
+        exc[m["data"]] += m["excesso_min"] or 0
+    dias = sorted(km)
+    rotulo = lambda d: f"{d[8:10]}/{d[5:7]}"
+    duracao = lambda v: (f"{int(v // 60)}h{int(v % 60):02d}" if v >= 60 else f"{v:.0f} min")
+    carretas = next((g["placas"] for g in rel.get("grupos", []) if g["nome"] == "Carretas"), [])
+    ranking = sorted(((p["placa"], p["excesso_min"]) for p in carretas if p["excesso_min"] > 0), key=lambda x: -x[1])[:8]
+    return {
+        "km": svg_barras([(rotulo(d), km[d]) for d in dias], lambda v: f"{v:,.0f}".replace(",", "."), "#7c3aed"),
+        "excesso": svg_barras([(rotulo(d), exc[d]) for d in dias], duracao, "#b91c1c"),
+        "ranking": svg_barras_deitadas(ranking, duracao, "#b91c1c"),
+    }
