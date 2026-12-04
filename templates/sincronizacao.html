@@ -37,6 +37,7 @@
       <div class="dica"><strong>O que é compartilhado:</strong> Usuários (a senha vai só embaralhada), Base de POIs, Regras de texto, Supervisores e vínculos, Lista de locais (locais.csv), residências aprendidas, hotéis lembrados e hábitos.</div>
       <div class="dica"><strong>Fica só neste computador:</strong> Histórico das mensagens e backups.</div>
       {% if sinc.arquivo %}<div class="dica">Arquivo na pasta: <span class="mono">{{ sinc.arquivo }}</span></div>{% endif %}
+      <div class="dica">Backup diário: também copiado para <span class="mono">{{ sinc.pasta ~ '\\backups\\' if sinc.pasta else '(pasta do setor)' }}</span>, numa subpasta com o nome deste computador (30 mais recentes){% if sinc.backup_setor %}. Último: <span class="mono">{{ sinc.backup_setor }}</span>{% endif %}.</div>
       <div class="dica">Pasta de dados deste computador: <span class="mono">{{ sinc.pasta_dados }}</span></div>
       <div><a class="btn btn-pequeno" href="/erros.log">Baixar erros.log</a> <span class="dica">registro de erros do sistema, para mandar a quem mantém o sistema</span></div>
     </div>

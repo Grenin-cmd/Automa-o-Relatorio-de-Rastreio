@@ -66,6 +66,8 @@ def _backup_diario():
             banco.fazer_backup_diario(hoje)
         except Exception as erro:
             print(f"[Backup] Falha ao criar o backup diário: {erro}")
+        # cópia na pasta do setor (se a rede estiver lenta, não segura a página)
+        threading.Thread(target=sincronizacao.copiar_backup, args=(hoje,), daemon=True).start()
 
 
 @app.before_request

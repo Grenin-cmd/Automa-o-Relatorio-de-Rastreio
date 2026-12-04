@@ -288,6 +288,7 @@ def sincronizacao():
                 sinc.definir_pasta(request.form.get("pasta", ""))
                 if sinc.pasta_compartilhada():
                     r = sinc.sincronizar()
+                    sinc.copiar_backup()
                     flash("Pasta salva e cadastros sincronizados." if r.get("ok") else f"Pasta salva, mas a sincronização falhou: {r.get('erro')}",
                           "success" if r.get("ok") else "warning")
                 else:
