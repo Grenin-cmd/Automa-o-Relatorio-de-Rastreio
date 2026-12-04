@@ -49,8 +49,20 @@ def _ler_csv(source, sample: bytes) -> pd.DataFrame:
             if hasattr(source, "seek"):
                 source.seek(0)
             return pd.read_csv(source, encoding=encoding, sep=separador, header=None, nrows=MAX_DATA_ROWS + 2)
-        except (UnicodeDecodeError, pd.errors.ParserError, pd.errors.EmptyDataError, ValueError):
+        except (UnicodeDecodeError, pd.errors.EmptyDataError):
             continue
+        except (pd.errors.ParserError, ValueError):
+            # Linhas com mais campos que o cabeçalho (ex.: exportação de POIs da SS, em que o raio
+            # não tem nome no cabeçalho) ou aspas soltas: lê com largura fixa pela linha mais longa.
+            try:
+                if hasattr(source, "seek"):
+                    source.seek(0)
+                largura = max((linha.count(separador) for linha in amostra.splitlines() if linha.strip()), default=0) + 3
+                df = pd.read_csv(source, encoding=encoding, sep=separador, header=None, names=list(range(largura)),
+                                 nrows=MAX_DATA_ROWS + 2, engine="python", quoting=csv.QUOTE_NONE, dtype=str)
+                return df.dropna(axis=1, how="all")
+            except (UnicodeDecodeError, pd.errors.ParserError, pd.errors.EmptyDataError, ValueError):
+                continue
     raise ValueError("Não foi possível ler o CSV. Verifique a codificação (UTF-8, cp1252 ou latin-1), "
                      "o separador e se o arquivo contém uma linha de cabeçalho válida.")
 

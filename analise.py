@@ -3,7 +3,7 @@ paradas não cadastradas, linha do tempo, resumo geral e exportação Word."""
 from __future__ import annotations
 
 import re
-import uuid
+import hashlib
 from collections.abc import Callable
 from io import BytesIO
 from typing import Any
@@ -44,6 +44,14 @@ def parse_poi_dataframe(df: pd.DataFrame) -> list[dict[str, Any]]:
     col_cidade = _find_col(["cidade"])
     col_estado = _find_col(["estado", "uf"])
     col_rodovia = _find_col(["rodovia"])
+    if col_raio is None:
+        # Exportação de POIs da SS: o raio (m) vem numa coluna sem nome no cabeçalho.
+        for c in working.columns:
+            if str(c).strip() == "" or str(c).isdigit() or str(c).startswith("unnamed"):
+                valores = pd.to_numeric(working[c].astype(str).str.replace(",", "."), errors="coerce")
+                if valores.notna().mean() > 0.95 and valores.between(1, 100_000).mean() > 0.95:
+                    col_raio = c
+                    break
 
     if not col_lat or not col_lon:
         raise ValueError(f"Colunas de Latitude e Longitude não encontradas. Colunas lidas: {list(df.columns)}")
@@ -51,20 +59,20 @@ def parse_poi_dataframe(df: pd.DataFrame) -> list[dict[str, Any]]:
     n = len(working)
 
     def _text_col(col: str | None, default: str) -> pd.Series:
-        if not col:
+        if col is None:
             return pd.Series([default] * n, index=working.index)
         serie = working[col].astype(str).str.strip()
         return serie.where(working[col].notna() & (serie != ""), default)
 
     def _num_col(col: str | None, cast: type, default: float | int) -> pd.Series:
-        if not col:
+        if col is None:
             return pd.Series([default] * n, index=working.index)
         # .map() opera célula a célula (mesma lógica de converter_numero_opcional),
         # mas evita a reconstrução de uma Series por linha que .iterrows() faz,
         # sendo significativamente mais rápido em planilhas com milhares de POIs.
         return working[col].map(lambda v: converter_numero_opcional(v, cast, default))
 
-    nomes = _text_col(col_nome, "POI sem nome")
+    nomes = _text_col(col_nome, "POI sem nome").str.replace(r"\s+", " ", regex=True).str.strip()
     tipos = _text_col(col_tipo, "Geral")
     cidades = _text_col(col_cidade, "")
     estados = _text_col(col_estado, "")
@@ -93,8 +101,12 @@ def parse_poi_dataframe(df: pd.DataFrame) -> list[dict[str, Any]]:
     resultado = resultado.dropna(subset=["latitude", "longitude"])
 
     pois = resultado.to_dict("records")
+    vistos: dict[str, int] = {}
     for poi in pois:
-        poi["id"] = uuid.uuid4().hex
+        # id estável (nome + posição): reimportar a mesma base não muda nada na sincronização
+        base = hashlib.sha1(f"{poi['nome'].upper()}|{poi['latitude']:.6f}|{poi['longitude']:.6f}".encode()).hexdigest()[:24]
+        vistos[base] = vistos.get(base, 0) + 1
+        poi["id"] = base if vistos[base] == 1 else f"{base}-{vistos[base]}"
 
     return pois # type: ignore
 
