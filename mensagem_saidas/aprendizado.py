@@ -26,6 +26,12 @@ class Sugestao:
     depois: str
     dias: set = field(default_factory=set)
     exemplos: list = field(default_factory=list)   # (data, tipo, placa)
+    placas: set = field(default_factory=set)
+
+    @property
+    def so_da_placa(self) -> str | None:
+        """Troca vista numa placa só vale só para ela (ex.: nome da residência de um supervisor)."""
+        return next(iter(self.placas)) if len(self.placas) == 1 else None
 
     @property
     def chave(self) -> str:
@@ -110,8 +116,14 @@ def analisar(historicos: list[tuple[str, dict]], ignoradas: set[str] | None = No
     vistas: dict[str, Sugestao] = {}
     for tipo, reg in historicos:
         resumo.linhas_total += len(reg["linhas"])
-        for placa, enviada in reg["edicoes"].items():
-            gerada = reg["linhas"].get(placa)
+        originais = reg.get("originais") or {}
+        enviadas = dict(reg["edicoes"])
+        for placa, original in originais.items():
+            # correção aprendida aplicada e aceita (você não mexeu): continua contando como evidência
+            if placa not in enviadas and placa in reg["linhas"]:
+                enviadas[placa] = reg["linhas"][placa]
+        for placa, enviada in enviadas.items():
+            gerada = originais.get(placa) or reg["linhas"].get(placa)
             if gerada is None or _norm(gerada) == _norm(enviada):
                 continue
             resumo.linhas_editadas += 1
@@ -122,8 +134,25 @@ def analisar(historicos: list[tuple[str, dict]], ignoradas: set[str] | None = No
                     continue
                 s = vistas.setdefault(f"{_norm(antes)}→{_norm(depois)}", Sugestao(antes, depois))
                 s.dias.add(reg["data"])
+                s.placas.add(placa)
                 if len(s.exemplos) < 3:
                     s.exemplos.append((reg["data"], tipo, placa))
     resumo.sugestoes = sorted((s for s in vistas.values() if len(s.dias) >= MIN_DIAS and s.chave not in ignoradas),
                               key=lambda s: (-len(s.dias), s.antes))
     return resumo
+
+
+def aplicar_aprendidas(linhas: dict[str, str], aprendidas: list[Sugestao]) -> dict[str, list[str]]:
+    """Aplica as correções aprendidas nas linhas (no lugar). Retorna {placa: [explicações]}."""
+    feitas: dict[str, list[str]] = {}
+    for s in aprendidas:
+        padrao = re.compile(re.escape(s.antes), re.IGNORECASE)
+        for placa, linha in list(linhas.items()):
+            if s.so_da_placa and s.so_da_placa != placa:
+                continue
+            nova = padrao.sub(lambda _m: s.depois, linha)
+            if nova != linha:
+                linhas[placa] = nova
+                feitas.setdefault(placa, []).append(
+                    f"Correção aprendida aplicada: \"{s.antes}\" → \"{s.depois}\" (você corrigiu assim em {len(s.dias)} dias).")
+    return feitas

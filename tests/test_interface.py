@@ -20,7 +20,7 @@ def test_configuracoes_redireciona_para_pois():
 
 def test_menu_tem_os_modulos_e_sem_usuarios_para_quem_nao_pode():
     html = cliente_logado().get("/pois").get_data(as_text=True)
-    for item in ["Análise de rastreio", "Auditoria de roteiro", "Base de POIs", "Regras de texto", "Usuários", "Meu perfil"]:
+    for item in ["Análise de rastreio", "Base de POIs", "Supervisores", "Sincronização", "Usuários", "Meu perfil"]:
         assert item in html
     comum = cliente_logado(admin=False)
     assert "Usuários" not in comum.get("/pois").get_data(as_text=True)

@@ -47,7 +47,7 @@ def _texto(valor):
     if pd.isna(valor):
         return ""
     texto = str(valor).strip()
-    return "" if texto.lower() in {"nan", "none", "nat"} else texto
+    return "" if texto.lower() in {"nan", "none", "nat", "não informado", "nao informado", "sem poi", "-"} else texto
 
 
 def _numero(valor):

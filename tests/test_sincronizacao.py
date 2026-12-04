@@ -178,3 +178,13 @@ def test_admin_de_cada_computador_vira_um_so(setor):
     usar("pc_a")
     sinc.sincronizar()
     assert [n for n in _nomes_usuarios() if n.lower() == "admin"] == ["admin"]
+
+
+def test_backup_copiado_para_a_pasta_do_setor(setor):
+    from datetime import date
+    usar, compartilhada = setor
+    usar("pc_a")
+    destino = sinc.copiar_backup(date(2026, 12, 4))
+    assert destino and os.path.exists(destino)
+    assert os.path.dirname(destino) == os.path.join(str(compartilhada), "backups", sinc.nome_computador())
+    assert sinc.copiar_backup(date(2026, 12, 4)) == destino          # no mesmo dia não copia de novo

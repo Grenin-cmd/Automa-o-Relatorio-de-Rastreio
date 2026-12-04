@@ -49,10 +49,42 @@ def _ler_csv(source, sample: bytes) -> pd.DataFrame:
             if hasattr(source, "seek"):
                 source.seek(0)
             return pd.read_csv(source, encoding=encoding, sep=separador, header=None, nrows=MAX_DATA_ROWS + 2)
-        except (UnicodeDecodeError, pd.errors.ParserError, pd.errors.EmptyDataError, ValueError):
+        except (UnicodeDecodeError, pd.errors.EmptyDataError):
             continue
+        except (pd.errors.ParserError, ValueError):
+            # Linhas com mais campos que o cabeçalho (ex.: exportação de POIs da SS, em que o raio
+            # não tem nome no cabeçalho) ou aspas soltas: lê com largura fixa pela linha mais longa.
+            try:
+                if hasattr(source, "seek"):
+                    source.seek(0)
+                largura = max((linha.count(separador) for linha in amostra.splitlines() if linha.strip()), default=0) + 3
+                df = pd.read_csv(source, encoding=encoding, sep=separador, header=None, names=list(range(largura)),
+                                 nrows=MAX_DATA_ROWS + 2, engine="python", quoting=csv.QUOTE_NONE, dtype=str)
+                return df.dropna(axis=1, how="all")
+            except (UnicodeDecodeError, pd.errors.ParserError, pd.errors.EmptyDataError, ValueError):
+                continue
     raise ValueError("Não foi possível ler o CSV. Verifique a codificação (UTF-8, cp1252 ou latin-1), "
                      "o separador e se o arquivo contém uma linha de cabeçalho válida.")
+
+
+# Textos que a SS (e outros fornecedores) põem na coluna POI quando NÃO há POI.
+SEM_POI = {"", "nao informado", "não informado", "sem poi", "nenhum", "-", "--", "n/a", "na", "nan", "none", "null"}
+_COLUNAS_POI = ("poi", "ponto_de_interesse", "ponto_interesse", "referencia")
+
+
+def eh_sem_poi(valor) -> bool:
+    if valor is None or (isinstance(valor, float) and pd.isna(valor)):
+        return True
+    return str(valor).strip().lower() in SEM_POI
+
+
+def limpar_sem_poi(df: pd.DataFrame) -> pd.DataFrame:
+    """Troca "Não informado" (e afins) por vazio nas colunas de POI, para nenhuma
+    análise tratar isso como nome de lugar."""
+    for col in df.columns:
+        if str(col) in _COLUNAS_POI or str(col).startswith("poi") and "dist" not in str(col):
+            df[col] = df[col].where(~df[col].map(eh_sem_poi), None)
+    return df
 
 
 def _normalizar_lido(df: pd.DataFrame) -> pd.DataFrame:
@@ -60,7 +92,7 @@ def _normalizar_lido(df: pd.DataFrame) -> pd.DataFrame:
     if len(df) > MAX_DATA_ROWS:
         raise ValueError(f"A planilha excede o limite de {MAX_DATA_ROWS:,} registros. Divida o arquivo em partes menores."
                          .replace(",", "."))
-    return normalize_columns(df)
+    return limpar_sem_poi(normalize_columns(df))
 
 
 def _ler(source, nome: str, tamanho: int, amostra: bytes) -> pd.DataFrame:

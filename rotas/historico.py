@@ -8,7 +8,7 @@ from flask import request
 
 from mensagem_saidas.regras import montar_texto
 from mensagem_saidas.supervisores import montar_texto_supervisores
-from rotas.comum import login_required
+from rotas.comum import exige_permissao, login_required
 
 bp = Blueprint("historico", __name__)
 
@@ -24,11 +24,13 @@ def _aprendizado():
 @login_required
 def lista():
     tipo = "supervisores" if request.args.get("tipo") == "supervisores" else "carretas"
-    return render_template("historico.html", dias=listar_historico(tipo), tipo=tipo, aprendizado=_aprendizado())
+    from banco import regras_da_mensagem
+    return render_template("historico.html", dias=listar_historico(tipo), tipo=tipo, aprendizado=_aprendizado(),
+                           regras_fixas=regras_da_mensagem())
 
 
 @bp.route("/historico/aprendizado", methods=["POST"])
-@login_required
+@exige_permissao("cadastros")
 def aprendizado():
     from banco import CATEGORIA_MENSAGEM, adicionar_regra, ignorar_sugestao
     chave = request.form.get("chave", "")
@@ -38,10 +40,10 @@ def aprendizado():
     elif request.form.get("acao") == "aceitar":
         adicionar_regra(sugestao.regra, CATEGORIA_MENSAGEM)
         ignorar_sugestao(chave)
-        flash(f"Regra criada: {sugestao.regra}. Ela já vale nas próximas mensagens.", "success")
+        flash(f"Fixada como regra: {sugestao.regra}.", "success")
     else:
         ignorar_sugestao(chave)
-        flash("Sugestão ignorada.", "success")
+        flash("Correção desativada: ela não será mais aplicada.", "success")
     return redirect(url_for("historico.lista"))
 
 

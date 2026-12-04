@@ -19,7 +19,7 @@
     <div class="cartao-topo"><div><h2>Situação</h2><p>Sincroniza ao abrir o sistema, depois de cada cadastro e a cada 5 minutos.</p></div>
       {% if sinc.pasta %}<form method="post" action="/sincronizacao">{{ csrf_input() }}<input type="hidden" name="acao" value="sincronizar"><button class="btn" type="submit">Sincronizar agora</button></form>{% endif %}</div>
     <div class="cartao-corpo" style="display:flex; flex-direction:column; gap:10px; font-size:14px">
-      {% if sinc.erro %}<div class="aviso" style="border-color:#fde68a; background:#fffbeb; color:#92400e">{{ sinc.erro }}. O sistema continua funcionando com os cadastros deste computador.</div>{% endif %}
+      {% if sinc.erro %}<div class="aviso" style="background:var(--warn-soft); color:var(--warn)">{{ sinc.erro }}. O sistema continua funcionando com os cadastros deste computador.</div>{% endif %}
       {% set r = sinc.resultado %}
       {% if r %}
       <div><strong>{{ r.registros }}</strong> cadastros em comum
@@ -37,6 +37,7 @@
       <div class="dica"><strong>O que é compartilhado:</strong> Usuários (a senha vai só embaralhada), Base de POIs, Regras de texto, Supervisores e vínculos, Lista de locais (locais.csv), residências aprendidas, hotéis lembrados e hábitos.</div>
       <div class="dica"><strong>Fica só neste computador:</strong> Histórico das mensagens e backups.</div>
       {% if sinc.arquivo %}<div class="dica">Arquivo na pasta: <span class="mono">{{ sinc.arquivo }}</span></div>{% endif %}
+      <div class="dica">Backup diário: também copiado para <span class="mono">{{ sinc.pasta ~ '\\backups\\' if sinc.pasta else '(pasta do setor)' }}</span>, numa subpasta com o nome deste computador (30 mais recentes){% if sinc.backup_setor %}. Último: <span class="mono">{{ sinc.backup_setor }}</span>{% endif %}.</div>
       <div class="dica">Pasta de dados deste computador: <span class="mono">{{ sinc.pasta_dados }}</span></div>
       <div><a class="btn btn-pequeno" href="/erros.log">Baixar erros.log</a> <span class="dica">registro de erros do sistema, para mandar a quem mantém o sistema</span></div>
     </div>

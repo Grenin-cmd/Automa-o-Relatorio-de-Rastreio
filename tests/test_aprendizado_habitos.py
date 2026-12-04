@@ -43,7 +43,7 @@ def test_criar_regra_pela_sugestao_vale_na_mensagem():
         banco.salvar_historico(dia, "x.csv", {"PLA-0A01": f"Saída da Matriz as 05:41. Chegada no Local{sufixo} as 06:00."},
                                {"PLA-0A01": f"Saída da Matriz as 05:41. Chegada no Ponto Novo{sufixo} as 06:00."}, "teste")
     html = c.get("/historico").get_data(as_text=True)
-    assert f"Local{sufixo}" in html and "Criar regra" in html
+    assert f"Local{sufixo}" in html and "Fixar como regra" in html
     from mensagem_saidas.aprendizado import _norm
     chave = f"{_norm('Local' + sufixo)}→{_norm('Ponto Novo' + sufixo)}"
     post(c, "/historico/aprendizado", pagina="/historico", chave=chave, acao="aceitar")
@@ -100,3 +100,42 @@ def test_erros_log_registra_e_baixa():
     assert "falha de teste 123" in registro.ultimas_linhas()
     c = cliente_logado()
     assert "falha de teste 123" in c.get("/erros.log").get_data(as_text=True)
+
+
+
+def test_correcao_repetida_em_dois_dias_e_aplicada_sozinha_so_na_placa():
+    from mensagem_saidas.aprendizado import aplicar_aprendidas
+    dois = [_hist(date(2026, 11, 26), "Chegada no Cecoti CD Ptm as 06:30.", "Chegada no CD de Patos as 06:30."),
+            _hist(date(2026, 11, 27), "Saída do Cecoti CD Ptm as 07:05.", "Saída do CD de Patos as 07:05.")]
+    aprendidas = analisar(dois).sugestoes
+    assert aprendidas[0].so_da_placa == "AAA-1A11"
+    linhas = {"AAA-1A11": "Saída do Cecoti CD Ptm as 05:00.", "ZZZ-9Z99": "Saída do Cecoti CD Ptm as 05:10."}
+    feitas = aplicar_aprendidas(linhas, aprendidas)
+    assert linhas == {"AAA-1A11": "Saída do CD de Patos as 05:00.", "ZZZ-9Z99": "Saída do Cecoti CD Ptm as 05:10."}
+    assert "Correção aprendida" in feitas["AAA-1A11"][0]
+
+
+def test_fluxo_real_aprende_e_aplica_na_mensagem():
+    """Corrige a mesma linha em dois dias pela tela; no terceiro envio a correção já vem feita."""
+    import io as _io
+    from tests.helpers_web import token as _token
+    c = cliente_logado()
+
+    def enviar():
+        c.post("/", data={"csrf_token": _token(c, "/"), "arquivo": (_io.BytesIO(D2.read_bytes()), D2.name)},
+               content_type="multipart/form-data")
+
+    enviar()
+    post(c, "/mensagem/editar", pagina="/", placa="PLA-0A05", texto="Saída do CD BH Contagem as 05:51.")
+    # simula o mesmo erro corrigido num dia anterior (o Histórico guarda por data)
+    reg = banco.obter_historico("2026-11-27")
+    banco.salvar_historico(date(2026, 11, 20), "antigo.csv", {"PLA-0A05": reg["linhas"]["PLA-0A05"]},
+                           {"PLA-0A05": reg["edicoes"]["PLA-0A05"]}, "teste")
+    enviar()                                                      # reenvio do dia: correção mantida
+    assert banco.obter_historico("2026-11-27")["edicoes"].get("PLA-0A05")
+    html = c.get("/?aba=mensagem").get_data(as_text=True)
+    assert "CD BH Contagem" in html and "Correção aprendida aplicada" in html
+    # a correção não se apaga sozinha: depois de aplicada (e gravada), continua valendo nos próximos envios
+    enviar()
+    enviar()
+    assert "Correção aprendida aplicada" in c.get("/?aba=mensagem").get_data(as_text=True)

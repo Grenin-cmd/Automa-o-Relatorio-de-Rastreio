@@ -11,17 +11,17 @@ import seguranca
 
 bp = Blueprint("configuracoes", __name__)
 from banco import adicionar_regra, get_connection, get_saved_pois, invalidar_cache_pois, invalidar_cache_regras
-from rotas.comum import login_required, usuario_atual
+from rotas.comum import exige_permissao, login_required, usuario_atual
 
 
 @bp.route("/pois")
-@login_required
+@exige_permissao("cadastros")
 def pois():
     return render_template("pois.html", total_pois=len(get_saved_pois()))
 
 
 @bp.route("/locais.csv")
-@login_required
+@exige_permissao("cadastros")
 def baixar_locais():
     import os
     from flask import send_file
@@ -33,7 +33,7 @@ def baixar_locais():
 
 
 @bp.route("/locais", methods=["POST"])
-@login_required
+@exige_permissao("cadastros")
 def enviar_locais():
     import os
     import config
@@ -55,7 +55,7 @@ def enviar_locais():
 
 
 @bp.route("/supervisores", methods=["GET", "POST"])
-@login_required
+@exige_permissao("cadastros")
 def supervisores():
     import banco
     if request.method == "POST":
@@ -103,7 +103,7 @@ def supervisores():
 
 
 @bp.route("/regras")
-@login_required
+@exige_permissao("cadastros")
 def regras():
     return render_template("regras.html")
 
@@ -118,12 +118,9 @@ def configuracoes():
 
 
 @bp.route("/usuarios", methods=["GET", "POST"])
-@login_required
+@exige_permissao("usuarios")
 def usuarios():
     usuario = usuario_atual()
-    if not usuario or not usuario["pode_cadastrar_usuarios"]:
-        flash("Você não tem permissão para gerenciar usuários.", "warning")
-        return redirect(url_for("configuracoes.pois"))
     if request.method == "POST":
 
         acao = request.form.get("acao")
@@ -131,6 +128,8 @@ def usuarios():
             nome = request.form.get("nome", "").strip()
             senha = request.form.get("senha", "")
             pode_cadastrar = 1 if request.form.get("pode_cadastrar_usuarios") == "1" else 0
+            pode_cadastros = 1 if request.form.get("pode_editar_cadastros") == "1" else 0
+            pode_configurar = 1 if request.form.get("pode_configurar") == "1" else 0
             erro_senha = seguranca.validar_nova_senha(senha) if senha else None
             if not nome or not senha:
                 flash("Informe nome e senha para cadastrar o usuário.", "warning")
@@ -142,8 +141,9 @@ def usuarios():
                     # Senha definida pelo administrador é provisória: o usuário
                     # escolhe a própria no primeiro acesso.
                     conn.execute(
-                        "INSERT INTO usuarios (id, nome, senha_hash, pode_cadastrar_usuarios, deve_trocar_senha) VALUES (?, ?, ?, ?, 1)",
-                        (uuid.uuid4().hex, nome, generate_password_hash(senha), pode_cadastrar),
+                        "INSERT INTO usuarios (id, nome, senha_hash, pode_cadastrar_usuarios, pode_editar_cadastros, pode_configurar,"
+                        " deve_trocar_senha) VALUES (?, ?, ?, ?, ?, ?, 1)",
+                        (uuid.uuid4().hex, nome, generate_password_hash(senha), pode_cadastrar, pode_cadastros, pode_configurar),
                     )
                     conn.commit()
                     flash(f"Usuário {nome} cadastrado com sucesso.", "success")
@@ -151,19 +151,35 @@ def usuarios():
                     flash("Já existe um usuário com esse nome.", "warning")
                 finally:
                     conn.close()
-        elif acao == "alternar_permissao":
+        elif acao == "salvar_permissoes":
             usuario_id = request.form.get("usuario_id", "")
-            if usuario_id == usuario["id"]:
-                flash("A permissão do seu próprio perfil não pode ser removida.", "warning")
+            valores = {c: 1 if request.form.get(c) == "1" else 0
+                       for c in ("pode_cadastrar_usuarios", "pode_editar_cadastros", "pode_configurar")}
+            if usuario_id == usuario["id"] and not valores["pode_cadastrar_usuarios"]:
+                flash("Você não pode tirar de si mesmo a função de gerenciar usuários.", "warning")
             else:
                 conn = get_connection()
                 try:
-                    conn.execute(
-                        "UPDATE usuarios SET pode_cadastrar_usuarios = CASE pode_cadastrar_usuarios WHEN 1 THEN 0 ELSE 1 END WHERE id = ?",
-                        (usuario_id,),
-                    )
+                    conn.execute("UPDATE usuarios SET pode_cadastrar_usuarios = ?, pode_editar_cadastros = ?, pode_configurar = ? WHERE id = ?",
+                                 (valores["pode_cadastrar_usuarios"], valores["pode_editar_cadastros"], valores["pode_configurar"], usuario_id))
                     conn.commit()
-                    flash("Permissão de cadastro atualizada.", "success")
+                    flash("Permissões atualizadas.", "success")
+                finally:
+                    conn.close()
+        elif acao == "excluir_usuario":
+            usuario_id = request.form.get("usuario_id", "")
+            if usuario_id == usuario["id"]:
+                flash("Você não pode excluir o seu próprio usuário.", "warning")
+            else:
+                conn = get_connection()
+                try:
+                    alvo = conn.execute("SELECT nome FROM usuarios WHERE id = ?", (usuario_id,)).fetchone()
+                    if alvo is None:
+                        flash("Usuário não encontrado.", "warning")
+                    else:
+                        conn.execute("DELETE FROM usuarios WHERE id = ?", (usuario_id,))
+                        conn.commit()
+                        flash(f"Usuário {alvo['nome']} excluído.", "success")
                 finally:
                     conn.close()
         elif acao == "alternar_ativo":
@@ -209,7 +225,7 @@ def usuarios():
     conn = get_connection()
     try:
         lista = [dict(row) for row in conn.execute(
-            "SELECT id, nome, pode_cadastrar_usuarios, ativo FROM usuarios ORDER BY nome COLLATE NOCASE"
+            "SELECT id, nome, pode_cadastrar_usuarios, pode_editar_cadastros, pode_configurar, ativo FROM usuarios ORDER BY nome COLLATE NOCASE"
         ).fetchall()]
     finally:
         conn.close()
@@ -217,12 +233,13 @@ def usuarios():
 
 
 @bp.route("/excluir_regras", methods=["POST"])
-@login_required
+@exige_permissao("cadastros")
 def excluir_regras():
     regra_ids = request.form.getlist("regra_ids")
+    voltar = "/historico" if request.form.get("voltar") == "/historico" else url_for("configuracoes.regras")
     if not regra_ids:
         flash("Nenhuma regra selecionada para exclusão.", "warning")
-        return redirect(url_for("configuracoes.regras"))
+        return redirect(voltar)
 
     conn = get_connection()
     try:
@@ -235,11 +252,11 @@ def excluir_regras():
     finally:
         conn.close()
         invalidar_cache_regras()
-    return redirect(url_for("configuracoes.regras"))
+    return redirect(voltar)
 
 
 @bp.route("/excluir_pois", methods=["POST"])
-@login_required
+@exige_permissao("cadastros")
 def excluir_pois():
     poi_ids = request.form.getlist("poi_ids")
     if not poi_ids:
@@ -261,7 +278,7 @@ def excluir_pois():
 
 
 @bp.route("/adicionar_regra_feedback", methods=["POST"])
-@login_required
+@exige_permissao("cadastros")
 def adicionar_regra_feedback():
     descricao = request.form.get("descricao_regra", "").strip()
     categoria = request.form.get("categoria", "GERAL").strip()
@@ -277,7 +294,7 @@ def adicionar_regra_feedback():
 
 
 @bp.route("/sincronizacao", methods=["GET", "POST"])
-@login_required
+@exige_permissao("configurar")
 def sincronizacao():
     import sincronizacao as sinc
     if request.method == "POST":
@@ -287,6 +304,7 @@ def sincronizacao():
                 sinc.definir_pasta(request.form.get("pasta", ""))
                 if sinc.pasta_compartilhada():
                     r = sinc.sincronizar()
+                    sinc.copiar_backup()
                     flash("Pasta salva e cadastros sincronizados." if r.get("ok") else f"Pasta salva, mas a sincronização falhou: {r.get('erro')}",
                           "success" if r.get("ok") else "warning")
                 else:
@@ -302,7 +320,7 @@ def sincronizacao():
 
 
 @bp.route("/erros.log")
-@login_required
+@exige_permissao("configurar")
 def baixar_erros():
     import registro
     from flask import Response

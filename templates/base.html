@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="{{ (usuario_atual.tema if usuario_atual else none) or 'claro' }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,24 @@
     --line: #e2e8f0; --soft: #f1f5f9; --page: #f8fafc; --white: #ffffff;
     --accent: #7c3aed; --accent-2: #6d28d9; --accent-soft: #f5f3ff; --accent-line: #ddd6fe;
     --warn: #b45309; --warn-soft: #fef3c7; --danger: #b91c1c; --danger-soft: #fef2f2; --ok: #166534; --ok-soft: #f0fdf4;
-    --radius: 14px;
+    --radius: 14px; --lateral: #0f172a;
+    color-scheme: light;
+  }
+  :root[data-theme="escuro"] {
+    --ink: #e2e8f0; --ink-2: #cbd5e1; --ink-3: #a3b1c6; --muted: #94a3b8; --muted-2: #64748b;
+    --line: #253145; --soft: #1a2436; --page: #0b1220; --white: #121b2c;
+    --accent: #8b5cf6; --accent-2: #a78bfa; --accent-soft: #221a3a; --accent-line: #3d2c66;
+    --warn: #fbbf24; --warn-soft: #3a2a0b; --danger: #f87171; --danger-soft: #3a1515; --ok: #4ade80; --ok-soft: #10291a;
+    --lateral: #070c16; color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="automatico"] {
+      --ink: #e2e8f0; --ink-2: #cbd5e1; --ink-3: #a3b1c6; --muted: #94a3b8; --muted-2: #64748b;
+      --line: #253145; --soft: #1a2436; --page: #0b1220; --white: #121b2c;
+      --accent: #8b5cf6; --accent-2: #a78bfa; --accent-soft: #221a3a; --accent-line: #3d2c66;
+      --warn: #fbbf24; --warn-soft: #3a2a0b; --danger: #f87171; --danger-soft: #3a1515; --ok: #4ade80; --ok-soft: #10291a;
+      --lateral: #070c16; color-scheme: dark;
+    }
   }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: flex; flex-wrap: wrap; background: var(--page); color: var(--ink); font: 14px/1.5 'Plus Jakarta Sans', system-ui, sans-serif; }
@@ -20,7 +37,7 @@
   .mono { font-family: 'JetBrains Mono', monospace; }
 
   /* Barra lateral */
-  .lateral { flex: 1 1 236px; max-width: 248px; min-height: 100vh; background: var(--ink); padding: 20px 14px; display: flex; flex-direction: column; gap: 24px; }
+  .lateral { flex: 1 1 236px; max-width: 248px; min-height: 100vh; background: var(--lateral); padding: 20px 14px; display: flex; flex-direction: column; gap: 24px; }
   .marca { display: flex; align-items: center; gap: 10px; padding: 4px 6px; color: #f8fafc; font-weight: 700; font-size: 15px; line-height: 1.2; text-decoration: none; }
   .marca small { display: block; color: var(--muted-2); font-weight: 500; font-size: 12px; }
   .marca .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 13px; letter-spacing: -.02em; flex: 0 0 34px; }
@@ -32,7 +49,7 @@
   .menu a.ativo { background: rgba(124,58,237,.2); color: #fff; font-weight: 600; }
   .menu a.ativo svg { stroke: #c4b5fd; }
   .menu svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .perfil-card { margin-top: auto; display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 12px; background: var(--ink-2); }
+  .perfil-card { margin-top: auto; display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 12px; background: rgba(255,255,255,.07); }
   .perfil-card a.eu { flex: 1; display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 10px; text-decoration: none; min-height: 40px; color: #f8fafc; font-size: 13px; font-weight: 600; line-height: 1.3; }
   .perfil-card a.eu small { display: block; color: var(--muted-2); font-size: 12px; font-weight: 500; }
   .avatar { width: 34px; height: 34px; border-radius: 999px; background: var(--ink-3); color: #f8fafc; display: grid; place-items: center; font-weight: 700; flex: 0 0 34px; }
@@ -55,7 +72,7 @@
   /* Formulários e botões */
   label.campo { display: block; font-size: 12px; font-weight: 700; color: var(--ink-3); margin: 0 0 6px; }
   input[type=text], input[type=password], input[type=number], input[type=search], select, textarea {
-    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink);
     font: 14px 'Plus Jakarta Sans', sans-serif; }
   input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-line); border-color: var(--accent); }
   input[type=file] { font: 13px 'Plus Jakarta Sans', sans-serif; color: var(--muted); max-width: 100%; }
@@ -64,12 +81,12 @@
   input[type=file]::file-selector-button:hover { background: var(--line); }
   .oculto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 16px; border-radius: 11px;
-    border: 1px solid var(--line); background: #fff; color: var(--ink-2); font: 600 13px 'Plus Jakarta Sans', sans-serif; cursor: pointer; text-decoration: none; }
+    border: 1px solid var(--line); background: var(--white); color: var(--ink-2); font: 600 13px 'Plus Jakarta Sans', sans-serif; cursor: pointer; text-decoration: none; }
   .btn:hover { background: var(--soft); }
   .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; }
   .btn-primario { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn-primario:hover { background: var(--accent-2); }
-  .btn-escuro { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn-escuro { background: var(--lateral); border-color: var(--lateral); color: #fff; }
   .btn-escuro:hover { background: var(--ink-2); }
   .btn-perigo { color: var(--danger); border-color: #fecaca; }
   .btn-perigo:hover { background: var(--danger-soft); }
@@ -90,7 +107,7 @@
   .etiqueta.verde { background: var(--ok-soft); color: var(--ok); }
   .placa { font: 600 13px 'JetBrains Mono', monospace; background: var(--soft); border-radius: 8px; padding: 5px 10px; white-space: nowrap; }
   .avisos { display: flex; flex-direction: column; gap: 8px; }
-  .aviso { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 13px; }
+  .aviso { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); font-size: 13px; }
   .aviso-success { background: var(--ok-soft); border-color: #bbf7d0; color: var(--ok); }
   .aviso-warning { background: var(--warn-soft); border-color: #fde68a; color: #92400e; }
   .aviso-danger { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
@@ -112,19 +129,22 @@
 <body>
 {% set ep = request.endpoint or '' %}
 <aside class="lateral">
-  <a class="marca" href="/"><span class="logo">AF</span><span>Análise de Frotas<small>Auditoria &amp; Telemetria</small></span></a>
+  <a class="marca" href="/"><span class="logo">AF</span><span>Análise de Frotas<small>Monitoramento &amp; Telemetria</small></span></a>
   <nav class="menu" aria-label="Menu principal">
     <div class="grupo">Operação</div>
     <a href="/dashboard" class="{{ 'ativo' if ep.startswith('dashboard.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>Dashboard</a>
     <a href="/" class="{{ 'ativo' if ep.startswith('analise.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3 7 4-14 3 7h4"/></svg>Análise de rastreio</a>
-    <a href="/auditoria_roteiro" class="{{ 'ativo' if ep.startswith('auditoria.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/></svg>Auditoria de roteiro</a>
     <a href="/historico" class="{{ 'ativo' if ep.startswith('historico.') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Histórico</a>
-    <div class="grupo">Cadastros</div>
+    {% set u = usuario_atual or {} %}
+    {% if u.pode_editar_cadastros or u.pode_configurar or u.pode_cadastrar_usuarios %}<div class="grupo">Cadastros</div>{% endif %}
+    {% if u.pode_editar_cadastros %}
     <a href="/pois" class="{{ 'ativo' if ep == 'configuracoes.pois' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/></svg>Base de POIs</a>
-    <a href="/regras" class="{{ 'ativo' if ep == 'configuracoes.regras' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.3l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z"/></svg>Regras de texto</a>
     <a href="/supervisores" class="{{ 'ativo' if ep == 'configuracoes.supervisores' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0114 0v1M8 14l4 3 4-3"/></svg>Supervisores</a>
+    {% endif %}
+    {% if u.pode_configurar %}
     <a href="/sincronizacao" class="{{ 'ativo' if ep == 'configuracoes.sincronizacao' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0113.7-5.7L20 8M20 4v4h-4M20 12a8 8 0 01-13.7 5.7L4 16M4 20v-4h4"/></svg>Sincronização</a>
-    {% if usuario_atual and usuario_atual.pode_cadastrar_usuarios %}
+    {% endif %}
+    {% if u.pode_cadastrar_usuarios %}
     <a href="/usuarios" class="{{ 'ativo' if ep == 'configuracoes.usuarios' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5M16 5.2a3 3 0 010 5.6M21 20c0-2-1.3-3.7-3.5-4.5"/></svg>Usuários</a>
     {% endif %}
   </nav>

@@ -38,7 +38,7 @@ from rotas import dashboard as rotas_dashboard
 from rotas import mensagem as rotas_mensagem
 from rotas.comum import VEICULOS_SERVICE, usuario_atual
 
-app = Flask(__name__, template_folder=config.template_folder())
+app = Flask(__name__, template_folder=config.template_folder(), static_folder=config.static_folder())
 app.secret_key = seguranca.carregar_secret_key(config.data_dir())
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -66,6 +66,8 @@ def _backup_diario():
             banco.fazer_backup_diario(hoje)
         except Exception as erro:
             print(f"[Backup] Falha ao criar o backup diário: {erro}")
+        # cópia na pasta do setor (se a rede estiver lenta, não segura a página)
+        threading.Thread(target=sincronizacao.copiar_backup, args=(hoje,), daemon=True).start()
 
 
 @app.before_request

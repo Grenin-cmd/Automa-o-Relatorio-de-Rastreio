@@ -297,6 +297,11 @@ class RastreamentoAnalyzer:
                 rodovia = configurado.rodovia
 
         texto = label
+        rotulo_norm = self._poi_key(label)
+        if rodovia and self._poi_key(rodovia) in rotulo_norm:
+            rodovia = None                       # "POSTO X BR-262": não repete a rodovia
+        if cidade and self._poi_key(cidade) in rotulo_norm:
+            cidade = estado = None               # "POSTO X EM ARAÚJOS": não repete a cidade
         if rodovia:
             texto = f"{texto} na {rodovia}"
         if cidade and estado:
@@ -351,7 +356,7 @@ class RastreamentoAnalyzer:
         distance_col: str = self._resolver_coluna(df, ["poi_distancia", "poi_distância", "poi_-_distancia", "poi - distancia", "poi distancia"])
         speed_col: str = self._resolver_coluna(df, ["velocidade", "velocidade_kmh", "speed", "speed_kmh", "speed_km_h"])
         try:
-            endereco_col: str | None = self._resolver_coluna(df, ["endereco", "address", "logradouro"])
+            endereco_col: str | None = self._resolver_coluna(df, ["endereco", "address", "logradouro", "local"])
         except ValueError:
             endereco_col = None
 
@@ -477,6 +482,15 @@ class RastreamentoAnalyzer:
 
             current_time = row[timestamp_col]
             endereco_atual = str(row[endereco_col]).strip() if endereco_col and pd.notna(row[endereco_col]) else ""
+
+            if not at_poi and is_stopped and not poi_key and endereco_atual:
+                # parado fora de POI ("Não informado" na SS): vira "local sem POI" da cidade, para a parada
+                # longa não sumir do relatório (antes o texto "Não informado" era tratado como nome de POI)
+                cidade_sp, estado_sp = _extrair_cidade_estado(endereco_atual)
+                if cidade_sp:
+                    poi_key = f"sem_poi|{cidade_sp.lower()}"
+                    poi_label = "local sem POI"
+                    at_poi = True
 
             if at_poi:
                 if not inside:

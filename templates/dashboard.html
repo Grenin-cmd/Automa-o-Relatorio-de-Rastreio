@@ -8,7 +8,7 @@
   .quatro-col { display: grid; grid-template-columns: 1fr 1fr 1fr 1.4fr; gap: 16px; }
   .tres-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   @media (max-width: 980px) { .duas-col, .quatro-col, .tres-col { grid-template-columns: 1fr; } }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
   .card .rot { font-size: 12px; color: var(--muted); font-weight: 500; }
   .card .grande { font-size: 30px; font-weight: 800; line-height: 1.1; }
   .card .medio { font-size: 22px; font-weight: 800; }
@@ -22,8 +22,8 @@
   .ranking .item { display: grid; grid-template-columns: 110px 1fr 60px; gap: 10px; align-items: center; font-size: 13px; }
   .ranking .trilho { height: 12px; background: var(--soft); border-radius: 99px; overflow: hidden; display: flex; }
   .ranking .trilho b { display: block; height: 100%; }
-  .atencao { border-color: #fde68a; background: #fffbeb; color: #92400e; }
-  .sistema { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 13px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  .atencao { border-color: color-mix(in srgb, var(--warn) 35%, transparent); background: var(--warn-soft); color: var(--warn); }
+  .sistema { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 13px; color: var(--muted); background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
   .cabecalho-impressao { display: none; }
   @media print {
     @page { size: A4; margin: 14mm; }
@@ -94,7 +94,7 @@
       <div class="card"><div class="rot">Maior velocidade</div><div class="medio">{{ destaques.pico.velocidade }} km/h</div><div class="dica"><span class="placa">{{ destaques.pico.placa }}</span> · {{ destaques.pico.hora.strftime('%d/%m %H:%M') }}</div></div>
       <div class="card"><div class="rot">Faixa amarela · vermelha</div><div class="medio">{{ destaques.amarela }} <span style="color:var(--danger)">· {{ destaques.vermelha }}</span></div><div class="dica">{{ destaques.excessos }} excessos de velocidade · {{ destaques.alertas }} alerta(s)</div></div>
       {% if destaques.gps_sem_atualizar %}
-      <div class="card atencao"><div class="rot" style="color:#92400e">Atenção</div><div style="font-weight:700">GPS sem atualizar: {{ destaques.gps_sem_atualizar|join(', ') }}</div><div class="dica" style="color:#92400e">andou com a mesma coordenada por mais de 10 min</div></div>
+      <div class="card atencao"><div class="rot" style="color:var(--warn)">Atenção</div><div style="font-weight:700">GPS sem atualizar: {{ destaques.gps_sem_atualizar|join(', ') }}</div><div class="dica" style="color:var(--warn)">andou com a mesma coordenada por mais de 10 min</div></div>
       {% else %}
       <div class="card"><div class="rot">Km rodados</div><div class="medio">{{ (destaques.km_total|int|string ~ ' km') if destaques.km_total is not none else '—' }}</div><div class="dica">{{ destaques.veiculos }} veículos</div></div>
       {% endif %}

@@ -78,6 +78,15 @@ GPS sem atualizar) e dados do sistema (backup, usuários, supervisores, POIs).
 **Analisar outra planilha** troca só a planilha do dashboard (a mensagem do dia não muda).
 **Exportar PDF** abre a impressão do navegador ("Salvar como PDF"), numa página A4.
 
+## Mapa do dia
+
+Aba da Análise de rastreio (substitui a antiga lista "Paradas sem POI"), com o **Relatório histórico completo**
+da SS (que tem latitude e longitude): trajeto de cada placa, paradas (tamanho pela duração; **sem POI** em
+vermelho), trechos com excesso; filtro por placa e por camada. Ao lado, a lista **Sem POI** (paradas de 10 min ou
+mais fora de POI e da lista de locais) e **Todas**; clicar num item leva o mapa até o ponto, com Google Maps,
+Street View e o painel da placa. O fundo do mapa vem do OpenStreetMap (precisa de internet); a biblioteca do mapa
+(Leaflet) vai junto com o sistema. Planilha sem coordenadas mostra a lista antiga.
+
 ## Painel da viagem
 
 Aba da Análise de rastreio (planilhas da SS): por frota e por placa — velocidade máxima com mapa,
@@ -140,6 +149,25 @@ dois, fica a deste computador. Sem a pasta (rede fora), o sistema segue normal e
 - Usuário com o mesmo nome nos dois computadores (ex.: o `admin` criado em cada um) vira um só: fica o que já
   estava na pasta. Ao entrar com um usuário criado em outro computador, o login busca na pasta na hora.
 
+## Usuários, permissões e aparência
+
+Em **Usuários** (só para quem gerencia usuários), cada pessoa recebe as funções que pode usar; todos usam a
+Análise, as mensagens, o Histórico e o Dashboard:
+
+- **Editar cadastros:** Base de POIs (importar/excluir), Supervisores, Lista de locais, correções aprendidas.
+- **Configurar o sistema:** Sincronização, backup e erros.log.
+- **Gerenciar usuários:** criar, excluir, permissões, redefinir senhas e trocar a própria senha.
+
+Quem não tem a função não vê o item no menu e o sistema bloqueia a ação mesmo pelo endereço. A senha nova é
+provisória e a pessoa escolhe a sua no primeiro acesso; depois disso, só quem gerencia usuários troca senhas
+(para os outros, "Redefinir senha" gera uma nova provisória). Usuários antigos que gerenciavam usuários ficam
+com todas as funções; os demais começam sem cadastros/configuração.
+
+**Aparência** (Meu perfil): Claro, Escuro ou Igual ao Windows, por pessoa.
+
+**Backup na pasta do setor:** com a sincronização configurada, o backup diário também é copiado para
+`<pasta do setor>\backups\<nome do computador>\` (30 mais recentes).
+
 ## Esqueci a senha
 
 No computador onde o sistema roda:
@@ -179,7 +207,7 @@ com nomes como `timestamp`/`data_hora`/`data`, `velocidade_kmh`/`velocidade`,
 ## Telas
 
 Barra lateral com **Operação** (Análise de rastreio, Auditoria de roteiro) e **Cadastros**
-(Base de POIs, Regras de texto, Usuários). No rodapé, **Meu perfil** (troca de senha) e Sair.
+(Base de POIs, Supervisores, Sincronização, Usuários). Auditoria de roteiro e Regras de texto saíram do menu (continuam em /auditoria_roteiro e /regras); as correções fixadas como regra aparecem no Histórico. No rodapé, **Meu perfil** (troca de senha) e Sair.
 
 ## Mensagem do dia (WhatsApp)
 

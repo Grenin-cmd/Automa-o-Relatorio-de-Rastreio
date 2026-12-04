@@ -50,7 +50,7 @@ ORDEM_APLICAR = ("usuarios", "supervisores", "vinculos_supervisor", "pois", "reg
 ARQUIVO_LOCAIS = "locais.csv"
 
 _LOCK = threading.Lock()
-_ESTADO = {"ultima": None, "resultado": None, "erro": None, "ultima_tentativa": 0.0}
+_ESTADO = {"ultima": None, "resultado": None, "erro": None, "ultima_tentativa": 0.0, "backup_setor": None}
 
 
 # ------------------------------------------------------------------ configuração
@@ -323,3 +323,50 @@ def talvez_sincronizar() -> None:
     if pasta_compartilhada() and time.time() - _ESTADO["ultima_tentativa"] > INTERVALO_AUTOMATICO_S:
         _ESTADO["ultima_tentativa"] = time.time()
         sincronizar_em_segundo_plano()
+
+
+# ------------------------------------------------------------------ backup na pasta do setor
+PASTA_BACKUPS_SETOR = "backups"
+
+
+def nome_computador() -> str:
+    import re
+    import socket
+    nome = os.environ.get("COMPUTERNAME") or socket.gethostname() or "computador"
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", nome)[:60]
+
+
+def copiar_backup(hoje=None) -> str | None:
+    """Copia o backup do dia (da pasta de dados) para <pasta do setor>/backups/<computador>/,
+    guardando os 30 mais recentes. Nunca levanta exceção; retorna o caminho copiado."""
+    import shutil
+    from datetime import date as _date
+    pasta = pasta_compartilhada()
+    if not pasta:
+        return None
+    try:
+        hoje = hoje or _date.today()
+        banco.fazer_backup_diario(hoje)              # garante o backup local do dia
+        nome = f"poi_store_{hoje:%Y-%m-%d}.db"
+        origem = os.path.join(data_dir(), banco.PASTA_BACKUPS, nome)
+        if not os.path.exists(origem) or not os.path.isdir(pasta):
+            return None
+        destino_dir = os.path.join(pasta, PASTA_BACKUPS_SETOR, nome_computador())
+        os.makedirs(destino_dir, exist_ok=True)
+        destino = os.path.join(destino_dir, nome)
+        if not os.path.exists(destino):
+            temporario = destino + f".tmp-{os.getpid()}"
+            shutil.copy2(origem, temporario)
+            os.replace(temporario, destino)
+        antigos = sorted(n for n in os.listdir(destino_dir) if n.startswith("poi_store_") and n.endswith(".db"))
+        for velho in antigos[:-banco.BACKUPS_MANTIDOS]:
+            try:
+                os.unlink(os.path.join(destino_dir, velho))
+            except OSError:
+                pass
+        _ESTADO["backup_setor"] = destino
+        return destino
+    except Exception as erro:
+        import registro
+        registro.aviso(f"Backup na pasta do setor: {erro}")
+        return None
