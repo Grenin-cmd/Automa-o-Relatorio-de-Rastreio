@@ -28,7 +28,16 @@
             <button class="btn btn-pequeno btn-perigo" name="acao" value="ignorar" title="Para de aplicar esta correção">Desativar</button></form></td></tr>
       {% endfor %}</tbody></table></div>
       <p class="dica" style="margin:8px 0 0">Uma troca que você fez em 2 dias ou mais já é feita sozinha nas próximas mensagens (vista numa placa só, vale só para ela). "Desativar" para de aplicar.</p></div>
-    {% elif ap.linhas_editadas %}
+    {% endif %}
+    {% if regras_fixas %}
+    <div><p style="margin:0 0 6px; font-weight:600">Correções fixadas como regra</p>
+      <form method="post" action="/excluir_regras" style="display:flex; flex-direction:column; gap:6px">{{ csrf_input() }}
+        <input type="hidden" name="voltar" value="/historico">
+        {% for r in regras_fixas %}<label style="display:flex; gap:8px; align-items:center; font-size:14px"><input type="checkbox" name="regra_ids" value="{{ r.id }}">{{ r.descricao }}</label>{% endfor %}
+        <div><button class="btn btn-pequeno btn-perigo" type="submit" onclick="return confirm('Remover as regras marcadas?')">Remover marcadas</button></div>
+      </form></div>
+    {% endif %}
+    {% if not ap.sugestoes and ap.linhas_editadas %}
     <p class="dica" style="margin:0">Nenhuma troca se repetiu em 2 dias ou mais ainda. Quando você corrigir a mesma coisa em dias diferentes, ela passa a ser feita sozinha e aparece aqui.</p>
     {% endif %}
   </div>

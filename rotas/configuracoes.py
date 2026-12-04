@@ -220,9 +220,10 @@ def usuarios():
 @login_required
 def excluir_regras():
     regra_ids = request.form.getlist("regra_ids")
+    voltar = "/historico" if request.form.get("voltar") == "/historico" else url_for("configuracoes.regras")
     if not regra_ids:
         flash("Nenhuma regra selecionada para exclusão.", "warning")
-        return redirect(url_for("configuracoes.regras"))
+        return redirect(voltar)
 
     conn = get_connection()
     try:
@@ -235,7 +236,7 @@ def excluir_regras():
     finally:
         conn.close()
         invalidar_cache_regras()
-    return redirect(url_for("configuracoes.regras"))
+    return redirect(voltar)
 
 
 @bp.route("/excluir_pois", methods=["POST"])

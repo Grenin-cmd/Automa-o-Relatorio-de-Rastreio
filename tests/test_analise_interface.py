@@ -89,7 +89,9 @@ def test_sem_planilha_mostra_envio():
 
 def test_auditoria_no_novo_layout():
     html = cliente_logado().get("/auditoria_roteiro").get_data(as_text=True)
-    assert "Meu perfil" in html and "Auditoria de roteiro" in html
+    assert "Meu perfil" in html and "Auditoria de roteiro" in html       # a tela continua funcionando
+    menu = cliente_logado().get("/").get_data(as_text=True)
+    assert 'href="/auditoria_roteiro"' not in menu and 'href="/regras"' not in menu   # mas saiu do menu
 
 
 def test_planilha_generica_tem_relatorio_dos_supervisores_e_word():

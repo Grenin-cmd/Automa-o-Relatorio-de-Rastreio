@@ -24,7 +24,9 @@ def _aprendizado():
 @login_required
 def lista():
     tipo = "supervisores" if request.args.get("tipo") == "supervisores" else "carretas"
-    return render_template("historico.html", dias=listar_historico(tipo), tipo=tipo, aprendizado=_aprendizado())
+    from banco import regras_da_mensagem
+    return render_template("historico.html", dias=listar_historico(tipo), tipo=tipo, aprendizado=_aprendizado(),
+                           regras_fixas=regras_da_mensagem())
 
 
 @bp.route("/historico/aprendizado", methods=["POST"])

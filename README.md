@@ -179,7 +179,7 @@ com nomes como `timestamp`/`data_hora`/`data`, `velocidade_kmh`/`velocidade`,
 ## Telas
 
 Barra lateral com **Operação** (Análise de rastreio, Auditoria de roteiro) e **Cadastros**
-(Base de POIs, Regras de texto, Usuários). No rodapé, **Meu perfil** (troca de senha) e Sair.
+(Base de POIs, Supervisores, Sincronização, Usuários). Auditoria de roteiro e Regras de texto saíram do menu (continuam em /auditoria_roteiro e /regras); as correções fixadas como regra aparecem no Histórico. No rodapé, **Meu perfil** (troca de senha) e Sair.
 
 ## Mensagem do dia (WhatsApp)
 
