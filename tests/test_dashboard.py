@@ -120,3 +120,22 @@ def test_relatorio_separa_carretas_e_supervisores():
     r = resumo_relatorio(metricas, vinculados={"SUP-1A11"})
     grupos = {g["nome"]: [p["placa"] for p in g["placas"]] for g in r["grupos"]}
     assert grupos == {"Carretas": ["CAR-1A11"], "Carros dos supervisores": ["SUP-1A11", "SUP-2A22"]}
+
+
+def test_relatorio_semanal_escolhe_placas_e_compara_com_a_semana_anterior():
+    from datetime import date, timedelta
+    import banco
+    from dashboard import comparar_semanas
+    hoje = date.today()
+    base = {"tipo": "carretas", "pico": 110.0, "faixas": 0, "mov_min": 300, "motivo": "", "atencao": .7, "nivel": "alta", "episodios": 2}
+    banco.salvar_metricas_dia(hoje, [{**base, "placa": "SEL-1A11", "km": 300.0, "excesso_min": 20},
+                                     {**base, "placa": "SEL-2B22", "km": 200.0, "excesso_min": 0, "episodios": 0, "pico": 80.0, "atencao": 0.0, "nivel": "baixa"}])
+    banco.salvar_metricas_dia(hoje - timedelta(days=7), [{**base, "placa": "SEL-1A11", "km": 100.0, "excesso_min": 10}])
+    c = cliente_logado()
+    so_uma = c.get("/dashboard/semanal?placa=SEL-1A11").get_data(as_text=True)
+    assert 'value="SEL-2B22" data-ocorrencia="0"' in so_uma                  # continua no seletor, desmarcada
+    assert "<td class=\"placa\">SEL-2B22</td>" not in so_uma and "<td class=\"placa\">SEL-1A11</td>" in so_uma
+    assert "vs semana anterior" in so_uma
+    assert "<td class=\"placa\">SEL-2B22</td>" in c.get("/dashboard/semanal").get_data(as_text=True)   # sem escolha: todas
+    v = comparar_semanas({"km": 300, "episodios": 2, "excesso_min": 20}, {"km": 100, "episodios": 2, "excesso_min": 10})
+    assert v["km"]["pct"] == 200 and v["episodios"]["igual"] and v["excesso_min"]["subiu"]

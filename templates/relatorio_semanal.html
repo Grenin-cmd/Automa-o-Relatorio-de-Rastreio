@@ -29,7 +29,19 @@
   a { color: #6d28d9; text-decoration: none; }
   .barra-acoes { text-align: center; margin: 12px; }
   .barra-acoes button { font: 700 14px 'Plus Jakarta Sans', sans-serif; padding: 10px 18px; border-radius: 10px; border: 0; background: #7c3aed; color: #fff; cursor: pointer; }
+  .seletor { width: 210mm; margin: 0 auto 12px; background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 24px rgba(15,23,42,.08); }
+  .seletor summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+  .seletor .grupo { margin-top: 10px; } .seletor .grupo b { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .03em; }
+  .seletor .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .seletor label { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 11.5px; }
+  .seletor label:has(input:checked) { border-color: #7c3aed; background: #f5f3ff; }
+  .seletor label .ocorr { width: 7px; height: 7px; border-radius: 50%; background: #b91c1c; }
+  .seletor .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .seletor .acoes button { font: 600 12px 'Plus Jakarta Sans', sans-serif; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; cursor: pointer; }
+  .seletor .acoes button.principal { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  .var { display: block; font-size: 10.5px; font-weight: 600; margin-top: 2px; } .var.pior { color: #b91c1c; } .var.melhor { color: #15803d; } .var.neutra { color: #64748b; }
   @media print {
+    .seletor { display: none; }
     @page { size: A4; margin: 0; }
     body { background: #fff; } .folha { margin: 0; box-shadow: none; min-height: auto; } .barra-acoes { display: none; }
     .quebra { break-before: page; } section { break-inside: avoid; }
@@ -40,10 +52,37 @@
 <body>
 {% set t = rel.totais %}
 {% macro dur(m) %}{{ (m // 60)|int ~ 'h' ~ '%02d'|format((m % 60)|int) if m >= 60 else ('menos de 1 min' if m < 1 else (m|round|int ~ ' min')) }}{% endmacro %}
+{% macro var(chave, ruim_se_sobe=true) %}{% if comparacao %}{% set v = comparacao[chave] %}<span class="var {{ 'neutra' if v.igual or not ruim_se_sobe else ('pior' if v.subiu else 'melhor') }}">{{ '=' if v.igual else ('▲' if v.subiu else '▼') }} {% if v.pct is not none and not v.igual %}{{ v.pct|abs }}% {% endif %}vs semana anterior ({{ v.antes if chave != 'excesso_min' else dur(v.antes) }})</span>{% endif %}{% endmacro %}
 <div class="barra-acoes"><button type="button" onclick="window.print()">Salvar como PDF / imprimir</button></div>
+<form class="seletor" method="get">
+  <details{% if escolhidas %} open{% endif %}><summary>Placas no relatório: {{ (escolhidas|length ~ ' de ' ~ todas.placas|length) if escolhidas else ('todas (' ~ todas.placas|length ~ ')') }}</summary>
+  {% for g in todas.grupos %}
+  <div class="grupo"><b>{{ g.nome }}</b><div class="chips">
+    {% for p in g.placas %}{% set teve = p.episodios or p.sem_poi or p.atencao_media >= 35 %}
+    <label title="{{ p.km }} km · {{ p.episodios }} excesso(s) · atenção {{ p.atencao_media }}"><input type="checkbox" name="placa" value="{{ p.placa }}" data-ocorrencia="{{ 1 if teve else 0 }}" data-tipo="{{ p.tipo }}"{% if not escolhidas or p.placa in escolhidas %} checked{% endif %}><span class="placa">{{ p.placa }}</span>{% if teve %}<span class="ocorr" aria-label="teve ocorrência"></span>{% endif %}</label>
+    {% endfor %}</div></div>
+  {% endfor %}
+  <div class="acoes">
+    <button type="button" data-marcar="todas">Todas</button>
+    <button type="button" data-marcar="ocorrencia">Só com ocorrência <span class="ocorr" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#b91c1c"></span></button>
+    <button type="button" data-marcar="carretas">Só carretas</button>
+    <button type="button" data-marcar="nenhuma">Nenhuma</button>
+    <button type="submit" class="principal">Atualizar relatório</button>
+  </div></details>
+</form>
+<script>
+document.querySelectorAll('[data-marcar]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var modo = b.dataset.marcar;
+    document.querySelectorAll('.seletor input[name=placa]').forEach(function (c) {
+      c.checked = modo === 'todas' || (modo === 'ocorrencia' && c.dataset.ocorrencia === '1') || (modo === 'carretas' && c.dataset.tipo === 'carretas');
+    });
+  });
+});
+</script>
 <div class="folha">
   <header><div><div class="dica">Análise de Frotas · Monitoramento</div><h1>Relatório semanal da frota</h1></div>
-    <div class="dica" style="text-align:right">{{ inicio.strftime('%d/%m') }} a {{ fim.strftime('%d/%m/%Y') }} · {{ t.dias }} dia(s) com planilha<br>gerado em {{ gerado.strftime('%d/%m/%Y %H:%M') }}</div></header>
+    <div class="dica" style="text-align:right">{% if escolhidas %}{{ escolhidas|length }} de {{ todas.placas|length }} placas selecionadas · {% endif %}{{ inicio.strftime('%d/%m') }} a {{ fim.strftime('%d/%m/%Y') }} · {{ t.dias }} dia(s) com planilha<br>gerado em {{ gerado.strftime('%d/%m/%Y %H:%M') }}</div></header>
 
   {% if rel.placas %}
   <div class="destaque">
@@ -55,9 +94,9 @@
   </div>
 
   <div class="grade">
-    <div class="numero"><span class="dica">Km rodados</span><b>{{ '{:,}'.format(t.km).replace(',', '.') }}</b><span class="dica">{{ t.horas }} h em movimento</span></div>
-    <div class="numero"><span class="dica">Excessos de velocidade</span><b style="color:#b91c1c">{{ t.episodios }}</b><span class="dica">{{ dur(t.excesso_min) }} acima do limite</span></div>
-    <div class="numero"><span class="dica">Paradas sem POI (≥ 10 min)</span><b>{{ t.sem_poi }}</b><span class="dica">não previstas</span></div>
+    <div class="numero"><span class="dica">Km rodados</span><b>{{ '{:,}'.format(t.km).replace(',', '.') }}</b><span class="dica">{{ t.horas }} h em movimento</span>{{ var("km", false) }}</div>
+    <div class="numero"><span class="dica">Excessos de velocidade</span><b style="color:#b91c1c">{{ t.episodios }}</b><span class="dica">{{ dur(t.excesso_min) }} acima do limite</span>{{ var("episodios") }}</div>
+    <div class="numero"><span class="dica">Paradas sem POI (≥ 10 min)</span><b>{{ t.sem_poi }}</b><span class="dica">não previstas</span>{{ var("sem_poi") }}</div>
     <div class="numero"><span class="dica">Mensagens sem correção</span><b style="color:#6d28d9">{{ (confianca.pct ~ '%') if confianca.pct is not none else '—' }}</b><span class="dica">{{ confianca.sem_correcao }} de {{ confianca.linhas }} linhas · {{ aprendidas }} correção(ões) aprendida(s)</span></div>
   </div>
 

@@ -234,6 +234,17 @@ def resumo_relatorio(metricas: list[dict], vinculados: set[str] | None = None) -
             "fora": sorted(fora, key=lambda f: f["data"]), "totais": totais}
 
 
+def comparar_semanas(atual: dict, anterior: dict) -> dict:
+    """Variação de cada número da semana contra a semana anterior: {chave: {"antes", "pct", "subiu"}}."""
+    saida = {}
+    for chave in ("km", "horas", "episodios", "excesso_min", "sem_poi"):
+        antes, agora = anterior.get(chave) or 0, atual.get(chave) or 0
+        pct = round(100 * (agora - antes) / antes) if antes else None
+        saida[chave] = {"antes": antes, "pct": pct, "subiu": agora > antes, "igual": agora == antes}
+    saida["veiculos"] = anterior.get("veiculos") or 0
+    return saida
+
+
 # ------------------------------------------------------------ gráficos do relatório (SVG estático, sai igual no PDF)
 def _esc(t) -> str:
     from html import escape
