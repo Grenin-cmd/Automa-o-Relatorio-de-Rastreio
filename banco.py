@@ -496,7 +496,7 @@ def _criar_tabelas_supervisores(conn: sqlite3.Connection) -> None:
                  "saida TEXT, PRIMARY KEY (data, placa))")
     colunas_m = {r[1] for r in conn.execute("PRAGMA table_info(metricas_diarias)").fetchall()}
     for coluna, tipo in (("episodios", "INTEGER"), ("maior_excesso", "TEXT"), ("sem_poi", "INTEGER"), ("limite", "REAL"),
-                         ("paradas_sem_poi", "TEXT")):
+                         ("paradas_sem_poi", "TEXT"), ("motor_min", "REAL")):
         if coluna not in colunas_m:
             conn.execute(f"ALTER TABLE metricas_diarias ADD COLUMN {coluna} {tipo}")
     conn.execute("CREATE TABLE IF NOT EXISTS habitos_locais (placa TEXT NOT NULL, celula TEXT NOT NULL, nome TEXT, "
@@ -722,13 +722,14 @@ def salvar_metricas_dia(dia: date, linhas: list[dict]) -> None:
         _criar_tabelas_supervisores(conn)
         for m in linhas:
             conn.execute("INSERT OR REPLACE INTO metricas_diarias (data, placa, tipo, pico, excesso_min, faixas, km, mov_min, atencao,"
-                         " nivel, motivo, saida, episodios, maior_excesso, sem_poi, limite, paradas_sem_poi)"
-                         " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                         " nivel, motivo, saida, episodios, maior_excesso, sem_poi, limite, paradas_sem_poi, motor_min)"
+                         " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                          (dia.isoformat(), m["placa"], m.get("tipo"), m.get("pico"), m.get("excesso_min"), m.get("faixas"),
                           m.get("km"), m.get("mov_min"), m.get("atencao"), m.get("nivel"), m.get("motivo"), m.get("saida"),
                           m.get("episodios"), json.dumps(m.get("maior_excesso"), ensure_ascii=False) if m.get("maior_excesso") else None,
                           m.get("sem_poi"), m.get("limite"),
-                          json.dumps(m.get("paradas_sem_poi"), ensure_ascii=False) if m.get("paradas_sem_poi") else None))
+                          json.dumps(m.get("paradas_sem_poi"), ensure_ascii=False) if m.get("paradas_sem_poi") else None,
+                          m.get("motor_min")))
         conn.commit()
     finally:
         conn.close()

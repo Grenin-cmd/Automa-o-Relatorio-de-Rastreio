@@ -13,7 +13,7 @@
   header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #7c3aed; padding-bottom: 8px; }
   h1 { margin: 0; font-size: 21px; letter-spacing: -.02em; } h2 { margin: 0 0 6px; font-size: 13.5px; }
   .dica { color: #64748b; font-size: 11px; }
-  .grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
   .numero { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; }
   .numero b { display: block; font-size: 19px; font-weight: 800; line-height: 1.2; }
   table { width: 100%; border-collapse: collapse; font-size: 11px; }
@@ -52,13 +52,13 @@
 <body>
 {% set t = rel.totais %}
 {% macro dur(m) %}{{ (m // 60)|int ~ 'h' ~ '%02d'|format((m % 60)|int) if m >= 60 else ('menos de 1 min' if m < 1 else (m|round|int ~ ' min')) }}{% endmacro %}
-{% macro var(chave, ruim_se_sobe=true) %}{% if comparacao %}{% set v = comparacao[chave] %}<span class="var {{ 'neutra' if v.igual or not ruim_se_sobe else ('pior' if v.subiu else 'melhor') }}">{{ '=' if v.igual else ('▲' if v.subiu else '▼') }} {% if v.pct is not none and not v.igual %}{{ v.pct|abs }}% {% endif %}vs semana anterior ({{ v.antes if chave != 'excesso_min' else dur(v.antes) }})</span>{% endif %}{% endmacro %}
+{% macro var(chave, ruim_se_sobe=true) %}{% if comparacao %}{% set v = comparacao[chave] %}<span class="var {{ 'neutra' if v.igual or not ruim_se_sobe else ('pior' if v.subiu else 'melhor') }}">{{ '=' if v.igual else ('▲' if v.subiu else '▼') }} {% if v.pct is not none and not v.igual %}{{ v.pct|abs }}% {% endif %}vs semana anterior ({{ dur(v.antes) if chave in ('excesso_min', 'motor_min') else v.antes }})</span>{% endif %}{% endmacro %}
 <div class="barra-acoes"><button type="button" onclick="window.print()">Salvar como PDF / imprimir</button></div>
 <form class="seletor" method="get">
   <details{% if escolhidas %} open{% endif %}><summary>Placas no relatório: {{ (escolhidas|length ~ ' de ' ~ todas.placas|length) if escolhidas else ('todas (' ~ todas.placas|length ~ ')') }}</summary>
   {% for g in todas.grupos %}
   <div class="grupo"><b>{{ g.nome }}</b><div class="chips">
-    {% for p in g.placas %}{% set teve = p.episodios or p.sem_poi or p.atencao_media >= 35 %}
+    {% for p in g.placas %}{% set teve = p.episodios or p.sem_poi or p.atencao_media >= 35 or p.motor_min >= 30 %}
     <label title="{{ p.km }} km · {{ p.episodios }} excesso(s) · atenção {{ p.atencao_media }}"><input type="checkbox" name="placa" value="{{ p.placa }}" data-ocorrencia="{{ 1 if teve else 0 }}" data-tipo="{{ p.tipo }}"{% if not escolhidas or p.placa in escolhidas %} checked{% endif %}><span class="placa">{{ p.placa }}</span>{% if teve %}<span class="ocorr" aria-label="teve ocorrência"></span>{% endif %}</label>
     {% endfor %}</div></div>
   {% endfor %}
@@ -90,12 +90,14 @@ document.querySelectorAll('[data-marcar]').forEach(function (b) {
     Houve <strong>{{ t.episodios }} episódio(s) de excesso de velocidade</strong>, somando {{ dur(t.excesso_min) }}{% if t.pico %}; a maior velocidade foi
     <strong>{{ t.pico.pico|int }} km/h</strong> ({{ t.pico.placa }}, limite {{ t.pico.limite|int }}){% endif %}.
     {% if rel.placas[0].atencao_media >= 35 %}O veículo que mais exigiu atenção foi o <strong>{{ rel.placas[0].placa }}</strong> (média {{ rel.placas[0].atencao_media }}/100, {{ rel.placas[0].dias_alta }} dia(s) em nível alto).{% endif %}
+    {% if t.motor_min %}Os veículos ficaram {{ dur(t.motor_min) }} parados com o motor ligado{% if t.motor_max %} (mais: {{ t.motor_max.placa }}, {{ dur(t.motor_max.motor_min) }}){% endif %}. {% endif %}
     {% if t.sem_poi %}Foram {{ t.sem_poi }} parada(s) de 10 min ou mais fora de POI.{% endif %}
   </div>
 
   <div class="grade">
     <div class="numero"><span class="dica">Km rodados</span><b>{{ '{:,}'.format(t.km).replace(',', '.') }}</b><span class="dica">{{ t.horas }} h em movimento</span>{{ var("km", false) }}</div>
     <div class="numero"><span class="dica">Excessos de velocidade</span><b style="color:#b91c1c">{{ t.episodios }}</b><span class="dica">{{ dur(t.excesso_min) }} acima do limite</span>{{ var("episodios") }}</div>
+    <div class="numero"><span class="dica">Parado com motor ligado</span><b style="color:#b45309">{{ dur(t.motor_min) if t.motor_min else '—' }}</b><span class="dica">{% if t.motor_max %}mais: {{ t.motor_max.placa }} ({{ dur(t.motor_max.motor_min) }}){% else %}sem registro de ignição{% endif %}</span>{{ var("motor_min") }}</div>
     <div class="numero"><span class="dica">Paradas sem POI (≥ 10 min)</span><b>{{ t.sem_poi }}</b><span class="dica">não previstas</span>{{ var("sem_poi") }}</div>
     <div class="numero"><span class="dica">Mensagens sem correção</span><b style="color:#6d28d9">{{ (confianca.pct ~ '%') if confianca.pct is not none else '—' }}</b><span class="dica">{{ confianca.sem_correcao }} de {{ confianca.linhas }} linhas · {{ aprendidas }} correção(ões) aprendida(s)</span></div>
   </div>
@@ -107,20 +109,23 @@ document.querySelectorAll('[data-marcar]').forEach(function (b) {
   {% if graficos.ranking %}
   <section class="grafico"><h2>Carretas com mais tempo acima do limite (95 km/h)</h2>{{ graficos.ranking|safe }}</section>
   {% endif %}
+  {% if graficos.motor %}
+  <section class="grafico"><h2>Mais tempo parado com o motor ligado</h2>{{ graficos.motor|safe }}</section>
+  {% endif %}
 
   {% for g in rel.grupos %}
   <section><h2>{{ g.nome }} <span class="dica" style="font-weight:500">· {{ g.placas|length }} veículo(s), {{ '{:,}'.format(g.km).replace(',', '.') }} km, {{ g.episodios }} excesso(s) ({{ dur(g.excesso_min) }})</span></h2>
-    <table><thead><tr><th>Placa</th><th class="n">Dias</th><th class="n">Km</th><th class="n">Horas</th><th class="n">Excessos</th><th class="n">Tempo acima</th><th class="n">Pico</th><th class="n">Faixas</th><th class="n">Sem POI</th><th class="n">Atenção</th><th class="n">Dias alto</th></tr></thead><tbody>
+    <table><thead><tr><th>Placa</th><th class="n">Dias</th><th class="n">Km</th><th class="n">Horas</th><th class="n">Excessos</th><th class="n">Tempo acima</th><th class="n">Pico</th><th class="n">Faixas</th><th class="n">Motor parado</th><th class="n">Sem POI</th><th class="n">Atenção</th><th class="n">Dias alto</th></tr></thead><tbody>
     {% for p in g.placas %}
       <tr><td class="placa">{{ p.placa }}</td><td class="n">{{ p.dias }}</td><td class="n">{{ p.km }}</td><td class="n">{{ p.horas }}</td>
         <td class="n">{{ p.episodios }}</td><td class="n">{{ dur(p.excesso_min) if p.episodios else '—' }}</td>
-        <td class="n">{{ p.pico|int }} <span class="dica">/{{ p.limite|int }}</span></td><td class="n">{{ p.faixas }}</td><td class="n">{{ p.sem_poi }}</td>
+        <td class="n">{{ p.pico|int }} <span class="dica">/{{ p.limite|int }}</span></td><td class="n">{{ p.faixas }}</td><td class="n">{{ dur(p.motor_min) if p.motor_min else '—' }}</td><td class="n">{{ p.sem_poi }}</td>
         <td class="n"><span class="cel {{ 'critica' if p.atencao_media >= 85 else 'alta' if p.atencao_media >= 60 else 'media' if p.atencao_media >= 35 else 'baixa' }}">{{ p.atencao_media }}</span></td>
         <td class="n">{{ p.dias_alta }}</td></tr>
     {% endfor %}</tbody></table>
   </section>
   {% endfor %}
-  <p class="dica" style="margin:-6px 0 0">Excesso = acima do limite do veículo (95 km/h carretas; 110 km/h carros dos supervisores). Pico mostra "velocidade / limite". Atenção = média do nível diário (0 a 100, lógica fuzzy).</p>
+  <p class="dica" style="margin:-6px 0 0">Excesso = acima do limite do veículo (95 km/h carretas; 110 km/h carros dos supervisores). Pico mostra "velocidade / limite". Motor parado = tempo com velocidade zero e ignição ligada. Atenção = média do nível diário (0 a 100, lógica fuzzy).</p>
 
   <section><h2>Atenção dia a dia</h2>
     <table><thead><tr><th>Placa</th>{% for d in semana.datas %}<th style="text-align:center">{{ d[8:10] }}/{{ d[5:7] }}</th>{% endfor %}<th>Tendência</th></tr></thead><tbody>

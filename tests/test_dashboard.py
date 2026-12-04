@@ -139,3 +139,19 @@ def test_relatorio_semanal_escolhe_placas_e_compara_com_a_semana_anterior():
     assert "<td class=\"placa\">SEL-2B22</td>" in c.get("/dashboard/semanal").get_data(as_text=True)   # sem escolha: todas
     v = comparar_semanas({"km": 300, "episodios": 2, "excesso_min": 20}, {"km": 100, "episodios": 2, "excesso_min": 10})
     assert v["km"]["pct"] == 200 and v["episodios"]["igual"] and v["excesso_min"]["subiu"]
+
+
+def test_tempo_parado_com_motor_ligado_vai_para_o_relatorio():
+    from datetime import date
+    import banco
+    from dashboard import metricas_da_planilha, resumo_relatorio
+    from mensagem_saidas import unidades
+    from mensagem_saidas.leitura import ler_exportacao_ss
+    df = ler_exportacao_ss(str(D2))
+    linhas = {m["placa"]: m for m in metricas_da_planilha(df, unidades.locais_atuais()[0], "carretas")}
+    assert linhas["PLA-0A02"]["motor_min"] == 40
+    banco.salvar_metricas_dia(date(2020, 1, 6), [{**linhas["PLA-0A02"], "placa": "MOT-1A11"}])
+    salvo = next(m for m in banco.metricas_desde(date(2020, 1, 6)) if m["placa"] == "MOT-1A11")
+    assert salvo["motor_min"] == 40
+    t = resumo_relatorio([salvo])["totais"]
+    assert t["motor_min"] == 40 and t["motor_max"]["placa"] == "MOT-1A11"

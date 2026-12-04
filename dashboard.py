@@ -97,6 +97,7 @@ def metricas_por_dia(df: pd.DataFrame, locais, tipo: str) -> dict:
 
 def metricas_da_planilha(df: pd.DataFrame, locais, tipo: str) -> list[dict]:
     """Números de um dia por placa (guardados para a Semana e o relatório semanal)."""
+    from mensagem_saidas.atencao import _minutos
     from mensagem_saidas.paradas import detectar_paradas
     linhas = []
     for l in painel_frota(df):
@@ -118,6 +119,7 @@ def metricas_da_planilha(df: pd.DataFrame, locais, tipo: str) -> list[dict]:
                               "duracao_min": round((maior["duracao_s"] or 0) / 60, 1), "local": maior["local"],
                               "link": maior["link"]} if maior else None,
             "sem_poi": len(sem_poi),
+            "motor_min": round(_minutos(l.get("parado_ignicao")), 1) if l.get("parado_ignicao") else None,
             "paradas_sem_poi": [{"chegada": p.chegada.strftime("%Y-%m-%dT%H:%M"), "duracao_min": round(p.duracao_min),
                                  "local": (p.endereco or f"{p.cidade} {p.uf}").strip(),
                                  "link": f"https://www.google.com/maps/search/?api=1&query={p.lat},{p.lon}" if p.lat is not None else ""}
@@ -198,6 +200,7 @@ def resumo_relatorio(metricas: list[dict], vinculados: set[str] | None = None) -
             "episodios": sum(d.get("episodios") or 0 for d in dias), "excesso_min": round(sum(d["excesso_min"] or 0 for d in dias)),
             "pico": max((d["pico"] or 0) for d in dias), "limite": max((d.get("limite") or 95) for d in dias),
             "faixas": sum(d["faixas"] or 0 for d in dias), "sem_poi": sum(d.get("sem_poi") or 0 for d in dias),
+            "motor_min": round(sum(d.get("motor_min") or 0 for d in dias)),
             "atencao_media": round(100 * sum(d["atencao"] or 0 for d in dias) / len(dias)),
             "dias_alta": sum(1 for d in dias if d["nivel"] in ("alta", "crítica")), "maior": maior,
         })
@@ -221,7 +224,8 @@ def resumo_relatorio(metricas: list[dict], vinculados: set[str] | None = None) -
             anteriores.append(m)
     totais = {"veiculos": len(placas), "km": sum(p["km"] for p in placas), "horas": round(sum(p["horas"] for p in placas)),
               "episodios": sum(p["episodios"] for p in placas), "excesso_min": sum(p["excesso_min"] for p in placas),
-              "sem_poi": sum(p["sem_poi"] for p in placas),
+              "sem_poi": sum(p["sem_poi"] for p in placas), "motor_min": sum(p["motor_min"] for p in placas),
+              "motor_max": max((p for p in placas if p["motor_min"]), key=lambda p: p["motor_min"], default=None),
               "pico": max(placas, key=lambda p: p["pico"]) if placas else None,
               "dias": len({m["data"] for m in metricas})}
     grupos = []
@@ -237,7 +241,7 @@ def resumo_relatorio(metricas: list[dict], vinculados: set[str] | None = None) -
 def comparar_semanas(atual: dict, anterior: dict) -> dict:
     """Variação de cada número da semana contra a semana anterior: {chave: {"antes", "pct", "subiu"}}."""
     saida = {}
-    for chave in ("km", "horas", "episodios", "excesso_min", "sem_poi"):
+    for chave in ("km", "horas", "episodios", "excesso_min", "sem_poi", "motor_min"):
         antes, agora = anterior.get(chave) or 0, atual.get(chave) or 0
         pct = round(100 * (agora - antes) / antes) if antes else None
         saida[chave] = {"antes": antes, "pct": pct, "subiu": agora > antes, "igual": agora == antes}
@@ -315,4 +319,6 @@ def graficos_relatorio(metricas: list[dict], rel: dict) -> dict:
         "km": svg_barras([(rotulo(d), km[d]) for d in dias], lambda v: f"{v:,.0f}".replace(",", "."), "#7c3aed"),
         "excesso": svg_barras([(rotulo(d), exc[d]) for d in dias], duracao, "#b91c1c"),
         "ranking": svg_barras_deitadas(ranking, duracao, "#b91c1c"),
+        "motor": svg_barras_deitadas(sorted(((p["placa"], p["motor_min"]) for p in rel.get("placas", []) if p.get("motor_min")),
+                                            key=lambda x: -x[1])[:8], duracao, "#b45309"),
     }
