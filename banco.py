@@ -491,6 +491,9 @@ def _criar_tabelas_supervisores(conn: sqlite3.Connection) -> None:
     )
     conn.execute("CREATE TABLE IF NOT EXISTS residencias_placa (placa TEXT PRIMARY KEY, lat REAL, lon REAL, "
                  "cidade TEXT, uf TEXT, atualizado_em TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS metricas_diarias (data TEXT NOT NULL, placa TEXT NOT NULL, tipo TEXT, "
+                 "pico REAL, excesso_min REAL, faixas INTEGER, km REAL, mov_min REAL, atencao REAL, nivel TEXT, motivo TEXT, "
+                 "saida TEXT, PRIMARY KEY (data, placa))")
     conn.execute("CREATE TABLE IF NOT EXISTS habitos_locais (placa TEXT NOT NULL, celula TEXT NOT NULL, nome TEXT, "
                  "cidade TEXT, uf TEXT, visitas INTEGER NOT NULL DEFAULT 0, ultima TEXT, PRIMARY KEY (placa, celula))")
     conn.execute("CREATE TABLE IF NOT EXISTS hoteis_placa (placa TEXT NOT NULL, cidade TEXT NOT NULL, nome TEXT NOT NULL, "
@@ -703,3 +706,30 @@ def habitos_da_placa(placa: str) -> dict[str, dict]:
     finally:
         conn.close()
     return {r["celula"]: dict(r) for r in rows}
+
+
+# ---------------------------------------------------------------------------
+# Números de cada dia por placa (para a visão "Semana" do Dashboard)
+# ---------------------------------------------------------------------------
+def salvar_metricas_dia(dia: date, linhas: list[dict]) -> None:
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        for m in linhas:
+            conn.execute("INSERT OR REPLACE INTO metricas_diarias (data, placa, tipo, pico, excesso_min, faixas, km, mov_min, atencao,"
+                         " nivel, motivo, saida) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                         (dia.isoformat(), m["placa"], m.get("tipo"), m.get("pico"), m.get("excesso_min"), m.get("faixas"),
+                          m.get("km"), m.get("mov_min"), m.get("atencao"), m.get("nivel"), m.get("motivo"), m.get("saida")))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def metricas_desde(inicio: date) -> list[dict]:
+    conn = get_connection()
+    try:
+        _criar_tabelas_supervisores(conn)
+        rows = conn.execute("SELECT * FROM metricas_diarias WHERE data >= ? ORDER BY data, placa", (inicio.isoformat(),)).fetchall()
+    finally:
+        conn.close()
+    return [dict(r) for r in rows]

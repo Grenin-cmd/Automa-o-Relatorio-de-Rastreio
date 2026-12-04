@@ -68,3 +68,76 @@ def destaques_frota(df: pd.DataFrame) -> dict:
         "gps_sem_atualizar": [l["placa"] for l in frota if l.get("gps_sem_atualizar")],
         "frase": "".join(partes),
     }
+
+
+# ------------------------------------------------------------------ Semana
+def metricas_da_planilha(df: pd.DataFrame, locais, tipo: str) -> list[dict]:
+    """Números do dia por placa (guardados para a visão Semana)."""
+    from mensagem_saidas.paradas import detectar_paradas
+    linhas = []
+    for l in painel_frota(df):
+        regs = df[df["placa"] == l["placa"]]
+        paradas = detectar_paradas(regs, locais)
+        saida = paradas[0].saida if paradas and paradas[0].saida is not None else None
+        excesso_min = sum((e.get("duracao_s") or 0) for e in painel_placa(df, l["placa"], com_conducao=False)["eventos"]
+                          if e["tipo"] == "excesso") / 60
+        a = l["atencao"]
+        linhas.append({"placa": l["placa"], "tipo": tipo, "pico": float(l["vel_max"] or 0), "excesso_min": round(excesso_min, 1),
+                       "faixas": int(l["n_amarela"] + l["n_vermelha"]), "km": l["km"], "mov_min": round(l["mov_min"] or 0),
+                       "atencao": a.valor, "nivel": a.nivel, "motivo": (a.motivos or [""])[0],
+                       "saida": saida.isoformat(timespec="minutes") if saida is not None else None})
+    return linhas
+
+
+def _minutos_saida(saida_iso: str | None, dia_iso: str) -> int | None:
+    """Minutos desde a meia-noite do dia da mensagem (saída de ontem fica negativa)."""
+    if not saida_iso:
+        return None
+    from datetime import date as _d, datetime as _dt
+    s = _dt.fromisoformat(saida_iso)
+    return (s.date() - _d.fromisoformat(dia_iso)).days * 1440 + s.hour * 60 + s.minute
+
+
+def _hhmm(minutos: int) -> str:
+    m = minutos % 1440
+    return f"{m // 60:02d}:{m % 60:02d}" + (" de ontem" if minutos < 0 else "")
+
+
+def resumo_semana(metricas: list[dict], dias: int = 7) -> dict:
+    """Mapa de calor da atenção por placa e dia, tendência e saídas fora do costume."""
+    datas = sorted({m["data"] for m in metricas})[-dias:]
+    if not datas:
+        return {"datas": [], "placas": [], "fora_do_costume": [], "total_excesso_min": 0, "lider_excesso": None}
+    por_placa: dict = defaultdict(dict)
+    for m in metricas:
+        por_placa[m["placa"]][m["data"]] = m
+    linhas, fora = [], []
+    for placa, dias_placa in por_placa.items():
+        celulas = [dias_placa.get(d) for d in datas]
+        valores = [c["atencao"] for c in celulas if c and c["atencao"] is not None]
+        if not valores:
+            continue
+        media = sum(valores) / len(valores)
+        ultimo, anteriores = valores[-1], valores[:-1]
+        tendencia = "estavel"
+        if anteriores:
+            base = sum(anteriores) / len(anteriores)
+            tendencia = "subindo" if ultimo - base > 0.12 else "descendo" if base - ultimo > 0.12 else "estavel"
+        excesso = sum((c["excesso_min"] or 0) for c in celulas if c)
+        linhas.append({"placa": placa, "celulas": celulas, "media": round(media, 3), "tendencia": tendencia,
+                       "excesso_min": round(excesso), "km": round(sum((c["km"] or 0) for c in celulas if c))})
+        # saída de hoje × costume (mediana dos dias anteriores com saída)
+        hoje = dias_placa.get(datas[-1])
+        saidas = [(d, _minutos_saida(dias_placa[d]["saida"], d)) for d in sorted(dias_placa) if d < datas[-1] and dias_placa[d].get("saida")]
+        saidas = [(d, m) for d, m in saidas if m is not None][-10:]
+        m_hoje = _minutos_saida(hoje["saida"], datas[-1]) if hoje else None
+        if m_hoje is not None and len(saidas) >= 2:
+            ordenadas = sorted(m for _, m in saidas)
+            mediana = ordenadas[len(ordenadas) // 2]
+            if abs(m_hoje - mediana) >= 60:
+                fora.append({"placa": placa, "hoje": _hhmm(m_hoje), "costume": _hhmm(mediana),
+                             "diferenca_min": m_hoje - mediana})
+    linhas.sort(key=lambda l: -l["media"])
+    lider = max(linhas, key=lambda l: l["excesso_min"]) if linhas and max(l["excesso_min"] for l in linhas) > 0 else None
+    return {"datas": datas, "placas": linhas, "fora_do_costume": sorted(fora, key=lambda f: -abs(f["diferenca_min"])),
+            "total_excesso_min": sum(l["excesso_min"] for l in linhas), "lider_excesso": lider}

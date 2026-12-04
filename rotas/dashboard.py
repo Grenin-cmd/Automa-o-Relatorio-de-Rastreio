@@ -9,7 +9,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 import banco
 from arquivos import remover_temporario, salvar_upload
 from config import data_dir
-from dashboard import MINUTOS_POR_MENSAGEM, destaques_frota, resumo_confiabilidade
+from dashboard import MINUTOS_POR_MENSAGEM, destaques_frota, resumo_confiabilidade, resumo_semana
 from mensagem_saidas.leitura import FormatoSSDesconhecido, ler_exportacao_ss
 from rotas.analise import arquivo_atual
 from rotas.comum import login_required
@@ -73,11 +73,32 @@ def painel():
         except (FormatoSSDesconhecido, ValueError, KeyError):
             destaques = None
     hoje = date.today()
+    from datetime import timedelta
+    from rotas.analise import correcoes_aprendidas
+    semana = resumo_semana(banco.metricas_desde(hoje - timedelta(days=21)))
     return render_template(
-        "dashboard.html",
+        "dashboard.html", semana=semana, aprendidas=len(correcoes_aprendidas()), regras_fixas=len(banco.regras_da_mensagem()),
         data_extenso=f"{_DIAS[hoje.weekday()]}, {hoje.day} de {_MESES[hoje.month - 1]} de {hoje.year}",
         hoje=hoje, carretas=_hoje(hist_c), supervisores=_hoje(hist_s),
         confianca=resumo_confiabilidade(hist_c, hist_s), minutos_por_mensagem=MINUTOS_POR_MENSAGEM,
         destaques=destaques, planilha_nome=nome, planilha_propria=bool(proprio),
         mesma_da_analise=bool(caminho) and not proprio, sistema=_info_sistema(),
     )
+
+
+@bp.route("/dashboard/semanal")
+@login_required
+def semanal():
+    """Relatório da semana para o gestor (uma página para imprimir / salvar em PDF)."""
+    from datetime import timedelta
+    from rotas.analise import correcoes_aprendidas
+    recentes = banco.metricas_desde(date.today() - timedelta(days=90))
+    hoje = date.fromisoformat(recentes[-1]["data"]) if recentes else date.today()   # última semana COM dados
+    inicio = hoje - timedelta(days=6)
+    semana = resumo_semana([m for m in recentes if inicio.isoformat() <= m["data"] <= hoje.isoformat()])
+    hist = [r for t in ("carretas", "supervisores") for r in banco.listar_historico(t) if inicio <= r["data"] <= hoje]
+    confianca = resumo_confiabilidade([r for r in hist if not r.get("nomes")], [r for r in hist if r.get("nomes")])
+    dias_alta = {l["placa"]: sum(1 for c in l["celulas"] if c and c["nivel"] == "alta") for l in semana["placas"]}
+    return render_template("relatorio_semanal.html", semana=semana, confianca=confianca, dias_alta=dias_alta,
+                           inicio=inicio, fim=hoje, gerado=datetime.now(), aprendidas=len(correcoes_aprendidas()),
+                           minutos_por_mensagem=MINUTOS_POR_MENSAGEM)

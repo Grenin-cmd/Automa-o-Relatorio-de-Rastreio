@@ -54,11 +54,42 @@ def test_outra_planilha_so_no_dashboard():
     r = _enviar(c, "/dashboard", "arquivo_dashboard", D2, "/dashboard")  # dashboard com 27/11
     assert r.status_code == 302
     html = c.get("/dashboard").get_data(as_text=True)
-    assert "124 km/h" in html                                         # destaques de 27/11
+    assert '<div class="medio">124 km/h</div>' in html                # destaques de 27/11
     assert "26/11/2026" in c.get("/?aba=mensagem").get_data(as_text=True)  # análise intacta
     c.post("/dashboard", data={"csrf_token": token(c, "/dashboard"), "acao": "usar_analise"})
-    assert "124 km/h" not in c.get("/dashboard").get_data(as_text=True)
+    assert '<div class="medio">124 km/h</div>' not in c.get("/dashboard").get_data(as_text=True)
 
 
 def test_menu_tem_dashboard():
     assert 'href="/dashboard"' in cliente_logado().get("/pois").get_data(as_text=True)
+
+
+def test_semana_e_relatorio_semanal():
+    from datetime import date, timedelta
+    import banco
+    from dashboard import resumo_semana
+    hoje = date.today()
+    base = {"tipo": "carretas", "pico": 100.0, "excesso_min": 5, "faixas": 0, "km": 100.0, "mov_min": 300, "motivo": ""}
+    for i, (valor, nivel, saida) in enumerate([(0.2, "baixa", "05:40"), (0.3, "baixa", "05:45"), (0.25, "baixa", "05:42"), (0.7, "alta", "08:10")]):
+        dia = hoje - timedelta(days=3 - i)
+        banco.salvar_metricas_dia(dia, [{**base, "placa": "SEM-1A11", "atencao": valor, "nivel": nivel,
+                                         "saida": f"{dia.isoformat()}T{saida}"}])
+    s = resumo_semana(banco.metricas_desde(hoje - timedelta(days=6)))
+    linha = next(l for l in s["placas"] if l["placa"] == "SEM-1A11")
+    assert linha["tendencia"] == "subindo" and len([c for c in linha["celulas"] if c]) == 4
+    fora = next(f for f in s["fora_do_costume"] if f["placa"] == "SEM-1A11")
+    assert fora["hoje"] == "08:10" and fora["costume"] == "05:42"
+    c = cliente_logado()
+    html = c.get("/dashboard").get_data(as_text=True)
+    assert "SEM-1A11" in html and "Saídas fora do costume" in html and "Relatório semanal" in html
+    rel = c.get("/dashboard/semanal").get_data(as_text=True)
+    assert "Relatório semanal" in rel and "SEM-1A11" in rel and "▲ subindo" in rel
+
+
+def test_envio_da_planilha_guarda_numeros_do_dia():
+    import banco
+    from datetime import date
+    c = cliente_logado()
+    _enviar(c, "/", "arquivo", D2, "/")
+    placas = {m["placa"] for m in banco.metricas_desde(date(2026, 11, 27)) if m["data"] == "2026-11-27"}
+    assert "PLA-0A02" in placas
