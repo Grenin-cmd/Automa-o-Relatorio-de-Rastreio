@@ -43,10 +43,11 @@ TABELAS = {
     "residencias_placa": ("placa",),
     "hoteis_placa": ("placa", "cidade"),
     "habitos_locais": ("placa", "celula"),
+    "metricas_diarias": ("data", "placa"),
     "usuarios": ("id",),          # só o hash da senha vai para a pasta, nunca a senha
 }
 ORDEM_APLICAR = ("usuarios", "supervisores", "vinculos_supervisor", "pois", "regras_refinamento", "residencias_placa", "hoteis_placa",
-                 "habitos_locais")
+                 "habitos_locais", "metricas_diarias")
 ARQUIVO_LOCAIS = "locais.csv"
 
 _LOCK = threading.Lock()
@@ -98,7 +99,7 @@ def definir_pasta(pasta: str) -> None:
 
 NOMES_TABELAS = {"pois": "Base de POIs", "regras_refinamento": "Regras de texto", "supervisores": "Supervisores",
                  "vinculos_supervisor": "Vínculos placa × supervisor", "residencias_placa": "Residências aprendidas",
-                 "hoteis_placa": "Hotéis lembrados", "habitos_locais": "Hábitos por placa", "usuarios": "Usuários"}
+                 "hoteis_placa": "Hotéis lembrados", "habitos_locais": "Hábitos por placa", "metricas_diarias": "Números diários (Semana)", "usuarios": "Usuários"}
 
 
 def comparativo() -> dict:

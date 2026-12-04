@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório semanal {{ inicio.strftime('%d-%m') }} a {{ fim.strftime('%d-%m-%Y') }} | Análise de Frotas</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; font: 13px/1.5 'Plus Jakarta Sans', system-ui, sans-serif; }
+  .folha { width: 210mm; min-height: 297mm; margin: 16px auto; background: #fff; padding: 14mm; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 4px 24px rgba(15,23,42,.08); }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #7c3aed; padding-bottom: 10px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; } h2 { margin: 0 0 8px; font-size: 14px; }
+  .dica { color: #64748b; font-size: 12px; }
+  .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .numero { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; }
+  .numero b { display: block; font-size: 22px; font-weight: 800; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; color: #64748b; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #e2e8f0; padding: 6px 4px; }
+  td { border-bottom: 1px solid #f1f5f9; padding: 6px 4px; }
+  .cel { display: inline-block; min-width: 28px; text-align: center; border-radius: 5px; padding: 2px 0; font-weight: 700; font-size: 11px; }
+  .baixa { background: #f0fdf4; color: #166534; } .media { background: #fef3c7; color: #b45309; } .alta { background: #fef2f2; color: #b91c1c; } .vazia { color: #94a3b8; }
+  .placa { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .barra-acoes { text-align: center; margin: 12px; }
+  .barra-acoes button { font: 700 14px 'Plus Jakarta Sans', sans-serif; padding: 10px 18px; border-radius: 10px; border: 0; background: #7c3aed; color: #fff; cursor: pointer; }
+  @media print {
+    @page { size: A4; margin: 0; }
+    body { background: #fff; } .folha { margin: 0; box-shadow: none; } .barra-acoes { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="barra-acoes"><button type="button" onclick="window.print()">Salvar como PDF / imprimir</button></div>
+<div class="folha">
+  <header><div><div class="dica">Análise de Frotas · Monitoramento</div><h1>Relatório semanal</h1></div>
+    <div class="dica" style="text-align:right">{{ inicio.strftime('%d/%m') }} a {{ fim.strftime('%d/%m/%Y') }}<br>gerado em {{ gerado.strftime('%d/%m/%Y %H:%M') }}</div></header>
+
+  <section><h2>Mensagens do dia</h2>
+    <div class="numeros">
+      <div class="numero"><span class="dica">Dias processados</span><b>{{ confianca.dias }}</b></div>
+      <div class="numero"><span class="dica">Linhas enviadas sem correção</span><b style="color:#6d28d9">{{ (confianca.pct ~ '%') if confianca.pct is not none else '—' }}</b><span class="dica">{{ confianca.sem_correcao }} de {{ confianca.linhas }}</span></div>
+      <div class="numero"><span class="dica">Tempo economizado</span><b>≈ {{ (confianca.minutos_economizados // 60)|int }}h{{ '%02d'|format((confianca.minutos_economizados % 60)|int) }}</b><span class="dica">{{ minutos_por_mensagem }} min por mensagem</span></div>
+      <div class="numero"><span class="dica">Correções aprendidas</span><b>{{ aprendidas }}</b><span class="dica">aplicadas sozinhas</span></div>
+    </div></section>
+
+  <section><h2>Atenção da frota na semana</h2>
+    {% if semana.placas %}
+    <table><thead><tr><th>Placa</th>{% for d in semana.datas %}<th style="text-align:center">{{ d[8:10] }}/{{ d[5:7] }}</th>{% endfor %}<th>Dias em alta</th><th>Excesso</th><th>Km</th><th>Tendência</th></tr></thead><tbody>
+    {% for l in semana.placas[:20] %}
+      <tr><td class="placa">{{ l.placa }}</td>
+        {% for c in l.celulas %}<td style="text-align:center">{% if c %}<span class="cel {{ {'alta': 'alta', 'média': 'media'}.get(c.nivel, 'baixa') }}">{{ (c.atencao * 100)|round|int }}</span>{% else %}<span class="cel vazia">–</span>{% endif %}</td>{% endfor %}
+        <td>{{ dias_alta[l.placa] }}</td><td>{{ l.excesso_min }} min</td><td>{{ l.km }}</td>
+        <td>{{ {'subindo': '▲ subindo', 'descendo': '▼ descendo', 'estavel': '= estável'}[l.tendencia] }}</td></tr>
+    {% endfor %}</tbody></table>
+    <p class="dica" style="margin:6px 0 0">Nível de atenção de 0 a 100, calculado por lógica fuzzy (pico de velocidade, minutos em excesso, alertas de faixa, motor ligado parado). {{ semana.total_excesso_min }} min em excesso no período{% if semana.lider_excesso %}; o {{ semana.lider_excesso.placa }} concentrou {{ semana.lider_excesso.excesso_min }} min{% endif %}.</p>
+    {% else %}<p class="dica">Sem números guardados nesta semana: envie as planilhas da SS na Análise de rastreio.</p>{% endif %}
+  </section>
+
+  {% if semana.fora_do_costume %}
+  <section><h2>Saídas fora do costume (último dia)</h2>
+    <table><thead><tr><th>Placa</th><th>Saída</th><th>Costume</th></tr></thead><tbody>
+    {% for f in semana.fora_do_costume %}<tr><td class="placa">{{ f.placa }}</td><td>{{ f.hoje }}</td><td>{{ f.costume }}</td></tr>{% endfor %}
+    </tbody></table></section>
+  {% endif %}
+</div>
+</body>
+</html>

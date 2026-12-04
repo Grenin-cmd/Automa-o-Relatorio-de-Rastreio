@@ -70,13 +70,21 @@ Supervisores) funcionam como na mensagem das carretas.
 
 ## Dashboard
 
-Menu **Operação → Dashboard**: o que o sistema entregou hoje (mensagens das carretas e dos
-supervisores), a confiabilidade a partir do Histórico (dias processados, % de linhas enviadas sem
-correção, tempo economizado — 30 min por mensagem —, acerto por dia), os destaques da frota da
-última planilha (frase-resumo, maior velocidade com mapa, faixas, veículos que mais exigem atenção,
-GPS sem atualizar) e dados do sistema (backup, usuários, supervisores, POIs).
-**Analisar outra planilha** troca só a planilha do dashboard (a mensagem do dia não muda).
-**Exportar PDF** abre a impressão do navegador ("Salvar como PDF"), numa página A4.
+Menu **Operação → Dashboard**:
+
+- **Hoje:** situação das mensagens do dia (carretas e supervisores) e as placas que **exigem atenção** na última
+  planilha (nível fuzzy, com o motivo; clique abre o painel da placa).
+- **Semana:** mapa de calor do nível de atenção por placa e dia (0 a 100), tendência (último dia × média dos
+  anteriores), minutos em excesso e km; e **saídas fora do costume** (saída do último dia a 1 h ou mais da
+  mediana das saídas anteriores da placa). A cada planilha da SS enviada, o sistema guarda os números do dia de
+  cada placa (também sincronizados pela pasta do setor).
+- **Confiabilidade:** dias processados, % de linhas enviadas sem correção, correções aprendidas, tempo
+  economizado (30 min por mensagem) e acerto por dia.
+- **Destaques da frota** da última planilha (frase-resumo, maior velocidade, faixas, GPS sem atualizar).
+
+**Analisar outra planilha** troca só a planilha do Dashboard. **Exportar PDF** imprime o Dashboard numa página
+A4. **Relatório semanal (PDF)** abre uma página para o gestor com a última semana que tem dados: mensagens,
+confiabilidade, atenção por placa e dia, dias em alta, excesso, km, tendência e saídas fora do costume.
 
 ## Mapa do dia
 

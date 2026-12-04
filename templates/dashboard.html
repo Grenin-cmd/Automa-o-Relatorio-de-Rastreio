@@ -25,6 +25,18 @@
   .atencao { border-color: color-mix(in srgb, var(--warn) 35%, transparent); background: var(--warn-soft); color: var(--warn); }
   .sistema { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 13px; color: var(--muted); background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
   .cabecalho-impressao { display: none; }
+  .atencao-hoje { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .atencao-hoje a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; border: 1px solid var(--line); border-left: 4px solid; border-radius: 12px; padding: 10px 12px; background: var(--white); }
+  .atencao-hoje a.alta { border-left-color: var(--danger); } .atencao-hoje a.media { border-left-color: #d97706; }
+  .atencao-hoje a:hover { background: var(--soft); }
+  .calor { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 13px; }
+  .calor th { font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; padding: 2px 4px; text-transform: none; letter-spacing: 0; border: 0; }
+  .calor th:first-child, .calor td:first-child { text-align: left; }
+  .calor td { padding: 0; border: 0; }
+  .calor .cel { height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .cel.baixa { background: var(--ok-soft); color: var(--ok); } .cel.media { background: var(--warn-soft); color: var(--warn); }
+  .cel.alta { background: var(--danger-soft); color: var(--danger); } .cel.vazia { background: var(--soft); color: var(--muted-2); }
+  .tend { font-weight: 700; white-space: nowrap; } .tend.subindo { color: var(--danger); } .tend.descendo { color: var(--ok); } .tend.estavel { color: var(--muted); }
   @media print {
     @page { size: A4; margin: 14mm; }
     body { background: #fff; display: block; }
@@ -47,6 +59,7 @@
 <div class="cabecalho">
   <div><div class="sub">{{ data_extenso|capitalize }}</div><h1>Dashboard</h1></div>
   <div class="nao-imprimir" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+    <a class="btn" href="/dashboard/semanal" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>Relatório semanal (PDF)</a>
     <button class="btn btn-primario" type="button" onclick="window.print()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z"/></svg>Exportar PDF</button>
   </div>
 </div>
@@ -66,13 +79,49 @@
     </div>
     {% endfor %}
   </div>
+  {% if destaques and destaques.atencao %}
+  <div class="card" style="gap:10px">
+    <div class="linha-topo"><strong>Exigem atenção na última planilha</strong><span class="dica">nível por lógica fuzzy · clique para abrir o painel</span></div>
+    <div class="atencao-hoje">{% for t in destaques.atencao %}
+      <a class="{{ t.classe }}" href="{{ '/?aba=painel&placa=' ~ (t.placa|urlencode) if mesma_da_analise else '#' }}" title="{{ t.motivos|join('; ') }}">
+        <span style="display:flex; justify-content:space-between; gap:8px"><span class="placa">{{ t.placa }}</span><strong style="color: {{ 'var(--danger)' if t.classe == 'alta' else 'var(--warn)' }}">{{ t.nivel|capitalize }}</strong></span>
+        <span class="dica">{{ t.motivos|join(' · ')|capitalize }}</span></a>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="bloco">
+  <h2 class="secao-titulo">Semana</h2>
+  {% if semana.datas %}
+  <div class="card" style="gap:14px">
+    <div class="linha-topo"><strong>Nível de atenção por placa e dia</strong>
+      <span class="dica">{{ semana.total_excesso_min }} min em excesso no período{% if semana.lider_excesso %} · mais excesso: <span class="placa">{{ semana.lider_excesso.placa }}</span> ({{ semana.lider_excesso.excesso_min }} min){% endif %}</span></div>
+    <div class="tabela-box" style="max-height:none">
+    <table class="calor"><thead><tr><th>Placa</th>{% for d in semana.datas %}<th>{{ d[8:10] }}/{{ d[5:7] }}</th>{% endfor %}<th>Tendência</th><th>Excesso</th><th>Km</th></tr></thead><tbody>
+    {% for l in semana.placas[:15] %}
+      <tr><td><span class="placa">{{ l.placa }}</span></td>
+        {% for c in l.celulas %}<td>{% if c %}{% set cl = {'alta': 'alta', 'média': 'media'}.get(c.nivel, 'baixa') %}<div class="cel {{ cl }}" title="{{ c.data[8:10] }}/{{ c.data[5:7] }}: {{ c.nivel }}{% if c.motivo %} · {{ c.motivo }}{% endif %} · {{ c.excesso_min|round|int }} min em excesso · {{ (c.km or 0)|round|int }} km">{{ (c.atencao * 100)|round|int }}</div>{% else %}<div class="cel vazia" title="sem dados">–</div>{% endif %}</td>{% endfor %}
+        <td class="tend {{ l.tendencia }}">{{ {'subindo': '▲ subindo', 'descendo': '▼ descendo', 'estavel': '= estável'}[l.tendencia] }}</td>
+        <td style="text-align:right">{{ l.excesso_min }} min</td><td style="text-align:right">{{ l.km }}</td></tr>
+    {% endfor %}</tbody></table></div>
+    <div class="dica">Número = nível de atenção de 0 a 100 (verde baixo, amarelo médio, vermelho alto). Tendência compara o último dia com a média dos anteriores.</div>
+    {% if semana.fora_do_costume %}
+    <div><strong style="font-size:14px">Saídas fora do costume no último dia</strong>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px">{% for f in semana.fora_do_costume %}
+        <span class="etiqueta ambar" title="mediana das saídas anteriores">{{ f.placa }}: saiu {{ f.hoje }} (costume {{ f.costume }}, {{ '+' if f.diferenca_min > 0 }}{{ (f.diferenca_min // 60)|int if f.diferenca_min >= 0 else -((-f.diferenca_min) // 60)|int }}h{{ '%02d'|format((f.diferenca_min|abs) % 60) }})</span>{% endfor %}</div></div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card"><p class="dica" style="margin:0">A visão da semana aparece conforme as planilhas da SS forem enviadas: a cada envio o sistema guarda os números do dia de cada placa.</p></div>
+  {% endif %}
 </section>
 
 <section class="bloco">
   <h2 class="secao-titulo">Confiabilidade</h2>
   <div class="quatro-col">
     <div class="card"><div class="rot">Dias processados</div><div class="grande">{{ confianca.dias }}</div><div class="dica">{% if confianca.desde %}desde {{ confianca.desde.strftime('%d/%m/%Y') }}{% else %}sem histórico ainda{% endif %}</div></div>
-    <div class="card"><div class="rot">Linhas enviadas sem correção</div><div class="grande" style="color:var(--accent-2)">{{ (confianca.pct ~ '%') if confianca.pct is not none else '—' }}</div><div class="dica">{{ confianca.sem_correcao }} de {{ confianca.linhas }} linhas</div></div>
+    <div class="card"><div class="rot">Linhas enviadas sem correção</div><div class="grande" style="color:var(--accent-2)">{{ (confianca.pct ~ '%') if confianca.pct is not none else '—' }}</div><div class="dica">{{ confianca.sem_correcao }} de {{ confianca.linhas }} linhas · {{ aprendidas }} correção(ões) aprendida(s){% if regras_fixas %}, {{ regras_fixas }} fixa(s){% endif %}</div></div>
     <div class="card"><div class="rot">Tempo economizado</div><div class="grande">≈ {{ (confianca.minutos_economizados // 60)|int }}h{{ '%02d'|format((confianca.minutos_economizados % 60)|int) }}</div><div class="dica">{{ minutos_por_mensagem }} min por mensagem · {{ confianca.mensagens }} mensagem(ns)</div></div>
     <div class="card"><div class="rot">Acerto por dia</div>
       {% if confianca.por_dia %}<div class="barras">{% for b in confianca.por_dia %}<div class="barra" title="{{ b.data.strftime('%d/%m') }}: {{ b.pct }}% de {{ b.linhas }} linhas"><i style="height: {{ [b.pct * 0.62, 4]|max }}px"></i><span>{{ b.data.strftime('%d/%m') }}</span></div>{% endfor %}</div>
@@ -99,17 +148,7 @@
       <div class="card"><div class="rot">Km rodados</div><div class="medio">{{ (destaques.km_total|int|string ~ ' km') if destaques.km_total is not none else '—' }}</div><div class="dica">{{ destaques.veiculos }} veículos</div></div>
       {% endif %}
     </div>
-    {% if destaques.atencao %}
-    <div><div class="rot" style="margin-bottom:8px">Veículos que mais exigem atenção</div>
-      <div class="ranking">{% for t in destaques.atencao %}
-        <div class="item"><span class="placa">{{ t.placa }}</span>
-          <div><div class="trilho" title="{{ t.motivos|join('; ') }}"><b style="width: {{ (100 * t.valor)|round|int }}%; background: {{ '#b91c1c' if t.classe == 'alta' else '#d97706' }}"></b></div>
-            <div class="dica" style="margin-top:3px">{{ t.motivo|capitalize }}</div></div>
-          <strong style="text-align:right; color: {{ '#b91c1c' if t.classe == 'alta' else '#b45309' }}">{{ t.nivel|capitalize }}</strong></div>{% endfor %}
-      </div>
-      <div class="dica" style="margin-top:8px">Nível calculado por lógica fuzzy: pico de velocidade, minutos em excesso, alertas de faixa e motor ligado parado.</div>
-    </div>
-    {% endif %}
+
     {% if mesma_da_analise %}<a class="nao-imprimir" href="/?aba=painel" style="font-weight:700; font-size:13px">Abrir painel da viagem →</a>{% endif %}
   </div>
   {% else %}
