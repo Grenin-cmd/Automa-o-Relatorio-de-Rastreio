@@ -34,6 +34,8 @@ def resumo_confiabilidade(hist_carretas: list[dict], hist_supervisores: list[dic
 
 def destaques_frota(df: pd.DataFrame) -> dict:
     frota = painel_frota(df)
+    # atenção sempre de UM dia (o último), para planilha de vários dias não somar tudo
+    frota_dia = painel_frota(ultimo_dia(df)) if dia_operacional(df["data_hora"]).nunique() > 1 else frota
     km = [l["km"] for l in frota if l["km"] is not None]
     km_total = round(sum(km), 1) if km else None
     excessos = sum(l["n_excessos"] for l in frota)
@@ -43,7 +45,7 @@ def destaques_frota(df: pd.DataFrame) -> dict:
     # ranking pelo nível de atenção (lógica fuzzy), com o motivo principal
     atencao = sorted(
         ({"placa": l["placa"], "valor": l["atencao"].valor, "nivel": l["atencao"].nivel, "classe": l["atencao"].classe,
-          "motivo": (l["atencao"].motivos or [""])[0], "motivos": l["atencao"].motivos} for l in frota),
+          "motivo": (l["atencao"].motivos or [""])[0], "motivos": l["atencao"].motivos} for l in frota_dia),
         key=lambda t: -t["valor"])
     atencao = [t for t in atencao if t["nivel"] != "baixa"][:5]
     inicio, fim = df["data_hora"].min(), df["data_hora"].max()
@@ -71,8 +73,30 @@ def destaques_frota(df: pd.DataFrame) -> dict:
 
 
 # ------------------------------------------------------------------ Semana
+def dia_operacional(serie_datas: pd.Series) -> pd.Series:
+    """Dia da mensagem de cada registro: das 21:00 de um dia às 21:00 do seguinte (como a mensagem do dia)."""
+    return (serie_datas + pd.Timedelta(hours=3)).dt.date
+
+
+def ultimo_dia(df: pd.DataFrame) -> pd.DataFrame:
+    """Só os registros do último dia operacional da planilha (planilha de vários dias)."""
+    if df.empty:
+        return df
+    dias = dia_operacional(df["data_hora"])
+    return df[dias == dias.max()]
+
+
+def metricas_por_dia(df: pd.DataFrame, locais, tipo: str) -> dict:
+    """{dia: números por placa}. Planilha de vários dias vira um registro por dia, não um dia somado."""
+    if df.empty:
+        return {}
+    dias = dia_operacional(df["data_hora"])
+    return {dia: metricas_da_planilha(df[dias == dia], locais, tipo) for dia in sorted(dias.unique())
+            if (dias == dia).sum() >= 5}
+
+
 def metricas_da_planilha(df: pd.DataFrame, locais, tipo: str) -> list[dict]:
-    """Números do dia por placa (guardados para a visão Semana)."""
+    """Números de um dia por placa (guardados para a visão Semana)."""
     from mensagem_saidas.paradas import detectar_paradas
     linhas = []
     for l in painel_frota(df):

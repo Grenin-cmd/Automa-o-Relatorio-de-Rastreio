@@ -93,3 +93,18 @@ def test_envio_da_planilha_guarda_numeros_do_dia():
     _enviar(c, "/", "arquivo", D2, "/")
     placas = {m["placa"] for m in banco.metricas_desde(date(2026, 11, 27)) if m["data"] == "2026-11-27"}
     assert "PLA-0A02" in placas
+
+
+
+def test_planilha_de_varios_dias_vira_um_registro_por_dia():
+    import pandas as pd
+    from dashboard import metricas_por_dia
+    from mensagem_saidas import unidades
+    from mensagem_saidas.leitura import ler_exportacao_ss
+    df = ler_exportacao_ss(str(D2))
+    outro = df.copy()
+    outro["data_hora"] = outro["data_hora"] + pd.Timedelta(days=1)          # o mesmo dia repetido no dia seguinte
+    dias = metricas_por_dia(pd.concat([df, outro]), unidades.locais_atuais()[0], "carretas")
+    assert len(dias) == 2
+    um, dois = (next(m for m in d if m["placa"] == "PLA-0A02") for d in dias.values())
+    assert um["km"] == dois["km"] and um["excesso_min"] == dois["excesso_min"]   # cada dia com os seus números, não somados

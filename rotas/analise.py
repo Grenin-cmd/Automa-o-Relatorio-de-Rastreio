@@ -224,9 +224,10 @@ def index():
             salvar_residencias(residencias_da_planilha(df_novo))
             from mensagem_saidas.habitos import visitas_da_planilha
             registrar_habitos(visitas_da_planilha(df_novo, unidades.locais_atuais()[0]), df_novo["data_hora"].max().date())
-            from dashboard import metricas_da_planilha
+            from dashboard import metricas_por_dia
             from banco import salvar_metricas_dia
-            salvar_metricas_dia(df_novo["data_hora"].max().date(), metricas_da_planilha(df_novo, unidades.locais_atuais()[0], tipo))
+            for dia, linhas in metricas_por_dia(df_novo, unidades.locais_atuais()[0], tipo).items():
+                salvar_metricas_dia(dia, linhas)
         except Exception as erro:
             if not isinstance(erro, FormatoSSDesconhecido):
                 registro.erro("Aprendizado da planilha (residências/hábitos)", erro)

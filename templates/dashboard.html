@@ -35,7 +35,7 @@
   .calor td { padding: 0; border: 0; }
   .calor .cel { height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
   .cel.baixa { background: var(--ok-soft); color: var(--ok); } .cel.media { background: var(--warn-soft); color: var(--warn); }
-  .cel.alta { background: var(--danger-soft); color: var(--danger); } .cel.vazia { background: var(--soft); color: var(--muted-2); }
+  .cel.alta { background: var(--danger-soft); color: var(--danger); } .cel.critica { background: var(--danger); color: #fff; } .cel.vazia { background: var(--soft); color: var(--muted-2); }
   .tend { font-weight: 700; white-space: nowrap; } .tend.subindo { color: var(--danger); } .tend.descendo { color: var(--ok); } .tend.estavel { color: var(--muted); }
   @media print {
     @page { size: A4; margin: 14mm; }
@@ -101,11 +101,11 @@
     <table class="calor"><thead><tr><th>Placa</th>{% for d in semana.datas %}<th>{{ d[8:10] }}/{{ d[5:7] }}</th>{% endfor %}<th>Tendência</th><th>Excesso</th><th>Km</th></tr></thead><tbody>
     {% for l in semana.placas[:15] %}
       <tr><td><span class="placa">{{ l.placa }}</span></td>
-        {% for c in l.celulas %}<td>{% if c %}{% set cl = {'alta': 'alta', 'média': 'media'}.get(c.nivel, 'baixa') %}<div class="cel {{ cl }}" title="{{ c.data[8:10] }}/{{ c.data[5:7] }}: {{ c.nivel }}{% if c.motivo %} · {{ c.motivo }}{% endif %} · {{ c.excesso_min|round|int }} min em excesso · {{ (c.km or 0)|round|int }} km">{{ (c.atencao * 100)|round|int }}</div>{% else %}<div class="cel vazia" title="sem dados">–</div>{% endif %}</td>{% endfor %}
+        {% for c in l.celulas %}<td>{% if c %}{% set cl = {'crítica': 'critica', 'alta': 'alta', 'média': 'media'}.get(c.nivel, 'baixa') %}<div class="cel {{ cl }}" title="{{ c.data[8:10] }}/{{ c.data[5:7] }}: {{ c.nivel }}{% if c.motivo %} · {{ c.motivo }}{% endif %} · {{ c.excesso_min|round|int }} min em excesso · {{ (c.km or 0)|round|int }} km">{{ (c.atencao * 100)|round|int }}</div>{% else %}<div class="cel vazia" title="sem dados">–</div>{% endif %}</td>{% endfor %}
         <td class="tend {{ l.tendencia }}">{{ {'subindo': '▲ subindo', 'descendo': '▼ descendo', 'estavel': '= estável'}[l.tendencia] }}</td>
         <td style="text-align:right">{{ l.excesso_min }} min</td><td style="text-align:right">{{ l.km }}</td></tr>
     {% endfor %}</tbody></table></div>
-    <div class="dica">Número = nível de atenção de 0 a 100 (verde baixo, amarelo médio, vermelho alto). Tendência compara o último dia com a média dos anteriores.</div>
+    <div class="dica">Número = nível de atenção de 0 a 100 (verde baixo, amarelo médio, vermelho alto, vermelho escuro crítico). Tendência compara o último dia com a média dos anteriores.</div>
     {% if semana.fora_do_costume %}
     <div><strong style="font-size:14px">Saídas fora do costume no último dia</strong>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px">{% for f in semana.fora_do_costume %}

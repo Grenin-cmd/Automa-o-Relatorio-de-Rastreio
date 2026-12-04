@@ -58,19 +58,31 @@ def test_motivos_e_validacoes():
 # ------------------------------------------------------------ nível de atenção
 def test_atencao_por_regras():
     assert avaliar(90, 0, 0, 0).nivel == "baixa"
-    alta = avaliar(124, 30, 0, 0)
-    assert alta.nivel == "alta" and any("124 km/h" in m for m in alta.motivos)
     assert avaliar(100, 10, 0, 0).nivel == "média"
+    assert avaliar(114, 6, 0, 20).nivel == "alta"
+    grave = avaliar(124, 30, 0, 0)
+    assert grave.nivel == "crítica" and any("124 km/h" in m for m in grave.motivos)
+
+
+def test_atencao_e_monotonica_e_diferencia_os_graves():
+    # mais evidência nunca baixa a nota (antes, 3077 min em excesso ficava abaixo de 30 min)
+    base = avaliar(124, 30, 0, 0).valor
+    assert avaliar(124, 300, 0, 0).valor >= base
+    assert avaliar(124, 30, 40, 60).valor >= base
+    for fator in range(4):
+        vals = [avaliar(*[v if i == fator else 0 for i in range(4)]).valor for v in (0, 5, 10, 20, 40, 80, 160, 300)]
+        assert vals == sorted(vals), fator
+    assert avaliar(108, 12, 0, 0).valor < avaliar(116, 25, 0, 0).valor < avaliar(124, 40, 0, 0).valor
 
 
 def test_atencao_na_frota_destaca_quem_mais_correu():
     df = ler_exportacao_ss(str(FIX / "historico_completo_2026-11-27.csv"))
     frota = {l["placa"]: l["atencao"] for l in painel_frota(df)}
-    assert frota["PLA-0A02"].nivel == "alta"                      # 124 km/h e muitos excessos
     assert max(frota, key=lambda p: frota[p].valor) == "PLA-0A02"
-    assert sum(a.nivel == "alta" for a in frota.values()) == 1
+    assert frota["PLA-0A02"].nivel == "crítica" and frota["PLA-0A03"].nivel == "alta"
+    assert sum(a.nivel in ("alta", "crítica") for a in frota.values()) == 2
     placa = painel_placa(df, "PLA-0A02")
-    assert placa["atencao"].nivel == "alta" and atencao_do_painel(placa).motivos
+    assert placa["atencao"].nivel == "crítica" and atencao_do_painel(placa).motivos
 
 
 # ------------------------------------------------------------ confiança das linhas
