@@ -121,7 +121,7 @@ def celula(p: Parada) -> str:
 def celula_ponto(lat, lon, cidade: str | None = "", poi: str | None = "") -> str:
     """Célula de ~500 m (ou cidade + POI quando não há coordenadas)."""
     try:
-        if lat is not None and lon is not None and lat == lat and lon == lon:
+        if lat is not None and lon is not None and not (math.isnan(float(lat)) or math.isnan(float(lon))):
             return f"{round(float(lat) / CELULA_GRAUS) * CELULA_GRAUS:.3f}|{round(float(lon) / CELULA_GRAUS) * CELULA_GRAUS:.3f}"
     except (TypeError, ValueError):
         pass

@@ -93,7 +93,7 @@ def situacao(texto: str) -> str:
     t = _norm(texto)
     if "sem registro" in t:
         return "sem registro"
-    if t.startswith("saida") or t.startswith("saiu"):
+    if t.startswith(("saida", "saiu")):
         return "saiu"
     if t.startswith("esta "):
         return "parado"
