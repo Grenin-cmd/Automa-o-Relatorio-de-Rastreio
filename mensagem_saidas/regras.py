@@ -25,6 +25,7 @@ class ResultadoMensagem:
     totais: dict[str, int] = field(default_factory=dict)
     confianca: dict[str, Confianca] = field(default_factory=dict)   # placa -> confiança da linha (fuzzy)
     explicacoes: dict[str, list[str]] = field(default_factory=dict)  # placa -> "por que esta linha"
+    lugares: dict[str, str] = field(default_factory=dict)      # placa -> célula (~500 m) do lugar de que a linha fala
 
     @property
     def texto(self) -> str:
@@ -114,6 +115,17 @@ def _placa(regs: pd.DataFrame, locais: list[Local], data_msg: date) -> tuple[str
     return linha, situacao, sem_poi, saiu, (paradas[0].saida if paradas else None)
 
 
+def lugar_da_linha(parada: Parada | None, regs: pd.DataFrame) -> str | None:
+    """Célula do lugar de que a linha fala: a origem (de onde saiu / onde está) ou, sem parada, a última posição."""
+    from mensagem_saidas.habitos import celula, celula_ponto
+    if parada is not None:
+        return celula(parada)
+    if regs is None or regs.empty:
+        return None
+    u = regs.sort_values("data_hora").iloc[-1]
+    return celula_ponto(u.get("lat"), u.get("lon"), u.get("cidade"), u.get("poi_ss"))
+
+
 def _placa_paradas(regs: pd.DataFrame, locais: list[Local], data_msg: date):
     paradas = detectar_paradas(regs, locais)
     if not paradas:
@@ -157,7 +169,9 @@ def montar_mensagem(df: pd.DataFrame, locais: list[Local]) -> ResultadoMensagem:
     sairam = parados = 0
     for placa in sorted(df["placa"].unique()):
         regs = df[df["placa"] == placa]
-        linha, situacao, sem_poi, saiu, saida = _placa(regs, locais, data_msg)
+        linha, situacao, sem_poi, saiu, paradas = _placa_paradas(regs, locais, data_msg)
+        saida = paradas[0].saida if paradas else None
+        res.lugares[placa] = lugar_da_linha(paradas[0] if paradas else None, regs)
         res.confianca[placa] = confianca_linha(regs, saida, df["data_hora"].max())
         res.explicacoes[placa] = explicar(detectar_paradas(regs, locais))
         res.linhas[placa] = linha

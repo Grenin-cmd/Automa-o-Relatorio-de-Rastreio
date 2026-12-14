@@ -13,7 +13,7 @@ from mensagem_saidas.confianca import Confianca, confianca_linha
 from mensagem_saidas.constantes import VEL_PARADO_KMH
 from mensagem_saidas.locais import Local, normalizar_nome_poi
 from mensagem_saidas.paradas import Parada, detectar_paradas
-from mensagem_saidas.regras import HORA_CORTE, _descricao, _hora
+from mensagem_saidas.regras import HORA_CORTE, _descricao, _hora, lugar_da_linha
 from mensagem_saidas.unidades import formatar_nome_ss
 
 ORIGEM_EM_MOVIMENTO_MIN = 20   # carro já andando no início: origem = 1ª parada com pelo menos isto
@@ -83,6 +83,7 @@ class ResultadoSupervisores:
     explicacoes: dict[str, list[str]] = field(default_factory=dict)  # placa -> "por que esta linha"
     sem_registros: list[str] = field(default_factory=list)
     aviso_periodo: str | None = None
+    lugares: dict[str, str] = field(default_factory=dict)        # placa -> célula do lugar de que a linha fala
 
     @property
     def texto(self) -> str:
@@ -190,6 +191,7 @@ def montar_mensagem_supervisores(df: pd.DataFrame, vinculos: dict[str, str], loc
         regs_originais = regs
         regs, saltos = remover_saltos_isolados(regs)
         origem = _origem(regs, locais)
+        res.lugares[placa] = lugar_da_linha(origem, regs)
         if origem is None:
             res.linhas[placa] = "Em trânsito."
             res.alertas[placa] = ALERTA_SEM_SAIDA

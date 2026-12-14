@@ -25,8 +25,9 @@ def _aprendizado():
 def lista():
     tipo = "supervisores" if request.args.get("tipo") == "supervisores" else "carretas"
     from banco import regras_da_mensagem
+    from mensagem_saidas.habitos import link_celula
     return render_template("historico.html", dias=listar_historico(tipo), tipo=tipo, aprendizado=_aprendizado(),
-                           regras_fixas=regras_da_mensagem())
+                           regras_fixas=regras_da_mensagem(), link_celula=link_celula)
 
 
 @bp.route("/historico/aprendizado", methods=["POST"])
