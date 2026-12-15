@@ -115,9 +115,34 @@ def motivo_provavel(nome: str, tipo_local: str | None, duracao_min: float, chega
 
 # ------------------------------------------------------------------ hábitos
 def celula(p: Parada) -> str:
-    if p.lat is not None and p.lon is not None:
-        return f"{round(p.lat / CELULA_GRAUS) * CELULA_GRAUS:.3f}|{round(p.lon / CELULA_GRAUS) * CELULA_GRAUS:.3f}"
-    return f"c:{_norm(p.cidade)}|{_norm(p.poi_ss or '')}"
+    return celula_ponto(p.lat, p.lon, p.cidade, p.poi_ss)
+
+
+def celula_ponto(lat, lon, cidade: str | None = "", poi: str | None = "") -> str:
+    """Célula de ~500 m (ou cidade + POI quando não há coordenadas)."""
+    try:
+        if lat is not None and lon is not None and not (math.isnan(float(lat)) or math.isnan(float(lon))):
+            return f"{round(float(lat) / CELULA_GRAUS) * CELULA_GRAUS:.3f}|{round(float(lon) / CELULA_GRAUS) * CELULA_GRAUS:.3f}"
+    except (TypeError, ValueError):
+        pass
+    return f"c:{_norm(cidade or '')}|{_norm(poi or '')}"
+
+
+def mesmo_lugar(a: str | None, b: str | None) -> bool:
+    """Duas células iguais ou vizinhas (a posição pode cair na borda de uma célula)."""
+    if not a or not b:
+        return False
+    if a.startswith("c:") or b.startswith("c:"):
+        return a == b
+    (la, oa), (lb, ob) = (map(float, a.split("|")), map(float, b.split("|")))
+    return abs(la - lb) <= CELULA_GRAUS * 1.01 and abs(oa - ob) <= CELULA_GRAUS * 1.01
+
+
+def link_celula(c: str | None) -> str:
+    if not c or c.startswith("c:"):
+        return ""
+    lat, lon = c.split("|")
+    return f"https://www.google.com/maps/search/?api=1&query={lat},{lon}"
 
 
 def nome_da_parada(p: Parada) -> str:

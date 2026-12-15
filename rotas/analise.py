@@ -50,27 +50,56 @@ def resultado_mensagem(caminho: str | None):
         return None
 
 
+def _aprendizado_do_historico(sem_o_dia=None):
+    """Aprendizado com o Histórico; `sem_o_dia`: deixa de fora o próprio dia da mensagem (as correções
+    de hoje são restauradas à parte e não podem servir de prova para elas mesmas)."""
+    from banco import listar_historico, sugestoes_ignoradas
+    from mensagem_saidas.aprendizado import analisar
+    historicos = [(t, r) for t in ("carretas", "supervisores") for r in listar_historico(t) if r["data"] != sem_o_dia]
+    return analisar(historicos, sugestoes_ignoradas())
+
+
 def correcoes_aprendidas() -> list:
-    """Trocas que você fez em 2 dias ou mais no Histórico (menos as desativadas)."""
+    """Trocas que você costuma fazer numa placa e num lugar (menos as desativadas)."""
     try:
-        from banco import listar_historico, sugestoes_ignoradas
-        from mensagem_saidas.aprendizado import analisar
-        historicos = [(t, r) for t in ("carretas", "supervisores") for r in listar_historico(t)]
-        return analisar(historicos, sugestoes_ignoradas()).sugestoes
+        return _aprendizado_do_historico().sugestoes
     except Exception as exc:
         registro.erro("Aprendizado: falha ao ler as correções", exc)
         return []
 
 
+def _pedir_conferencia(res, placa: str, texto: str) -> None:
+    conf = getattr(res, "confianca", {}).get(placa)
+    if conf is not None:
+        from mensagem_saidas.confianca import LIMITE_CONFIRA
+        conf.valor = min(conf.valor, LIMITE_CONFIRA - 0.01)
+        conf.motivos.insert(0, texto)
+    alertas = getattr(res, "alertas", None)
+    if alertas is not None:
+        alertas[placa] = (texto + " " + alertas[placa]) if placa in alertas else texto
+
+
 def aplicar_regras_mensagem(res):
-    """Correções aprendidas (automáticas) + Regras de texto da categoria "Mensagem do dia"."""
+    """Correções aprendidas (só na placa e no lugar em que você corrigiu) + Regras de texto da categoria
+    "Mensagem do dia". Mudanças de situação que você já fez ali viram um "Confira"."""
     if res is None:
         return res
     antes = dict(res.linhas)
-    from mensagem_saidas.aprendizado import aplicar_aprendidas
-    for placa, textos in aplicar_aprendidas(res.linhas, correcoes_aprendidas()).items():
-        if getattr(res, "explicacoes", None) is not None:
-            res.explicacoes.setdefault(placa, []).extend(textos)
+    from mensagem_saidas.aprendizado import aplicar_aprendidas, avisos_para
+    try:
+        ap = _aprendizado_do_historico(getattr(res, "data_mensagem", None))
+    except Exception as exc:
+        registro.erro("Aprendizado: falha ao ler as correções", exc)
+        ap = None
+    lugares = getattr(res, "lugares", None) or {}
+    if ap is not None:
+        for placa, textos in aplicar_aprendidas(res.linhas, ap.sugestoes, lugares).items():
+            if getattr(res, "explicacoes", None) is not None:
+                res.explicacoes.setdefault(placa, []).extend(textos)
+        for placa, texto in avisos_para(res.linhas, ap.avisos, lugares).items():
+            _pedir_conferencia(res, placa, texto)
+            if getattr(res, "explicacoes", None) is not None:
+                res.explicacoes.setdefault(placa, []).append(texto)
     regras = regras_da_mensagem()
     if not regras or not agente_ia:
         res.originais = {p: t for p, t in antes.items() if res.linhas.get(p) != t}
@@ -119,7 +148,7 @@ def salvar_historico_atual(resultado) -> None:
     usuario = usuario_atual()
     salvar_historico(resultado.data_mensagem, session.get("uploaded_file_name", ""), resultado.linhas,
                      session.get("mensagem_edicoes", {}), usuario["nome"] if usuario else "",
-                     originais=getattr(resultado, "originais", None))
+                     originais=getattr(resultado, "originais", None), lugares=getattr(resultado, "lugares", None))
 
 
 def resultado_supervisores(caminho: str | None):
@@ -147,7 +176,7 @@ def salvar_historico_supervisores(res) -> None:
     usuario = usuario_atual()
     salvar_historico(res.data_mensagem, session.get("uploaded_file_name", ""), res.linhas, session.get("supervisores_edicoes", {}),
                      usuario["nome"] if usuario else "", tipo="supervisores", nomes=res.nomes,
-                     originais=getattr(res, "originais", None))
+                     originais=getattr(res, "originais", None), lugares=getattr(res, "lugares", None))
 
 
 def texto_mensagem(resultado) -> str:
